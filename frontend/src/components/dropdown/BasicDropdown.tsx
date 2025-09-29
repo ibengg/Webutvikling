@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import BasicButton from "./BasicButton";
+import BasicButton from "../button/BasicButton";
 import "./BasicDropdown.css";
 
 interface DropdownOption {
