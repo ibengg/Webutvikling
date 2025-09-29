@@ -1,8 +1,8 @@
 .search-field {
     position: relative;
     display: inline-block;
-    width: 300px;
-    font-family: inherit;
+    width: 200px;
+    font-family: var(--font-family);
   }
   
   .search-field__container {
@@ -36,7 +36,7 @@
     border: none;
     outline: none;
     font-size: 14px;
-    color: #424242;
+    color: var(--color-text);
     background: none;
     width: 100%;
     box-sizing: border-box;
@@ -63,7 +63,7 @@
   
   .search-field__clear:hover {
     background-color: #f5f5f5;
-    color: #424242;
+    color: var(--color-text);
   }
   
   .search-field__clear:active {

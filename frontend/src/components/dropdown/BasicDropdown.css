@@ -2,6 +2,7 @@
   position: relative;
   display: inline-block;
   width: 200px;
+  font-family: var(--font-family);
 }
 
 .basic-dropdown__trigger {
@@ -50,7 +51,7 @@
   cursor: pointer;
   font-family: inherit;
   font-size: inherit;
-  color: #424242;
+  color: var(--color-text);
   transition: background-color 0.15s ease;
   display: block;
 }

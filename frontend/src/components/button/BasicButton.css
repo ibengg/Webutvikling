@@ -31,7 +31,7 @@
 /* Primary variant */
 .basic-button--primary {
   background: linear-gradient(135deg, #c9eea6 0%, #aad384 100%);
-  color: #2d4f2b;
+  color: var(--color-text);
   border: 1px solid #708a58;
 }
 
@@ -50,7 +50,7 @@
 /* Secondary variant */
 .basic-button--secondary {
   background: linear-gradient(135deg, #e7ba5a 0%, #FFB823 100%);
-  color: #424242;
+  color: var(--color-text);
   border: 1px solid #ca8f0f;
 }
 
