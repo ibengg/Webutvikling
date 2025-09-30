@@ -10,7 +10,7 @@
   align-items: center;
   width: 100%;
   background: white;
-  border: 1px solid #2d4f2b; /* matcher primary knapp */
+  border: 1px solid #2d4f2b;
   border-radius: 8px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
