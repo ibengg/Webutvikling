@@ -49,7 +49,7 @@
 
 /* Secondary variant */
 .basic-button--secondary {
-  background: linear-gradient(135deg, #e7ba5a 0%, #FFB823 100%);
+  background: linear-gradient(135deg, #e7ba5a 0%, #ffb823 100%);
   color: var(--color-text);
   border: 1px solid #ca8f0f;
 }
