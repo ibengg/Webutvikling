@@ -11,13 +11,13 @@
   width: 100%;
   background: white;
   border: 1px solid #2d4f2b;
-  border-radius: 8px;
+  border-radius: var(--border-radius);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .search-field__container:focus-within {
-  border-color: #2d4f2b;
+  border-color: var(--color-primary-dark);
   box-shadow: 0 0 0 3px rgba(45, 79, 43, 0.15);
 }
 
@@ -57,7 +57,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
+  border-radius: calc(var(--border-radius) / 2);
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 

@@ -33,7 +33,7 @@
   right: 0;
   background: white;
   border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border-radius: var(--border-radius);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
   z-index: 1000;
   max-height: 200px;
@@ -62,12 +62,12 @@
 
 .basic-dropdown__option--selected {
   background-color: #e3f2fd;
-  color: #0277bd;
+  color: var(--color-text);
   font-weight: 500;
 }
 
 .basic-dropdown__option--selected:hover:not(:disabled) {
-  background-color: #bbdefb;
+  background-color: var(--color-background);
 }
 
 .basic-dropdown__option--disabled {
@@ -92,6 +92,6 @@
 }
 
 .basic-dropdown__option:focus-visible {
-  outline: 2px solid #0277bd;
+  outline: 2px solid var(--color-primary-dark);
   outline-offset: -2px;
 }
