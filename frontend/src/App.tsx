@@ -1,14 +1,20 @@
 // src/App.tsx
-import SimpleTest from './components/SimpleTest';
-import { MovieCardDemo } from './components/movieCard/MovieCard';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import Layout from './components/Layout';
+import HomePage from './pages/homepage/HomePage';
+import ProfilePage from './pages/profilepage/ProfilePage';
 
 function App() {
   return (
-    <div style={{ padding: '20px', fontFamily: 'system-ui' }}>
-      <h1>Apollo Client v4 - Backend Connection Test</h1>
-      <SimpleTest />
-      <MovieCardDemo />
-    </div>
+    <Router>
+      <Layout>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/user" element={<ProfilePage />} />
+          { /* <Route path="/movie/:id" element={<ModalLayout />} /> */}
+        </Routes>
+      </Layout>
+    </Router>
   );
 }
 

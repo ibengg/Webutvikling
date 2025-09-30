@@ -1,0 +1,17 @@
+.homepage {
+    text-align: center;
+    padding: 2rem;
+    background-color: var(--color-background);
+    color: var(--color-text);
+  }
+  
+  .homepage h1 {
+    font-size: 2.5rem;
+    color: var(--color-primary);
+    margin-bottom: 1rem;
+  }
+  
+  .homepage p {
+    font-size: 1.2rem;
+    color: var(--color-text-secondary);
+  }

@@ -1,0 +1,40 @@
+/* Profile page container */
+.profile-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem;
+    gap: 2rem;
+    background-color: var(--color-background);
+    color: var(--color-text);
+  }
+  
+  /* Profile header */
+  .profile-header {
+    text-align: center;
+  }
+  
+  .profile-header h1 {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--color-primary);
+  }
+  
+  .profile-header p {
+    font-size: 1rem;
+    color: var(--color-text-secondary);
+  }
+  
+  /* Profile content */
+  .profile-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: 40rem;
+    padding: 1.5rem;
+    background-color: var(--color-card-background);
+    border-radius: 0.5rem;
+    box-shadow: var(--box-shadow-light);
+  }
