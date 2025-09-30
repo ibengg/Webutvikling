@@ -94,28 +94,32 @@ const HomePage: React.FC = () => {
   return (
     <div className="homepage">
       <h1>Welcome to My Movie App</h1>
-      <SearchField
-        value={searchTerm}
-        onChange={(value) => setSearchTerm(value)}
-        placeholder="Search for movies..."
-      />
-      <BasicDropdown
-        options={[
-          { value: "28", label: "Action" },
-          { value: "12", label: "Adventure" },
-          { value: "16", label: "Animation" },
-          { value: "35", label: "Comedy" },
-        ]}
-        value={selectedGenre || ""}
-        onChange={(value) => setSelectedGenre(value)}
-        placeholder="Filter by genre"
-      />
+        <div className="search-and-filter">
+        <SearchField
+          value={searchTerm}
+          onChange={(value) => setSearchTerm(value)}
+          placeholder="Search for movies..."
+        />
+        <BasicDropdown
+          options={[
+            { value: "", label: "All genres"},
+            { value: "28", label: "Action" },
+            { value: "12", label: "Adventure" },
+            { value: "16", label: "Animation" },
+            { value: "35", label: "Comedy" },
+          ]}
+          value={selectedGenre || ""}
+          onChange={(value) => setSelectedGenre(value)}
+          placeholder="Filter by genre"
+          className="dropdown-menu"
+        />
+        </div>
       <div className="movie-grid">
-        {movies.length > 0 ? (
-          movies.map((movie) => <MovieCard key={movie.id} {...movie} />)
-        ) : (
-          <p>No movies found.</p>
-        )}
+          {movies.length > 0 ? (
+            movies.map((movie) => <MovieCard key={movie.id} {...movie} />)
+          ) : (
+            <p>No movies found.</p>
+          )}
       </div>
     </div>
   );
