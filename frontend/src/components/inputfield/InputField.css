@@ -3,6 +3,7 @@
   display: inline-block;
   width: 300px;
   font-family: var(--font-family);
+  margin-bottom: 24px;
 }
 
 /* Label */
@@ -61,16 +62,22 @@
   color: var(--color-text);
 }
 
+.input-field__feedback {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+}
+
 /* Helper text */
 .input-field__helper-text {
-  margin-top: 4px;
   font-size: 12px;
   color: var(--color-text);
 }
 
 /* Error message */
 .input-field__error-message {
-  margin-top: 4px;
   font-size: 12px;
   color: #d32f2f;
   display: flex;

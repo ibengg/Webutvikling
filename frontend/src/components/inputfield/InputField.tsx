@@ -95,17 +95,17 @@ const InputField = ({
         />
       </div>
 
-      {error && (
-        <div className="input-field__error-message" id="input-error">
-          {error}
-        </div>
-      )}
-
-      {helperText && !error && (
-        <div className="input-field__helper-text" id="input-helper">
-          {helperText}
-        </div>
-      )}
+      <div className="input-field__feedback">
+        {error ? (
+          <div className="input-field__error-message" id="input-error">
+            {error}
+          </div>
+        ) : helperText ? (
+          <div className="input-field__helper-text" id="input-helper">
+            {helperText}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 };
