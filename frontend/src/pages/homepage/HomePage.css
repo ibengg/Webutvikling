@@ -1,17 +1,59 @@
 .homepage {
     text-align: center;
     padding: 2rem;
-    background-color: var(--color-background);
-    color: var(--color-text);
-  }
-  
-  .homepage h1 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh; 
+    background-color: var(--color-background); 
+}
+
+.homepage h1 {
     font-size: 2.5rem;
     color: var(--color-primary);
-    margin-bottom: 1rem;
-  }
-  
-  .homepage p {
-    font-size: 1.2rem;
-    color: var(--color-text-secondary);
-  }
+    margin-bottom: 2rem;
+}
+
+.search-and-filter {
+    display: flex;
+    flex-direction: row; /* Stack the search bar and dropdown vertically */
+    align-items: center;
+    gap: 1rem; 
+    width: 100%; 
+    max-width: 600px; 
+    margin: 0 auto;
+
+}
+.search-and-filter .search-field {
+    flex: 2;
+    width: 100%; /* Make the search bar take the full width of the container */
+    height: 3rem; /* Adjust the height */
+    font-size: 1rem; /* Increase font size for better readability */
+    padding: 0.5rem 1rem; /* Add padding inside the input */
+    border-radius: 8px; /* Add rounded corners */
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+}
+.search-and-filter .dropdown-menu {
+    flex: 1;
+    width: 50%; /* Match the width of the search bar */
+    height: 3rem; /* Adjust the height */
+    font-size: 1rem; /* Adjust font size */
+    border-radius: 8px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+}
+
+/* Style the movie grid */
+.movie-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    width: 100%; /* Take full width */
+    max-width: 1200px; /* Limit the width for larger screens */
+    margin-top: 2rem;
+    padding: 0 1rem; /* Add padding for smaller screens */
+}

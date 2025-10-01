@@ -6,19 +6,20 @@
 }
 
 .search-field__container {
+  position: relative;
   display: flex;
   align-items: center;
   width: 100%;
   background: white;
   border: 1px solid #2d4f2b;
   border-radius: var(--border-radius);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--box-shadow-medium);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .search-field__container:focus-within {
   border-color: var(--color-primary-dark);
-  box-shadow: 0 0 0 3px rgba(45, 79, 43, 0.15);
+  box-shadow: var(--box-shadow-medium);
 }
 
 /* Search icon */
@@ -27,6 +28,9 @@
   left: 12px;
   color: #757575;
   pointer-events: none;
+  font-size: 1.2rem;
+  transform: translateY(-50%);
+  top: 50%;
 }
 
 /* Input */
@@ -43,40 +47,55 @@
 }
 
 .search-field__input::placeholder {
-  color: #9e9e9e;
+  color: var(--color-border);
+  font-style: italic; 
+  transition: color 0.2s ease;
+}
+
+.search-field__input:focus::placeholder {
+  color: var(--color-primary-dark); 
 }
 
 /* Clear button */
 .search-field__clear {
-  padding: 4px;
-  margin-right: 4px;
+  padding: 6px;
+  margin-right: 8px;
   border: none;
   background: none;
   cursor: pointer;
-  color: #757575;
+  color: var(--color-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: calc(var(--border-radius) / 2);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  border-radius: 50%; /* Circular button */
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .search-field__clear:hover {
-  background-color: #f5f5f5;
-  color: var(--color-text);
+  background-color: var(--color-background-hover);
+  color: var(--color-primary);
 }
 
 .search-field__clear:active {
-  background-color: #eeeeee;
+  background-color: var(--color-secondary);
+  color: var(--color-text-light);
 }
 
 /* Disabled state */
 .search-field--disabled {
-  opacity: 0.5;
+  opacity: 0.6;
   pointer-events: none;
 }
 
 .search-field--disabled .search-field__container {
-  background-color: #f5f5f5;
-  border-color: #e0e0e0;
+  background-color: var(--color-background-hover);
+  border-color: var(--color-border);
+}
+
+.search-field--disabled .search-field__input {
+  color: var(--color-border);
+}
+
+.search-field--disabled .search-field__clear {
+  color: var(--color-border);
 }
