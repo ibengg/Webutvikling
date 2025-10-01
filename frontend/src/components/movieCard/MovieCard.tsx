@@ -44,21 +44,3 @@ const MovieCard: React.FC<MovieCardProps> = ({ id, title, year, cover, onClick }
 };
   
 export default MovieCard;
-
-// Demo component to showcase MovieCard usage
-
-const DUMMY_MOVIES: MovieCardProps[] = [
-  { id: "1", title: "Inception", year: "2010", cover: InceptionCover },
-  { id: "2", title: "Max Manus", year: "2008", cover: MaxManus },
-  { id: "3", title: "Interstellarrrrrrrrrrrrrrrrrrrrrrrrrrrrrr", year: "2014", cover: Interstellar},
-];
-
-export function MovieCardDemo() {
-    return (
-      <div className="movieGrid">
-      {DUMMY_MOVIES.map((m) => (
-        <MovieCard key={m.id} {...m} />
-      ))}
-    </div>
-    );
-}
