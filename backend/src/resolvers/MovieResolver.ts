@@ -1,5 +1,4 @@
-// src/resolvers/MovieResolver.ts
-import { Resolver, Query, Arg, Int } from 'type-graphql';
+import { Resolver, Query, Arg, Int, Float } from 'type-graphql';
 import { Movie, MovieResponse, MovieDetails } from '../models/Movie';
 import { MockMovieService } from '../services/MockMovieService';
 import { IMovieService } from '../services/IMovieService';
@@ -9,7 +8,7 @@ export class MovieResolver {
   private movieService: IMovieService;
 
   constructor() {
-    //TODO: new TMDBService(apiKey) 
+    // Later new TMDBService(apiKey)
     this.movieService = new MockMovieService();
   }
 
@@ -43,7 +42,7 @@ export class MovieResolver {
 
   @Query(() => MovieResponse, { description: 'Search for movies' })
   async searchMovies(
-    @Arg('query') query: string,
+    @Arg('query', () => String) query: string,
     @Arg('page', () => Int, { nullable: true, defaultValue: 1 }) page: number,
     @Arg('year', () => Int, { nullable: true }) year?: number
   ): Promise<MovieResponse> {
@@ -68,8 +67,8 @@ export class MovieResolver {
   @Query(() => MovieResponse, { description: 'Discover movies with filters' })
   async discoverMovies(
     @Arg('page', () => Int, { nullable: true, defaultValue: 1 }) page: number,
-    @Arg('sortBy', { nullable: true }) sortBy?: string,
-    @Arg('withGenres', { nullable: true }) withGenres?: string,
+    @Arg('sortBy', () => String, { nullable: true }) sortBy?: string,
+    @Arg('withGenres', () => String, { nullable: true }) withGenres?: string,
     @Arg('year', () => Int, { nullable: true }) year?: number,
     @Arg('voteAverageGte', () => Float, { nullable: true }) voteAverageGte?: number,
     @Arg('voteAverageLte', () => Float, { nullable: true }) voteAverageLte?: number
@@ -84,6 +83,3 @@ export class MovieResolver {
     });
   }
 }
-
-// Import Float for the resolver
-import { Float } from 'type-graphql';

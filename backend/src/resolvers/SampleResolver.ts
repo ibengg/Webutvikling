@@ -3,13 +3,13 @@ import { Resolver, Query, Mutation, Arg, ObjectType, Field, ID } from 'type-grap
 @ObjectType()
 class SampleItem {
   @Field(() => ID)
-  id: string;
+  id!: string;
 
-  @Field()
-  name: string;
+  @Field(() => String)
+  name!: string;
 
-  @Field()
-  description: string;
+  @Field(() => String)
+  description!: string;
 
   constructor(id: string, name: string, description: string) {
     this.id = id;
@@ -36,14 +36,14 @@ export class SampleResolver {
   }
 
   @Query(() => SampleItem, { nullable: true })
-  getItem(@Arg('id') id: string): SampleItem | undefined {
+  getItem(@Arg('id', () => String) id: string): SampleItem | undefined {
     return this.items.find(item => item.id === id);
   }
 
-  @Mutation(() => SampleItem)   
+  @Mutation(() => SampleItem)
   addItem(
-    @Arg('name') name: string,
-    @Arg('description') description: string
+    @Arg('name', () => String) name: string,
+    @Arg('description', () => String) description: string
   ): SampleItem {
     const newItem = new SampleItem(
       String(this.items.length + 1),
