@@ -1,40 +1,176 @@
-/* Profile page container */
 .profile-page {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 2rem;
-    gap: 2rem;
-    background-color: var(--color-background);
-    color: var(--color-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem;
+  gap: 2rem;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  min-height: 100vh;
+}
+
+.profile-header {
+  text-align: center;
+  margin-bottom: 1rem;
+  font-family: var(--font-family);
+}
+
+.profile-header h1 {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: var(--color-primary);
+  margin-bottom: 0.5rem;
+}
+
+.profile-header p {
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+}
+
+.profile-content {
+  width: 100%;
+  max-width: 600px;
+}
+
+.profile-info {
+  background-color: var(--color-card-background);
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.profile-info h2 {
+  font-size: 1.5rem;
+  color: var(--color-primary);
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.profile-form .input-field,
+.profile-form .genre-dropdown {
+  width: 100%;
+}
+
+.profile-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.profile-display {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  background-color: var(--color-background);
+  border-radius: 8px;
+}
+
+.profile-field-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.profile-field-value {
+  font-size: 1rem;
+  color: var(--color-text);
+}
+
+.change-password-section {
+  width: 100%;
+  max-width: 600px;
+  background-color: var(--color-card-background);
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.change-password-section h2 {
+  font-size: 1.5rem;
+  color: var(--color-primary);
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.password-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.password-form .input-field {
+  width: 100%;
+}
+
+.favorites-section {
+  width: 100%;
+  max-width: 1200px;
+}
+
+.favorites-section h2 {
+  font-size: 2rem;
+  color: var(--color-primary);
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.no-favorites {
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: 1.1rem;
+  padding: 3rem;
+  background-color: var(--color-card-background);
+  border-radius: 12px;
+}
+
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  width: 100%;
+  padding: 0 1rem;
+}
+
+@media (max-width: 768px) {
+  .profile-page {
+    padding: 1rem;
   }
-  
-  /* Profile header */
-  .profile-header {
-    text-align: center;
-  }
-  
+
   .profile-header h1 {
     font-size: 2rem;
-    font-weight: bold;
-    color: var(--color-primary);
   }
-  
-  .profile-header p {
-    font-size: 1rem;
-    color: var(--color-text-secondary);
-  }
-  
-  /* Profile content */
-  .profile-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    width: 100%;
-    max-width: 40rem;
+
+  .profile-info,
+  .change-password-section {
     padding: 1.5rem;
-    background-color: var(--color-card-background);
-    border-radius: 0.5rem;
-    box-shadow: var(--box-shadow-light);
   }
+
+  .profile-actions {
+    flex-direction: column;
+  }
+
+  .profile-actions button {
+    width: 100%;
+  }
+
+  .movie-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+  }
+}
