@@ -13,7 +13,7 @@ With the help of [concurrently](https://www.npmjs.com/package/concurrently), you
 From the **root folder**, run:
 
 ```bash
-npm run install-all
+npm run install
 npm run dev
 ```
 
