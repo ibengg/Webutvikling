@@ -1,77 +1,152 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import '../../index.css';
-import MovieCard from "../../components/movieCard/MovieCard";
+import MovieCard, { type MovieCardProps } from "../../components/movieCard/MovieCard";
 import ModalLayout from "../../components/modal/ModalLayout";
 import MovieDetails from "../../components/movieDetails/MovieDetails";
-
-// demo-data (slik at MovieCard.tsx kun er en presentasjonskomponent)
-import InceptionCover from "../../assets/dummyData/inceptionMovieCover.png";
-import MaxManus from "../../assets/dummyData/maxManusMovieCover.jpg";
-import Interstellar from "../../assets/dummyData/interstellarMovieCover.jpg";
-
-type DemoMovie = { id: string; title: string; year: string; cover?: string | null };
-
-const DUMMY_MOVIES: DemoMovie[] = [
-  { id: "1", title: "Inception", year: "2010", cover: InceptionCover },
-  { id: "2", title: "Max Manus", year: "2008", cover: MaxManus },
-  { id: "3", title: "Interstellarrrrrrrrrrrrrrrrrrrrrrrrrrrrrr", year: "2014", cover: Interstellar },
-];
+import { MockMovieService } from "../../../../backend/src/services/MockMovieService";
+import SearchField from '../../components/searchfield/SearchField';
+import BasicDropdown from '../../components/dropdown/BasicDropdown';
+import "./HomePage.css";
 
 const HomePage: React.FC = () => {
+  const movieService = new MockMovieService();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
+  const [movies, setMovies] = useState<MovieCardProps[]>([]);
   const [selectedMovie, setSelectedMovie] = useState<string | null>(null);
 
-  // Denne kan byttes ut med ekte API-kall senere
   const loadMovie = useCallback(async (id: string) => {
-    // Simuler nettverkskall
-    await new Promise((r) => setTimeout(r, 250));
-
-    // Slå opp i demo-data kun for visning nå
-    const base = DUMMY_MOVIES.find((m) => m.id === id);
+    const movieDetails = await movieService.getMovieDetails(Number(id));
     return {
-      id,
-      title: base?.title ?? "Unknown",
-      year: Number(base?.year ?? "—") || new Date().getFullYear(),
-      cover: base?.cover ?? undefined,
-      description:
-        "Dette er demo-data. Koble til backend ved å erstatte loadMovie med et API-kall.",
-      director: "Demo Director",
-      writers: ["Writer One", "Writer Two"],
-      cast: ["Actor A", "Actor B"],
-      genres: ["Sci-Fi", "Drama"],
-      country: "USA",
-      language: "English",
-      runtimeMin: 148,
-      releaseDate: "2010-07-16",
-      globalRating: 8.8,
-      ratingCount: 2000000,
-      userRating: undefined,
-      userNotes: undefined,
+      id: movieDetails.id.toString(),
+      title: movieDetails.title,
+      year: new Date(movieDetails.release_date).getFullYear(),
+      cover: movieDetails.poster_path,
+      description: movieDetails.overview,
+      genres: movieDetails.genres
+      ?.map((genre) => genre.name)
+      .filter((genre): genre is string => genre !== undefined) || [],
+      language: movieDetails.original_language,
+      runtimeMin: movieDetails.runtime,
+      releaseDate: movieDetails.release_date,
+      globalRating: movieDetails.vote_average,
+      ratingCount: movieDetails.vote_count,
     };
   }, []);
-
+  
   const openFor = (id: string) => setSelectedMovie(id);
   const close = () => setSelectedMovie(null);
   
-  return (
-    <div>
-      <h2>Home Page</h2>
+  // Fetch movies on initial load
+  useEffect(() => {
+    movieService.getPopularMovies().then((response) => {
+      if (response.results) {
+        setMovies(
+          response.results.map((movie) => ({
+            id: movie.id.toString(),
+            title: movie.title,
+            year: new Date(movie.release_date).getFullYear().toString(),
+            cover: movie.poster_path,
+          }))
+        );
+      } else {
+        console.error("No results found in the response");
+      }
+    });
+  }, []);
 
-      <div className="movie-grid">
-        {DUMMY_MOVIES.map((m) => (
-          <MovieCard key={m.id} {...m} onClick={openFor} />
+  // Fetch movies based on search term and genre
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (searchTerm) {
+        movieService
+          .searchMovies({ query: searchTerm })
+          .then((response) => {
+            if (response.results) {
+              setMovies(
+                response.results.map((movie) => ({
+                  id: movie.id.toString(),
+                  title: movie.title,
+                  year: new Date(movie.release_date).getFullYear().toString(),
+                  cover: movie.poster_path,
+                }))
+              );
+            } else {
+              console.error("No results found for searchMovies");
+              setMovies([]); // Set an empty array if no results
+            }
+          });
+      } else if (selectedGenre) {
+        movieService
+          .getMoviesByGenre(parseInt(selectedGenre))
+          .then((response) => {
+            if (response.results) {
+              setMovies(
+                response.results.map((movie) => ({
+                  id: movie.id.toString(),
+                  title: movie.title,
+                  year: new Date(movie.release_date).getFullYear().toString(),
+                  cover: movie.poster_path,
+                }))
+              );
+            } else {
+              console.error("No results found for getMoviesByGenre");
+              setMovies([]); // Set an empty array if no results
+            }
+          });
+      } else {
+        movieService.getPopularMovies().then((response) => {
+          if (response.results) {
+            setMovies(
+              response.results.map((movie) => ({
+                id: movie.id.toString(),
+                title: movie.title,
+                year: new Date(movie.release_date).getFullYear().toString(),
+                cover: movie.poster_path,
+              }))
+            );
+          } else {
+            console.error("No results found for getPopularMovies");
+            setMovies([]); // Set an empty array if no results
+          }
+        });
+      }
+    }, 300); // Debounce for 300ms
+
+    return () => clearTimeout(timeoutId); // Cleanup timeout
+  }, [searchTerm, selectedGenre]);
+
+  return (
+    <div className="homepage">
+      <h1>Welcome to My Movie App</h1>
+        <div className="search-and-filter">
+        <SearchField
+          value={searchTerm}
+          onChange={(value) => setSearchTerm(value)}
+          placeholder="Search for movies..."
+        />
+        <BasicDropdown
+          options={[
+            { value: "", label: "All genres"},
+            { value: "28", label: "Action" },
+            { value: "12", label: "Adventure" },
+            { value: "16", label: "Animation" },
+            { value: "35", label: "Comedy" },
+          ]}
+          value={selectedGenre || ""}
+          onChange={(value) => setSelectedGenre(value)}
+          placeholder="Filter by genre"
+          className="dropdown-menu"
+        />
+        </div>
+        <div className="movie-grid">
+        {movies.map((movie) => (
+          <MovieCard key={movie.id} {...movie} onClick={openFor} />
         ))}
       </div>
-
-      <ModalLayout
-        open={!!selectedMovie}
-        onClose={close}
-        ariaLabel="Filmdetaljer"
-      >
-        {selectedMovie && (
-          <MovieDetails movieId={selectedMovie} loadMovie={loadMovie} />
-        )}
+      <ModalLayout open={!!selectedMovie} onClose={close} ariaLabel="Movie Details">
+        {selectedMovie && <MovieDetails movieId={selectedMovie} loadMovie={loadMovie} />}
       </ModalLayout>
-
     </div>
   );
 };

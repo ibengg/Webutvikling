@@ -1,7 +1,7 @@
 import React from "react";
 import "./MovieCard.css";
 
-type MovieCardProps = {
+export type MovieCardProps = {
   id: string;
   title: string;
   year: string;
