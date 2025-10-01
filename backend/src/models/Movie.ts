@@ -10,7 +10,7 @@ export class Movie {
   title!: string;
 
   @Field(() => String, { nullable: true })
-  overview?: string;
+  overview!: string;
 
   @Field(() => String, { nullable: true })
   poster_path?: string;
