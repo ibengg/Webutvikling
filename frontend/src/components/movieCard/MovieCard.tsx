@@ -1,5 +1,5 @@
 import React from "react";
-import "./MovieCard.css";
+import "./movieCard.css";
 import InceptionCover from "../../assets/dummyData/inceptionMovieCover.png";
 import MaxManus from "../../assets/dummyData/maxManusMovieCover.jpg";
 import Interstellar from "../../assets/dummyData/interstellarMovieCover.jpg";
