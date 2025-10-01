@@ -9,6 +9,10 @@
   --color-background: #fff1ca;
   --color-text: #000000;
   --color-text-light: #fff;
+
+  --color-card-background: #ffffff;
+  --color-background-hover: #f9f9f9;
+  --color-border: #e0e0e0;
   /*
   --color-success: #4caf50;
   --color-warning: #ff9800;
@@ -140,7 +144,7 @@ a:hover {
 .content {
   flex: 1;
   padding: 2rem;
-  background-color: var(--color-card-background);
+  background-color: var(--color-background);
   border-radius: var(--border-radius);
   margin: 1rem auto;
   width: 90%; 
@@ -220,7 +224,7 @@ a:hover {
 .footer {
   background-color: var(--color-primary-dark);
   color: var(--color-text-light);
-  text-align: center;
+  text-align: left;
   padding: 1rem;
   box-shadow: var(--box-shadow-medium);
   border-top: 2px solid var(--color-primary);
