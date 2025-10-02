@@ -1,0 +1,15 @@
+.modal-demo {
+    margin-top: 24px;
+}
+  
+.modal-demo__button {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #e2e2e2;
+    background: #f7f7f7;
+    cursor: pointer;
+}
+  
+.modal-demo__button:hover {
+    background: #efefef;
+}

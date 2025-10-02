@@ -1,0 +1,79 @@
+/* Skjult når ikke åpen */
+dialog.modal-dialog:not([open]) {
+    display: none !important;
+}
+
+/* Basis */
+.modal-dialog {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;  
+
+    width: 100vw;
+    height: 100vh;
+}
+
+/* Åpen tilstand: dekk hele viewport, sentrer innhold */
+.modal-dialog[open] {
+    position: fixed;
+    inset: 0;
+  
+    /* fallback */
+    width: 100vw;
+    height: 100vh;
+    /* moderne, følger faktisk synlig viewport ved resize/mobil */
+    width: 100dvw;
+    height: 100dvh;
+  
+    display: grid;
+    place-items: center;
+  
+    /* luft mot kanter + hensyn til safe areas (iOS) */
+    padding:
+      max(16px, env(safe-area-inset-top))
+      max(16px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+}
+  
+.modal-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+  
+/* Selve panelet */
+.modal-panel {
+    box-sizing: border-box;
+    padding-block: clamp(16px, 2.5vw, 24px); /* topp/bunn */
+    padding-inline: clamp(20px, 3vw, 32px);  /* venstre/høyre */
+    /* bredde tilpasser seg, men aldri over 720px */
+    inline-size: min(720px, 100%);
+    /* høyde kan aldri overskride dialogens innside (paddingen tar seg av luft) */
+    max-block-size: 100%;
+    overflow: auto;
+  
+    border-radius: var(--border-radius, 16px);
+    background: #fff;
+    box-shadow: var(--elev-3, 0 10px 30px rgba(0,0,0,0.25));
+    position: relative;
+}
+  
+.modal-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    font-size: 24px;
+    line-height: 1;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+  
+.modal-content {
+    display: block;
+}
+
+/* Optional: litt ekstra klem på smale skjermer */
+@media (max-width: 640px) {
+    .modal-dialog[open] { padding: 12px; }
+}

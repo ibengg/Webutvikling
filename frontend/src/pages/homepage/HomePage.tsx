@@ -1,16 +1,41 @@
-import React,{ useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import '../../index.css';
-import MovieCard, { type MovieCardProps } from '../../components/movieCard/MovieCard';
+import MovieCard, { type MovieCardProps } from "../../components/movieCard/MovieCard";
+import ModalLayout from "../../components/modal/ModalLayout";
+import MovieDetails from "../../components/movieDetails/MovieDetails";
 import { MockMovieService } from "../../../../backend/src/services/MockMovieService";
 import SearchField from '../../components/searchfield/SearchField';
 import BasicDropdown from '../../components/dropdown/BasicDropdown';
 import "./HomePage.css";
 
 const HomePage: React.FC = () => {
-  const movieService = new MockMovieService(); // Instantiate the mock service
+  const movieService = new MockMovieService();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
   const [movies, setMovies] = useState<MovieCardProps[]>([]);
+  const [selectedMovie, setSelectedMovie] = useState<string | null>(null);
+
+  const loadMovie = useCallback(async (id: string) => {
+    const movieDetails = await movieService.getMovieDetails(Number(id));
+    return {
+      id: movieDetails.id.toString(),
+      title: movieDetails.title,
+      year: new Date(movieDetails.release_date).getFullYear(),
+      cover: movieDetails.poster_path,
+      description: movieDetails.overview,
+      genres: movieDetails.genres
+      ?.map((genre) => genre.name)
+      .filter((genre): genre is string => genre !== undefined) || [],
+      language: movieDetails.original_language,
+      runtimeMin: movieDetails.runtime,
+      releaseDate: movieDetails.release_date,
+      globalRating: movieDetails.vote_average,
+      ratingCount: movieDetails.vote_count,
+    };
+  }, []);
+  
+  const openFor = (id: string) => setSelectedMovie(id);
+  const close = () => setSelectedMovie(null);
   
   // Fetch movies on initial load
   useEffect(() => {
@@ -114,13 +139,14 @@ const HomePage: React.FC = () => {
           className="dropdown-menu"
         />
         </div>
-      <div className="movie-grid">
-          {movies.length > 0 ? (
-            movies.map((movie) => <MovieCard key={movie.id} {...movie} />)
-          ) : (
-            <p>No movies found.</p>
-          )}
+        <div className="movie-grid">
+        {movies.map((movie) => (
+          <MovieCard key={movie.id} {...movie} onClick={openFor} />
+        ))}
       </div>
+      <ModalLayout open={!!selectedMovie} onClose={close} ariaLabel="Movie Details">
+        {selectedMovie && <MovieDetails movieId={selectedMovie} loadMovie={loadMovie} />}
+      </ModalLayout>
     </div>
   );
 };
