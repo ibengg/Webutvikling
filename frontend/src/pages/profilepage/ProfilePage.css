@@ -14,12 +14,14 @@
   max-width: 1500px;
   background: #FFFF;
   border-radius: calc(var(--border-radius) * 2);
-  padding: 3rem;
+  padding: 1.7rem;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 2rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   position: relative;
+  flex-wrap: wrap;
 }
 
 .profile-avatar {
@@ -28,17 +30,18 @@
 
 .profile-hero-info {
   flex: 1;
+  min-width: 200px;
 }
 
 .profile-hero-info h1 {
-  font-size: 2rem;
+  font-size: 1.5rem;
   font-weight: bold;
   color: var(--color-primary);
   margin-bottom: 0.5rem;
 }
 
 .profile-hero-info p {
-  font-size: 1rem;
+  font-size: 0.8rem;
   color: var(--color-text-secondary);
 }
 
@@ -62,6 +65,7 @@
   color: var(--color-primary);
   margin-bottom: 1.5rem;
   text-align: center;
+  font-family: var(--font-family);
 }
 
 .profile-form {
@@ -82,47 +86,42 @@
   margin-top: 1rem;
 }
 
-/* Stats Container */
 .stats-container {
-  width: 100%;
-  max-width: 800px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  min-width: 200px;
 }
 
 .stat-card {
   background-color: var(--color-card-background);
   border-radius: 12px;
-  padding: 2rem;
+  padding: 1rem 1.5rem;
   text-align: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--color-primary);
+  box-shadow: none;
+  min-width: 100px;
+  flex: 0 1 auto;
 }
 
 .stat-number {
-  font-size: 3rem;
+  font-size: 2rem;
   font-weight: bold;
   color: var(--color-primary);
   margin-bottom: 0.5rem;
 }
 
 .stat-label {
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   color: var(--color-text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-family: var(--font-family);
 }
 
-/* Tab Navigation */
 .tab-navigation {
   width: 100%;
-  max-width: 800px;
+  max-width: 1500px;
   display: flex;
   gap: 0;
   background-color: var(--color-card-background);
@@ -140,9 +139,11 @@
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: var(--border-radius);
   transition: all 0.2s ease;
   font-family: var(--font-family);
+  margin-left: 0.75rem;
+  margin-right: 0.75rem;
 }
 
 .tab-button:hover {
@@ -160,18 +161,18 @@
   color: white;
 }
 
-/* Movies Section */
 .movies-section {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1500px;
 }
 
 .movie-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 1.5rem;
   width: 100%;
   padding: 0 1rem;
+  direction: ltr;
 }
 
 .no-movies {
@@ -183,42 +184,81 @@
   border-radius: 12px;
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
   .profile-page {
     padding: 1rem;
+    gap: 1.5rem;
   }
 
   .profile-hero {
     flex-direction: column;
     text-align: center;
-    padding: 2rem;
+    align-items: center;
+    padding: 1.5rem;
+    gap: 1.5rem;
+  }
+
+  .profile-avatar {
+    order: -1;
+  }
+
+  .profile-hero-info {
+    width: 100%;
+  }
+
+  .profile-hero-info h1 {
+    font-size: 1.3rem;
+  }
+
+  .profile-hero-info p {
+    font-size: 0.85rem;
   }
 
   .edit-profile-btn {
     position: static;
-    margin-top: 1rem;
-  }
-
-  .profile-hero-info h1 {
-    font-size: 1.5rem;
+    width: 100%;
+    order: 2;
   }
 
   .stats-container {
-    grid-template-columns: 1fr;
-    gap: 1rem;
+    justify-content: center;
+    width: 100%;
+    gap: 0.75rem;
+  }
+
+  .stat-card {
+    flex: 1 1 calc(50% - 0.5rem);
+    min-width: 120px;
+    padding: 0.75rem 1rem;
   }
 
   .stat-number {
-    font-size: 2.5rem;
+    font-size: 1.75rem;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
   }
 
   .tab-navigation {
-    flex-direction: column;
+    padding: 0.4rem;
+    gap: 0.25rem;
+  }
+
+  .tab-button {
+    padding: 0.65rem 1rem;
+    font-size: 0.9rem;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .edit-profile-section {
+    padding: 1.5rem;
   }
 
   .profile-actions {
     flex-direction: column;
+    gap: 0.75rem;
   }
 
   .profile-actions button {
@@ -226,7 +266,8 @@
   }
 
   .movie-grid {
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 1rem;
+    padding: 0 0.5rem;
   }
 }

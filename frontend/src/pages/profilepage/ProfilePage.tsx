@@ -38,6 +38,12 @@ const dummyWatchedMovies: MovieCardProps[] = [
     cover: "https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg",
   },
   {
+    id: "1",
+    title: "The Shawshank Redemption",
+    year: "1994",
+    cover: "https://image.tmdb.org/t/p/w500/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg",
+  },
+  {
     id: "5",
     title: "Forrest Gump",
     year: "1994",
@@ -85,7 +91,7 @@ const ProfilePage: React.FC = () => {
   const [username, setUsername] = useState("MovieFan123");
   const [email, setEmail] = useState("moviefan@example.com");
   const [favoriteGenre, setFavoriteGenre] = useState("28");
-  
+
   const [savedMovies] = useState<MovieCardProps[]>(dummySavedMovies);
   const [watchedMovies] = useState<MovieCardProps[]>(dummyWatchedMovies);
   const [ratedMovies] = useState<MovieCardProps[]>(dummyRatedMovies);
@@ -137,7 +143,13 @@ const ProfilePage: React.FC = () => {
       <div className="profile-hero">
         <div className="profile-avatar">
           <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
-            <circle cx="40" cy="40" r="40" fill="var(--color-primary)" opacity="0.2" />
+            <circle
+              cx="40"
+              cy="40"
+              r="40"
+              fill="var(--color-primary)"
+              opacity="0.2"
+            />
             <path
               d="M40 40C48.2843 40 55 33.2843 55 25C55 16.7157 48.2843 10 40 10C31.7157 10 25 16.7157 25 25C25 33.2843 31.7157 40 40 40Z"
               fill="var(--color-primary)"
@@ -151,15 +163,31 @@ const ProfilePage: React.FC = () => {
         <div className="profile-hero-info">
           <h1>{username}</h1>
           <p>{email}</p>
+          <BasicButton
+            onClick={() => setIsEditing(!isEditing)}
+            variant="primary"
+            size="small"
+            className="edit-profile-btn"
+          >
+            {isEditing ? "Cancel" : "Edit Profile"}
+          </BasicButton>
         </div>
-        <BasicButton
-          onClick={() => setIsEditing(!isEditing)}
-          variant="primary"
-          size="large"
-          className="edit-profile-btn"
-        >
-          {isEditing ? "Cancel" : "Edit Profile"}
-        </BasicButton>
+        <div className="stats-container">
+          <div className="stat-card">
+            <div className="stat-number">{watchedMovies.length}</div>
+            <div className="stat-label">Movies Watched</div>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-number">{savedMovies.length}</div>
+            <div className="stat-label">Movies Saved</div>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-number">{ratedMovies.length}</div>
+            <div className="stat-label">Movies Rated</div>
+          </div>
+        </div>
       </div>
 
       {isEditing && (
@@ -206,7 +234,11 @@ const ProfilePage: React.FC = () => {
               <BasicButton onClick={handleSave} variant="primary" size="medium">
                 Save Changes
               </BasicButton>
-              <BasicButton onClick={handleCancel} variant="secondary" size="medium">
+              <BasicButton
+                onClick={handleCancel}
+                variant="secondary"
+                size="medium"
+              >
                 Cancel
               </BasicButton>
             </div>
@@ -214,38 +246,27 @@ const ProfilePage: React.FC = () => {
         </div>
       )}
 
-      <div className="stats-container">
-        <div className="stat-card">
-          <div className="stat-number">{watchedMovies.length}</div>
-          <div className="stat-label">Movies Watched</div>
-        </div>
-
-        <div className="stat-card">
-          <div className="stat-number">{savedMovies.length}</div>
-          <div className="stat-label">Movies Saved</div>
-        </div>
-
-        <div className="stat-card">
-          <div className="stat-number">{ratedMovies.length}</div>
-          <div className="stat-label">Movies Rated</div>
-        </div>
-      </div>
-
       <div className="tab-navigation">
         <button
-          className={`tab-button ${activeTab === "saved" ? "tab-button--active" : ""}`}
+          className={`tab-button ${
+            activeTab === "saved" ? "tab-button--active" : ""
+          }`}
           onClick={() => setActiveTab("saved")}
         >
           Saved
         </button>
         <button
-          className={`tab-button ${activeTab === "watched" ? "tab-button--active" : ""}`}
+          className={`tab-button ${
+            activeTab === "watched" ? "tab-button--active" : ""
+          }`}
           onClick={() => setActiveTab("watched")}
         >
           Watched
         </button>
         <button
-          className={`tab-button ${activeTab === "rated" ? "tab-button--active" : ""}`}
+          className={`tab-button ${
+            activeTab === "rated" ? "tab-button--active" : ""
+          }`}
           onClick={() => setActiveTab("rated")}
         >
           Rated
@@ -266,6 +287,5 @@ const ProfilePage: React.FC = () => {
     </div>
   );
 };
-
 
 export default ProfilePage;
