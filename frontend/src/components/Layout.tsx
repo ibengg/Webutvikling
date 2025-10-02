@@ -6,15 +6,17 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <div className="layout">
       <nav className="navbar">
-        <h2 className="navbar-title">Movie App</h2>
+        <Link to="/project2/" className="navbar-title-link">
+          <h2 className="navbar-title">Movie App</h2>
+        </Link>
         <ul className="navbar-menu">
           <li>
-            <Link to="/" className="navbar-link">
+            <Link to="/project2/" className="navbar-link">
               Home
             </Link>
           </li>
           <li>
-            <Link to="/user" className="navbar-link">
+            <Link to="/project2/user" className="navbar-link">
               Profile
             </Link>
           </li>

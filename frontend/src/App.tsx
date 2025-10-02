@@ -9,8 +9,8 @@ function App() {
     <Router>
       <Layout>
         <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/user" element={<ProfilePage />} />
+          <Route path="/project2/" element={<HomePage />} />
+          <Route path="/project2/user" element={<ProfilePage />} />
           { /* <Route path="/movie/:id" element={<ModalLayout />} /> */}
         </Routes>
       </Layout>
