@@ -9,7 +9,7 @@ import BasicButton from "../../components/button/BasicButton";
 import BasicDropdown from "../../components/dropdown/BasicDropdown";
 
 // Dummy data for favorite movies
-const dummyFavoriteMovies: MovieCardProps[] = [
+const dummySavedMovies: MovieCardProps[] = [
   {
     id: "1",
     title: "The Shawshank Redemption",
@@ -28,6 +28,9 @@ const dummyFavoriteMovies: MovieCardProps[] = [
     year: "2008",
     cover: "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
   },
+];
+
+const dummyWatchedMovies: MovieCardProps[] = [
   {
     id: "4",
     title: "Pulp Fiction",
@@ -46,23 +49,49 @@ const dummyFavoriteMovies: MovieCardProps[] = [
     year: "2010",
     cover: "https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg",
   },
+  {
+    id: "7",
+    title: "Interstellar",
+    year: "2014",
+    cover: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+  },
+  {
+    id: "8",
+    title: "The Matrix",
+    year: "1999",
+    cover: "https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",
+  },
 ];
+
+const dummyRatedMovies: MovieCardProps[] = [
+  {
+    id: "9",
+    title: "Fight Club",
+    year: "1999",
+    cover: "https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg",
+  },
+  {
+    id: "10",
+    title: "Goodfellas",
+    year: "1990",
+    cover: "https://image.tmdb.org/t/p/w500/aKuFiU82s5ISJpGZp7YkIr3kCUd.jpg",
+  },
+];
+
+type TabType = "saved" | "watched" | "rated";
 
 const ProfilePage: React.FC = () => {
   // Profile state with dummy data
   const [username, setUsername] = useState("MovieFan123");
   const [email, setEmail] = useState("moviefan@example.com");
   const [favoriteGenre, setFavoriteGenre] = useState("28");
-  const [favoriteMovies] = useState<MovieCardProps[]>(dummyFavoriteMovies);
+  
+  const [savedMovies] = useState<MovieCardProps[]>(dummySavedMovies);
+  const [watchedMovies] = useState<MovieCardProps[]>(dummyWatchedMovies);
+  const [ratedMovies] = useState<MovieCardProps[]>(dummyRatedMovies);
 
+  const [activeTab, setActiveTab] = useState<TabType>("saved");
   const [isEditing, setIsEditing] = useState(false);
-
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [passwordError, setPasswordError] = useState("");
-
   const [emailError, setEmailError] = useState("");
 
   const validateEmail = (value: string) => {
@@ -90,183 +119,94 @@ const ProfilePage: React.FC = () => {
     setEmailError("");
   };
 
-  const handleSavePassword = () => {
-    if (newPassword !== confirmPassword) {
-      setPasswordError("Passwords do not match!");
-      return;
+  const getCurrentMovies = () => {
+    switch (activeTab) {
+      case "saved":
+        return savedMovies;
+      case "watched":
+        return watchedMovies;
+      case "rated":
+        return ratedMovies;
+      default:
+        return [];
     }
-    if (newPassword.length < 8) {
-      setPasswordError("Password must be at least 8 characters");
-      return;
-    }
-    console.log("Password changed:", { currentPassword, newPassword });
-
-    setIsChangingPassword(false);
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
-    setPasswordError("");
-  };
-
-  const handleCancelPassword = () => {
-    setIsChangingPassword(false);
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
-    setPasswordError("");
-  };
-
-  const getGenreName = (genreValue: string) => {
-    const genres: { [key: string]: string } = {
-      "28": "Action",
-      "12": "Adventure",
-      "16": "Animation",
-      "35": "Comedy",
-      "18": "Drama",
-      "27": "Horror",
-      "10749": "Romance",
-      "878": "Science Fiction",
-    };
-    return genres[genreValue] || "Unknown";
   };
 
   return (
     <div className="profile-page">
-      <div className="profile-header">
-        <h1>My Profile</h1>
-        <p>Manage your Profile and Favorite Movies</p>
-      </div>
-
-      <div className="profile-content">
-        <div className="profile-info">
-          <h2>Profile Information</h2>
-
-          {isEditing ? (
-            <div className="profile-form">
-              <InputField
-                value={username}
-                onChange={setUsername}
-                label="Username"
-                placeholder="Enter username..."
-                required
-              />
-
-              <InputField
-                value={email}
-                onChange={setEmail}
-                onBlur={validateEmail}
-                type="email"
-                label="E-mail"
-                placeholder="your@email.no"
-                required
-                error={emailError}
-              />
-
-              <BasicDropdown
-                options={[
-                  { value: "28", label: "Action" },
-                  { value: "12", label: "Adventure" },
-                  { value: "16", label: "Animation" },
-                  { value: "35", label: "Comedy" },
-                  { value: "18", label: "Drama" },
-                  { value: "27", label: "Horror" },
-                  { value: "10749", label: "Romance" },
-                  { value: "878", label: "Science Fiction" },
-                ]}
-                value={favoriteGenre}
-                onChange={setFavoriteGenre}
-                placeholder="Choose your favorite genre"
-                className="genre-dropdown"
-              />
-
-              <div className="profile-actions">
-                <BasicButton
-                  onClick={handleSave}
-                  variant="primary"
-                  size="medium"
-                >
-                  Save
-                </BasicButton>
-                <BasicButton
-                  onClick={handleCancel}
-                  variant="secondary"
-                  size="medium"
-                >
-                  Cancel
-                </BasicButton>
-              </div>
-            </div>
-          ) : (
-            <div className="profile-display">
-              <div className="profile-field">
-                <span className="profile-field-label">Username:</span>
-                <span className="profile-field-value">{username}</span>
-              </div>
-
-              <div className="profile-field">
-                <span className="profile-field-label">E-mail:</span>
-                <span className="profile-field-value">{email}</span>
-              </div>
-
-              <div className="profile-field">
-                <span className="profile-field-label">Favorite Genre:</span>
-                <span className="profile-field-value">
-                  {getGenreName(favoriteGenre)}
-                </span>
-              </div>
-
-              <BasicButton
-                onClick={() => setIsEditing(true)}
-                variant="primary"
-                size="medium"
-              >
-                Edit Profile
-              </BasicButton>
-              <BasicButton onClick={() => setIsChangingPassword(true)} variant="secondary" size="medium">
-                Change Password
-              </BasicButton>
-            </div>
-          )}
+      <div className="profile-hero">
+        <div className="profile-avatar">
+          <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+            <circle cx="40" cy="40" r="40" fill="var(--color-primary)" opacity="0.2" />
+            <path
+              d="M40 40C48.2843 40 55 33.2843 55 25C55 16.7157 48.2843 10 40 10C31.7157 10 25 16.7157 25 25C25 33.2843 31.7157 40 40 40Z"
+              fill="var(--color-primary)"
+            />
+            <path
+              d="M15 65C15 53.9543 23.9543 45 35 45H45C56.0457 45 65 53.9543 65 65V70H15V65Z"
+              fill="var(--color-primary)"
+            />
+          </svg>
         </div>
+        <div className="profile-hero-info">
+          <h1>{username}</h1>
+          <p>{email}</p>
+        </div>
+        <BasicButton
+          onClick={() => setIsEditing(!isEditing)}
+          variant="primary"
+          size="large"
+          className="edit-profile-btn"
+        >
+          {isEditing ? "Cancel" : "Edit Profile"}
+        </BasicButton>
       </div>
 
-      {isChangingPassword && (
-        <div className="change-password-section">
-          <h2>Change Password</h2>
-          <div className="password-form">
+      {isEditing && (
+        <div className="edit-profile-section">
+          <h2>Edit Profile</h2>
+          <div className="profile-form">
             <InputField
-              value={currentPassword}
-              onChange={setCurrentPassword}
-              type="password"
-              label="Current Password"
-              placeholder="Enter current password..."
+              value={username}
+              onChange={setUsername}
+              label="Username"
+              placeholder="Enter username..."
               required
             />
 
             <InputField
-              value={newPassword}
-              onChange={setNewPassword}
-              type="password"
-              label="New Password"
-              placeholder="Enter new password..."
+              value={email}
+              onChange={setEmail}
+              onBlur={validateEmail}
+              type="email"
+              label="E-mail"
+              placeholder="your@email.com"
               required
+              error={emailError}
             />
 
-            <InputField
-              value={confirmPassword}
-              onChange={setConfirmPassword}
-              type="password"
-              label="Confirm New Password"
-              placeholder="Re-enter new password..."
-              required
-              error={passwordError}
+            <BasicDropdown
+              options={[
+                { value: "28", label: "Action" },
+                { value: "12", label: "Adventure" },
+                { value: "16", label: "Animation" },
+                { value: "35", label: "Comedy" },
+                { value: "18", label: "Drama" },
+                { value: "27", label: "Horror" },
+                { value: "10749", label: "Romance" },
+                { value: "878", label: "Science Fiction" },
+              ]}
+              value={favoriteGenre}
+              onChange={setFavoriteGenre}
+              placeholder="Choose your favorite genre"
+              className="genre-dropdown"
             />
 
             <div className="profile-actions">
-              <BasicButton onClick={handleSavePassword} variant="primary" size="medium">
-                Save Password
+              <BasicButton onClick={handleSave} variant="primary" size="medium">
+                Save Changes
               </BasicButton>
-              <BasicButton onClick={handleCancelPassword} variant="secondary" size="medium">
+              <BasicButton onClick={handleCancel} variant="secondary" size="medium">
                 Cancel
               </BasicButton>
             </div>
@@ -274,22 +214,58 @@ const ProfilePage: React.FC = () => {
         </div>
       )}
 
-      <div className="favorites-section">
-        <h2>My Favorite Movies</h2>
-        {favoriteMovies.length > 0 ? (
+      <div className="stats-container">
+        <div className="stat-card">
+          <div className="stat-number">{watchedMovies.length}</div>
+          <div className="stat-label">Movies Watched</div>
+        </div>
+
+        <div className="stat-card">
+          <div className="stat-number">{savedMovies.length}</div>
+          <div className="stat-label">Movies Saved</div>
+        </div>
+
+        <div className="stat-card">
+          <div className="stat-number">{ratedMovies.length}</div>
+          <div className="stat-label">Movies Rated</div>
+        </div>
+      </div>
+
+      <div className="tab-navigation">
+        <button
+          className={`tab-button ${activeTab === "saved" ? "tab-button--active" : ""}`}
+          onClick={() => setActiveTab("saved")}
+        >
+          Saved
+        </button>
+        <button
+          className={`tab-button ${activeTab === "watched" ? "tab-button--active" : ""}`}
+          onClick={() => setActiveTab("watched")}
+        >
+          Watched
+        </button>
+        <button
+          className={`tab-button ${activeTab === "rated" ? "tab-button--active" : ""}`}
+          onClick={() => setActiveTab("rated")}
+        >
+          Rated
+        </button>
+      </div>
+
+      <div className="movies-section">
+        {getCurrentMovies().length > 0 ? (
           <div className="movie-grid">
-            {favoriteMovies.map((movie) => (
+            {getCurrentMovies().map((movie) => (
               <MovieCard key={movie.id} {...movie} />
             ))}
           </div>
         ) : (
-          <p className="no-favorites">
-            You don't have any favorite movies yet!
-          </p>
+          <p className="no-movies">No movies in this category yet.</p>
         )}
       </div>
     </div>
   );
 };
+
 
 export default ProfilePage;
