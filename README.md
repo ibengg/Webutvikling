@@ -45,6 +45,7 @@ npm run dev
 ```
 
 ### Concurrently
+
 With the help of [concurrently](https://www.npmjs.com/package/concurrently), you can install dependencies and run both the **frontend** and **backend** from the root level of the project.
 
 From the **root folder**, run:
@@ -57,7 +58,6 @@ npm run dev
 `npm install` installs dependencies in both the frontend/ and backend/ folders.
 
 `npm run dev` starts both servers simultaneously.
-
 
 ### Backend
 
