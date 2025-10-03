@@ -35,13 +35,7 @@ The goal of the project is to create a scalable, accessible, and maintainable ap
 
 ## Project Setup
 
-### Fronted
 
-```bash
-git clone <https://git.ntnu.no/IT2810-H25/T04-Project-2.git>
-cd frontend
-npm install
-npm run dev
 ```
 
 ### Concurrently
@@ -58,6 +52,14 @@ npm run dev
 `npm install` installs dependencies in both the frontend/ and backend/ folders.
 
 `npm run dev` starts both servers simultaneously.
+
+### Frontend
+
+```bash
+git clone <https://git.ntnu.no/IT2810-H25/T04-Project-2.git>
+cd frontend
+npm install
+npm run dev
 
 ### Backend
 
@@ -103,6 +105,7 @@ npm run format:check
 ## Use of AI
 
 The AI tools we used were:
+Claude for helping us learn the new concepts we are implementing and debugging different issues.
 
 ---
 
