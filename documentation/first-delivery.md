@@ -6,22 +6,22 @@ This is the first delivery of the Movie App project. The application uses mock d
 
 ### Implemented features
 
-- **Search movies** via search field (mock dataset)  
+- **Search movies** via search field (mock dataset)
 - **Movie list view** with poster, title, rating
 - **Detail view** showing movie information (overview, release date, poster)
-- **Rate movies** locally using `LocalStorage`  
-- **Sorting & filtering** applied to mock dataset  
+- **Rate movies** locally using `LocalStorage`
+- **Sorting & filtering** applied to mock dataset
 - **Responsive UI** for desktop and mobile
 
 ---
 
 ## Technology Stack
 
-- **Frontend:** React + TypeScript, Vite  
-- **State & Persistence:** LocalStorage for storing user ratings  
-- **Testing:** Vitest + React Testing Library  
-- **Styling:** Plain CSS  
-- **Code Quality:** ESLint + Prettier  
+- **Frontend:** React + TypeScript, Vite
+- **State & Persistence:** LocalStorage for storing user ratings
+- **Testing:** Vitest + React Testing Library
+- **Styling:** Plain CSS
+- **Code Quality:** ESLint + Prettier
 
 ---
 

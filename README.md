@@ -24,11 +24,11 @@ The goal of the project is to create a scalable, accessible, and maintainable ap
 ## Technology Stack
 
 - **Frontend:** React + TypeScript, Vite, CSS
-- **State Management:** Apollo Client or alternative (local state)  
-- **Backend:** Node.js + GraphQL  
-- **Database:** SQLite hosted on VM  
+- **State Management:** Apollo Client or alternative (local state)
+- **Backend:** Node.js + GraphQL
+- **Database:** SQLite hosted on VM
 - **Testing:** Vitest for unit and component tests, automated end-to-end testing planned
-- **Quality tools:** ESLint, Prettier  
+- **Quality tools:** ESLint, Prettier
 - **Deployment:** Apache web server on NTNU VM
 
 ---
@@ -65,6 +65,29 @@ npm run dev
 cd backend
 npm install
 npm run dev  # Runs on port 3001
+```
+
+---
+
+## Formatting
+
+This project uses [Prettier](https://prettier.io/) to ensure consistent code formatting across both the frontend and backend.
+
+### Format code
+
+To automatically format all files in the project, run these commands from the **root folder**:
+
+```bash
+npm install
+npm run format
+```
+
+### Check formatting
+
+To verify that all files are properly formatted (without making changes), run this command from the **root folder**:
+
+```bash
+npm run format:check
 ```
 
 ## Development Process

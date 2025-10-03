@@ -1,17 +1,17 @@
 // backend/src/test/testHelpers.ts
-import { buildSchema } from 'type-graphql';
-import { GraphQLSchema } from 'graphql';
-import { graphql, GraphQLArgs } from 'graphql';
-import { MovieResolver } from '../resolvers/MovieResolver';
-import { SampleResolver } from '../resolvers/SampleResolver';
-import { expect } from 'vitest';
+import { buildSchema } from "type-graphql";
+import { GraphQLSchema } from "graphql";
+import { graphql, GraphQLArgs } from "graphql";
+import { MovieResolver } from "../resolvers/MovieResolver";
+import { SampleResolver } from "../resolvers/SampleResolver";
+import { expect } from "vitest";
 
 // Build test schema
 export async function createTestSchema(): Promise<GraphQLSchema> {
   return await buildSchema({
     resolvers: [MovieResolver, SampleResolver],
     validate: false, // Disable validation for testing
-    authChecker: () => true // Allow all queries in tests
+    authChecker: () => true, // Allow all queries in tests
   });
 }
 
@@ -20,28 +20,31 @@ export async function executeGraphQLQuery(
   schema: GraphQLSchema,
   query: string,
   variables?: any,
-  context?: any
+  context?: any,
 ) {
   const result = await graphql({
     schema,
     source: query,
     variableValues: variables,
-    contextValue: context || {}
+    contextValue: context || {},
   });
 
   return result;
 }
 
 // Create mock context for authenticated requests
-export function createMockContext(userId?: string, isAuthenticated: boolean = true) {
+export function createMockContext(
+  userId?: string,
+  isAuthenticated: boolean = true,
+) {
   return {
-    userId: userId || 'test-user-id',
+    userId: userId || "test-user-id",
     isAuthenticated,
     req: {
       headers: {
-        authorization: isAuthenticated ? 'Bearer mock-token' : undefined
-      }
-    }
+        authorization: isAuthenticated ? "Bearer mock-token" : undefined,
+      },
+    },
   };
 }
 
@@ -64,7 +67,7 @@ export const queries = {
       }
     }
   `,
-  
+
   topRatedMovies: (page: number = 1) => `
     query GetTopRatedMovies($page: Int) {
       topRatedMovies(page: $page) {
@@ -78,7 +81,7 @@ export const queries = {
       }
     }
   `,
-  
+
   searchMovies: () => `
     query SearchMovies($query: String!, $page: Int, $year: Int) {
       searchMovies(query: $query, page: $page, year: $year) {
@@ -93,7 +96,7 @@ export const queries = {
       }
     }
   `,
-  
+
   movieDetails: () => `
     query GetMovieDetails($id: Int!) {
       movieDetails(id: $id) {
@@ -112,7 +115,7 @@ export const queries = {
       }
     }
   `,
-  
+
   moviesByGenre: () => `
     query GetMoviesByGenre($genreId: Int!, $page: Int) {
       moviesByGenre(genreId: $genreId, page: $page) {
@@ -148,21 +151,21 @@ export const queries = {
         }
       }
     }
-  `
+  `,
 };
 
 // Assertion helpers
 export function assertMovieStructure(movie: any) {
-  expect(movie).toHaveProperty('id');
-  expect(movie).toHaveProperty('title');
-  expect(movie).toHaveProperty('overview');
-  expect(movie).toHaveProperty('vote_average');
-  expect(movie).toHaveProperty('release_date');
+  expect(movie).toHaveProperty("id");
+  expect(movie).toHaveProperty("title");
+  expect(movie).toHaveProperty("overview");
+  expect(movie).toHaveProperty("vote_average");
+  expect(movie).toHaveProperty("release_date");
 }
 
 export function assertPaginationStructure(response: any) {
-  expect(response).toHaveProperty('page');
-  expect(response).toHaveProperty('total_results');
-  expect(response).toHaveProperty('results');
+  expect(response).toHaveProperty("page");
+  expect(response).toHaveProperty("total_results");
+  expect(response).toHaveProperty("results");
   expect(Array.isArray(response.results)).toBe(true);
 }
