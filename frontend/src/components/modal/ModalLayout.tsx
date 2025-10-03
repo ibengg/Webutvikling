@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import "./modalLayout.css";
+import "./ModalLayout.css";
 
 type ModalLayoutProps = {
   open: boolean;

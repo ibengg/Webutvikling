@@ -69,18 +69,23 @@ npm run dev  # Runs on port 3001
 
 ---
 
-## Formatting 
+## Formatting
 
 This project uses [Prettier](https://prettier.io/) to ensure consistent code formatting across both the frontend and backend.
 
 ### Format code
+
 To automatically format all files in the project, run these commands from the **root folder**:
+
 ```bash
 npm install
 npm run format
 ```
+
 ### Check formatting
+
 To verify that all files are properly formatted (without making changes), run this command from the **root folder**:
+
 ```bash
 npm run format:check
 ```

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import "./movieDetails.css";
+import "./MovieDetails.css";
 import type { MovieDetails } from "../../types/movie";
 import { EMPTY_MOVIE_DETAILS } from "../../types/movie";
 

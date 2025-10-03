@@ -1,5 +1,5 @@
 import React from "react";
-import "./movieCard.css";
+import "./MovieCard.css";
 
 export type MovieCardProps = {
   id: string;
