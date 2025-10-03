@@ -1,5 +1,5 @@
 // src/models/Movie.ts
-import { ObjectType, Field, ID, Float, Int } from 'type-graphql';
+import { ObjectType, Field, ID, Float, Int } from "type-graphql";
 
 @ObjectType()
 export class Movie {

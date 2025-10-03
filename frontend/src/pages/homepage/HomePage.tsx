@@ -1,11 +1,13 @@
-import React, { useCallback, useState, useEffect } from 'react';
-import '../../index.css';
-import MovieCard, { type MovieCardProps } from "../../components/movieCard/MovieCard";
+import React, { useCallback, useState, useEffect } from "react";
+import "../../index.css";
+import MovieCard, {
+  type MovieCardProps,
+} from "../../components/movieCard/MovieCard";
 import ModalLayout from "../../components/modal/ModalLayout";
 import MovieDetails from "../../components/movieDetails/MovieDetails";
 import { MockMovieService } from "../../../../backend/src/services/MockMovieService";
-import SearchField from '../../components/searchfield/SearchField';
-import BasicDropdown from '../../components/dropdown/BasicDropdown';
+import SearchField from "../../components/searchfield/SearchField";
+import BasicDropdown from "../../components/dropdown/BasicDropdown";
 import "./HomePage.css";
 
 const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
@@ -23,7 +25,9 @@ const HomePage: React.FC = () => {
       id: movieDetails.id.toString(),
       title: movieDetails.title,
       year: new Date(movieDetails.release_date).getFullYear(),
-      cover: movieDetails.poster_path ? `${TMDB_IMG}${movieDetails.poster_path}` : null,
+      cover: movieDetails.poster_path
+        ? `${TMDB_IMG}${movieDetails.poster_path}`
+        : null,
       description: movieDetails.overview,
       genres:
         movieDetails.genres
@@ -50,7 +54,7 @@ const HomePage: React.FC = () => {
             title: movie.title,
             year: new Date(movie.release_date).getFullYear().toString(),
             cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
-          }))
+          })),
         );
       } else {
         console.error("No results found in the response");
@@ -62,23 +66,23 @@ const HomePage: React.FC = () => {
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       if (searchTerm) {
-        movieService
-          .searchMovies({ query: searchTerm })
-          .then((response) => {
-            if (response.results) {
-              setMovies(
-                response.results.map((movie) => ({
-                  id: movie.id.toString(),
-                  title: movie.title,
-                  year: new Date(movie.release_date).getFullYear().toString(),
-                  cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
-                }))
-              );
-            } else {
-              console.error("No results found for searchMovies");
-              setMovies([]); // Set an empty array if no results
-            }
-          });
+        movieService.searchMovies({ query: searchTerm }).then((response) => {
+          if (response.results) {
+            setMovies(
+              response.results.map((movie) => ({
+                id: movie.id.toString(),
+                title: movie.title,
+                year: new Date(movie.release_date).getFullYear().toString(),
+                cover: movie.poster_path
+                  ? `${TMDB_IMG}${movie.poster_path}`
+                  : null,
+              })),
+            );
+          } else {
+            console.error("No results found for searchMovies");
+            setMovies([]); // Set an empty array if no results
+          }
+        });
       } else if (selectedGenre) {
         movieService
           .getMoviesByGenre(parseInt(selectedGenre))
@@ -89,8 +93,10 @@ const HomePage: React.FC = () => {
                   id: movie.id.toString(),
                   title: movie.title,
                   year: new Date(movie.release_date).getFullYear().toString(),
-                  cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
-                }))
+                  cover: movie.poster_path
+                    ? `${TMDB_IMG}${movie.poster_path}`
+                    : null,
+                })),
               );
             } else {
               console.error("No results found for getMoviesByGenre");
@@ -105,8 +111,10 @@ const HomePage: React.FC = () => {
                 id: movie.id.toString(),
                 title: movie.title,
                 year: new Date(movie.release_date).getFullYear().toString(),
-                cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
-              }))
+                cover: movie.poster_path
+                  ? `${TMDB_IMG}${movie.poster_path}`
+                  : null,
+              })),
             );
           } else {
             console.error("No results found for getPopularMovies");
@@ -147,8 +155,14 @@ const HomePage: React.FC = () => {
           <MovieCard key={movie.id} {...movie} onClick={openFor} />
         ))}
       </div>
-      <ModalLayout open={!!selectedMovie} onClose={close} ariaLabel="Movie Details">
-        {selectedMovie && <MovieDetails movieId={selectedMovie} loadMovie={loadMovie} />}
+      <ModalLayout
+        open={!!selectedMovie}
+        onClose={close}
+        ariaLabel="Movie Details"
+      >
+        {selectedMovie && (
+          <MovieDetails movieId={selectedMovie} loadMovie={loadMovie} />
+        )}
       </ModalLayout>
     </div>
   );
