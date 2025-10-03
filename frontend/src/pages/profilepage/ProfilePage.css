@@ -12,7 +12,7 @@
 .profile-hero {
   width: 100%;
   max-width: 1500px;
-  background: #FFFF;
+  background: var(--color-card-background);
   border-radius: calc(var(--border-radius) * 2);
   padding: 1.7rem;
   display: flex;
@@ -164,6 +164,8 @@
 .movies-section {
   width: 100%;
   max-width: 1500px;
+  background: var(--color-card-background);
+  border-radius: calc(var(--border-radius) * 2);
 }
 
 .movie-grid {

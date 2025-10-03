@@ -8,6 +8,8 @@ import SearchField from '../../components/searchfield/SearchField';
 import BasicDropdown from '../../components/dropdown/BasicDropdown';
 import "./HomePage.css";
 
+const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
+
 const HomePage: React.FC = () => {
   const movieService = new MockMovieService();
   const [searchTerm, setSearchTerm] = useState("");
@@ -21,11 +23,12 @@ const HomePage: React.FC = () => {
       id: movieDetails.id.toString(),
       title: movieDetails.title,
       year: new Date(movieDetails.release_date).getFullYear(),
-      cover: movieDetails.poster_path,
+      cover: movieDetails.poster_path ? `${TMDB_IMG}${movieDetails.poster_path}` : null,
       description: movieDetails.overview,
-      genres: movieDetails.genres
-      ?.map((genre) => genre.name)
-      .filter((genre): genre is string => genre !== undefined) || [],
+      genres:
+        movieDetails.genres
+          ?.map((genre) => genre.name)
+          .filter((genre): genre is string => genre !== undefined) || [],
       language: movieDetails.original_language,
       runtimeMin: movieDetails.runtime,
       releaseDate: movieDetails.release_date,
@@ -33,10 +36,10 @@ const HomePage: React.FC = () => {
       ratingCount: movieDetails.vote_count,
     };
   }, []);
-  
+
   const openFor = (id: string) => setSelectedMovie(id);
   const close = () => setSelectedMovie(null);
-  
+
   // Fetch movies on initial load
   useEffect(() => {
     movieService.getPopularMovies().then((response) => {
@@ -46,7 +49,7 @@ const HomePage: React.FC = () => {
             id: movie.id.toString(),
             title: movie.title,
             year: new Date(movie.release_date).getFullYear().toString(),
-            cover: movie.poster_path,
+            cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
           }))
         );
       } else {
@@ -68,7 +71,7 @@ const HomePage: React.FC = () => {
                   id: movie.id.toString(),
                   title: movie.title,
                   year: new Date(movie.release_date).getFullYear().toString(),
-                  cover: movie.poster_path,
+                  cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
                 }))
               );
             } else {
@@ -86,7 +89,7 @@ const HomePage: React.FC = () => {
                   id: movie.id.toString(),
                   title: movie.title,
                   year: new Date(movie.release_date).getFullYear().toString(),
-                  cover: movie.poster_path,
+                  cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
                 }))
               );
             } else {
@@ -102,7 +105,7 @@ const HomePage: React.FC = () => {
                 id: movie.id.toString(),
                 title: movie.title,
                 year: new Date(movie.release_date).getFullYear().toString(),
-                cover: movie.poster_path,
+                cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
               }))
             );
           } else {
@@ -119,7 +122,7 @@ const HomePage: React.FC = () => {
   return (
     <div className="homepage">
       <h1>Welcome to My Movie App</h1>
-        <div className="search-and-filter">
+      <div className="search-and-filter">
         <SearchField
           value={searchTerm}
           onChange={(value) => setSearchTerm(value)}
@@ -127,7 +130,7 @@ const HomePage: React.FC = () => {
         />
         <BasicDropdown
           options={[
-            { value: "", label: "All genres"},
+            { value: "", label: "All genres" },
             { value: "28", label: "Action" },
             { value: "12", label: "Adventure" },
             { value: "16", label: "Animation" },
@@ -138,8 +141,8 @@ const HomePage: React.FC = () => {
           placeholder="Filter by genre"
           className="dropdown-menu"
         />
-        </div>
-        <div className="movie-grid">
+      </div>
+      <div className="movie-grid">
         {movies.map((movie) => (
           <MovieCard key={movie.id} {...movie} onClick={openFor} />
         ))}

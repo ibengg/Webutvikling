@@ -236,7 +236,7 @@ const ProfilePage: React.FC = () => {
               </BasicButton>
               <BasicButton
                 onClick={handleCancel}
-                variant="secondary"
+                variant="primary"
                 size="medium"
               >
                 Cancel
