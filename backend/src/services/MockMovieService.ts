@@ -1,6 +1,5 @@
-// src/services/MockMovieService.ts
 import { IMovieService, SearchParams, DiscoverParams } from "./IMovieService";
-import { Movie, MovieResponse, MovieDetails, Genre } from "../models/Movie";
+import { Movie, MovieResponse, MovieDetails } from "../models/Movie";
 
 export class MockMovieService implements IMovieService {
   private mockMovies: MovieDetails[] = [
@@ -323,8 +322,8 @@ export class MockMovieService implements IMovieService {
     }
 
     // Apply sorting
-    if (params.sort_by) {
-      switch (params.sort_by) {
+    if (params.sortBy) {
+      switch (params.sortBy) {
         case "popularity.desc":
           filtered.sort((a, b) => b.popularity - a.popularity);
           break;

@@ -1,10 +1,11 @@
 // backend/src/test/testHelpers.ts
 import { buildSchema } from "type-graphql";
 import { GraphQLSchema } from "graphql";
-import { graphql, GraphQLArgs } from "graphql";
+import { graphql } from "graphql";
 import { MovieResolver } from "../resolvers/MovieResolver";
 import { SampleResolver } from "../resolvers/SampleResolver";
 import { expect } from "vitest";
+import { Movie } from "../models/Movie";
 
 // Build test schema
 export async function createTestSchema(): Promise<GraphQLSchema> {
@@ -50,7 +51,7 @@ export function createMockContext(
 
 // Query builder helpers
 export const queries = {
-  popularMovies: (page: number = 1) => `
+  popularMovies: (_page: number = 1) => `
     query GetPopularMovies($page: Int) {
       popularMovies(page: $page) {
         page
@@ -68,7 +69,7 @@ export const queries = {
     }
   `,
 
-  topRatedMovies: (page: number = 1) => `
+  topRatedMovies: (_page: number = 1) => `
     query GetTopRatedMovies($page: Int) {
       topRatedMovies(page: $page) {
         page
@@ -155,7 +156,7 @@ export const queries = {
 };
 
 // Assertion helpers
-export function assertMovieStructure(movie: any) {
+export function assertMovieStructure(movie: Movie) {
   expect(movie).toHaveProperty("id");
   expect(movie).toHaveProperty("title");
   expect(movie).toHaveProperty("overview");

@@ -1,4 +1,4 @@
-import { Movie, MovieResponse, MovieDetails } from "../models/Movie";
+import { MovieResponse, MovieDetails } from "../models/Movie";
 
 export interface SearchParams {
   query: string;
@@ -8,7 +8,7 @@ export interface SearchParams {
 
 export interface DiscoverParams {
   page?: number;
-  sort_by?:
+  sortBy:
     | "popularity.desc"
     | "popularity.asc"
     | "vote_average.desc"

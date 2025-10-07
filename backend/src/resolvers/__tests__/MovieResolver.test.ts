@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { GraphQLSchema } from "graphql";
 import {
@@ -5,14 +6,13 @@ import {
   GraphQLQueryResult,
   MovieDetailsResponse,
   MoviesByGenreResponse,
-  MovieType,
   NowPlayingMoviesResponse,
   PopularMoviesResponse,
   SearchMoviesResponse,
   TopRatedMoviesResponse,
   UpcomingMoviesResponse,
 } from "../../test/testTypes";
-import { MockMovieService } from "../../services/MockMovieService";
+
 import {
   createTestSchema,
   executeGraphQLQuery,
@@ -23,11 +23,9 @@ import {
 
 describe("MovieResolver", () => {
   let schema: GraphQLSchema;
-  let mockService: MockMovieService;
 
   beforeAll(async () => {
     schema = await createTestSchema();
-    mockService = new MockMovieService();
   });
 
   afterAll(() => {

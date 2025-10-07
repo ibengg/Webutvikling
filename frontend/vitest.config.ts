@@ -9,15 +9,32 @@ export default defineConfig({
     globals: true,
     environment: "happy-dom",
     setupFiles: ["./src/test/setup.ts"],
+
+    // Configure reporters based on environment
+    reporters: process.env.CI ? ["default", "junit", "json"] : ["default"],
+
+    // Output file for CI test results
+    outputFile: {
+      junit: "./test-results/junit.xml",
+      json: "./test-results/results.json",
+    },
+
     coverage: {
       provider: "v8",
-      reporter: ["text", "json", "html"],
+      reporter: process.env.CI
+        ? ["text", "json", "html", "lcov", "json-summary"]
+        : ["text", "html"],
+      reportsDirectory: "./coverage",
       exclude: [
         "node_modules/",
         "src/test/",
         "src/main.tsx",
         "src/vite-env.d.ts",
         "*.config.ts",
+        "**/*.spec.tsx",
+        "**/*.test.tsx",
+        "**/*.spec.ts",
+        "**/*.test.ts",
       ],
       thresholds: {
         branches: 75,
@@ -26,8 +43,26 @@ export default defineConfig({
         statements: 80,
       },
     },
+
+    // Pool options for CI performance
+    pool: "forks",
+    poolOptions: {
+      forks: {
+        singleFork: process.env.CI === "true",
+      },
+    },
+
+    // Timeout settings
+    testTimeout: 10000,
+    hookTimeout: 20000,
+
     css: true,
+
+    // Suppress console output in CI
+    logHeapUsage: process.env.CI === "true",
+    silent: process.env.CI === "true" ? false : false, // Keep false to see errors
   },
+
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

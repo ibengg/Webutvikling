@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import "./MovieDetails.css";
+import "./movieDetails.css";
 import type { MovieDetails } from "../../types/movie";
 import { EMPTY_MOVIE_DETAILS } from "../../types/movie";
 
@@ -43,6 +43,7 @@ export default function MovieDetails(props: MovieDetailsProps) {
             });
           }
         }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (e: any) {
         if (!cancelled) setError(e?.message || "Could not load movie");
       } finally {

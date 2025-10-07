@@ -24,3 +24,10 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+/bin
+/test-results
+
+# Scripts
+.eslintignore
+backend/test-results/junit.xml
+results.json

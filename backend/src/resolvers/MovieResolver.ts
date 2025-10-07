@@ -1,5 +1,5 @@
 import { Resolver, Query, Arg, Int, Float } from "type-graphql";
-import { Movie, MovieResponse, MovieDetails } from "../models/Movie";
+import { MovieResponse, MovieDetails } from "../models/Movie";
 import { MockMovieService } from "../services/MockMovieService";
 import { IMovieService } from "../services/IMovieService";
 
@@ -75,7 +75,8 @@ export class MovieResolver {
   ): Promise<MovieResponse> {
     return this.movieService.discoverMovies({
       page,
-      sort_by: sortBy as any,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      sortBy: sortBy as any,
       with_genres: withGenres,
       year,
       vote_average_gte: voteAverageGte,
