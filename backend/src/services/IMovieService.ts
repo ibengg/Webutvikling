@@ -1,4 +1,4 @@
-import { Movie, MovieResponse, MovieDetails } from '../models/Movie';
+import { MovieResponse, MovieDetails } from "../models/Movie";
 
 export interface SearchParams {
   query: string;
@@ -8,7 +8,13 @@ export interface SearchParams {
 
 export interface DiscoverParams {
   page?: number;
-  sort_by?: 'popularity.desc' | 'popularity.asc' | 'vote_average.desc' | 'vote_average.asc' | 'release_date.desc' | 'release_date.asc';
+  sort_by?:
+    | "popularity.desc"
+    | "popularity.asc"
+    | "vote_average.desc"
+    | "vote_average.asc"
+    | "release_date.desc"
+    | "release_date.asc";
   with_genres?: string;
   year?: number;
   vote_average_gte?: number;

@@ -40,6 +40,7 @@ export default function MovieDetails(props: MovieDetailsProps) {
                     });
                 }
             }
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             } catch (e: any) {
                 if (!cancelled) setError(e?.message || "Could not load movie");
             } finally {

@@ -1,151 +1,207 @@
-import React, { useCallback, useState, useEffect } from 'react';
+// frontend/src/pages/homepage/HomePage.tsx
+import React, { useState, useEffect, useCallback } from 'react';
 import '../../index.css';
 import MovieCard, { type MovieCardProps } from "../../components/movieCard/MovieCard";
 import ModalLayout from "../../components/modal/ModalLayout";
 import MovieDetails from "../../components/movieDetails/MovieDetails";
-import { MockMovieService } from "../../../../backend/src/services/MockMovieService";
 import SearchField from '../../components/searchfield/SearchField';
 import BasicDropdown from '../../components/dropdown/BasicDropdown';
+import { 
+  usePopularMovies, 
+  useSearchMovies, 
+  useMoviesByGenre,
+  useMovieDetails 
+} from '../../hooks/useMovies';
 import "./HomePage.css";
 
+interface MovieDetailsType {
+  id: string;
+  title: string;
+  year: number;
+  cover: string | null;
+  description: string;
+  genres: string[];
+  language: string;
+  runtimeMin: number;
+  releaseDate: string;
+  globalRating: number;
+  ratingCount: number;
+}
+
+const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
+
 const HomePage: React.FC = () => {
-  const movieService = new MockMovieService();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
-  const [movies, setMovies] = useState<MovieCardProps[]>([]);
   const [selectedMovie, setSelectedMovie] = useState<string | null>(null);
+  const [visualLoading, setVisualLoading] = useState(false);
+  const [movies, setMovies] = useState<MovieCardProps[]>([]);
 
-  const loadMovie = useCallback(async (id: string) => {
-    const movieDetails = await movieService.getMovieDetails(Number(id));
-    return {
-      id: movieDetails.id.toString(),
-      title: movieDetails.title,
-      year: new Date(movieDetails.release_date).getFullYear(),
-      cover: movieDetails.poster_path,
-      description: movieDetails.overview,
-      genres: movieDetails.genres
-      ?.map((genre) => genre.name)
-      .filter((genre): genre is string => genre !== undefined) || [],
-      language: movieDetails.original_language,
-      runtimeMin: movieDetails.runtime,
-      releaseDate: movieDetails.release_date,
-      globalRating: movieDetails.vote_average,
-      ratingCount: movieDetails.vote_count,
-    };
-  }, []);
+  // Use correct hooks
+  const { movies: popularMovies } = usePopularMovies();
+  const { search, movies: searchResults, loading: searchLoading } = useSearchMovies();
+  const { fetchByGenre, movies: genreMovies } = useMoviesByGenre();
+  const { loadMovieDetails: loadMovieDetailsHook } = useMovieDetails();
   
+
+  // Wrap loadMovieDetails to match expected format
+  const loadMovie = useCallback(async (id: string): Promise<MovieDetailsType> => {
+    const movieDetails = await loadMovieDetailsHook(id);
+    
+    if (!movieDetails) {
+      return {
+        id: id,
+        title: "Movie Not Found",
+        year: 0,
+        cover: null,
+        description: "Unable to load movie details",
+        genres: [],
+        language: "unknown",
+        runtimeMin: 0,
+        releaseDate: "",
+        globalRating: 0,
+        ratingCount: 0,
+      };
+    }
+    
+    return {
+      ...movieDetails,
+      cover: movieDetails.cover 
+        ? `${TMDB_IMG}${movieDetails.cover}` 
+        : null,
+    };
+  }, [loadMovieDetailsHook]);
+
+  // Modal handlers
   const openFor = (id: string) => setSelectedMovie(id);
   const close = () => setSelectedMovie(null);
-  
-  // Fetch movies on initial load
-  useEffect(() => {
-    movieService.getPopularMovies().then((response) => {
-      if (response.results) {
-        setMovies(
-          response.results.map((movie) => ({
-            id: movie.id.toString(),
-            title: movie.title,
-            year: new Date(movie.release_date).getFullYear().toString(),
-            cover: movie.poster_path,
-          }))
-        );
-      } else {
-        console.error("No results found in the response");
-      }
-    });
-  }, []);
 
-  // Fetch movies based on search term and genre
   useEffect(() => {
+    if (searchLoading) {
+      // Start loading immediately
+      setVisualLoading(true);
+    } else if (!searchLoading && visualLoading) {
+      // When data has arrived (!searchLoading), wait 500ms before clearing the visual loading state
+      const timeoutId = setTimeout(() => {
+        setVisualLoading(false);
+      }, 500); // Wait 500ms
+
+      return () => clearTimeout(timeoutId);
+    }
+
+  }, [searchLoading]); 
+
+  // Handle search with debounce
+  useEffect(() => {
+    if (!searchTerm) {
+      // Clear search when search term is empty
+      return;
+    }
+    
     const timeoutId = setTimeout(() => {
-      if (searchTerm) {
-        movieService
-          .searchMovies({ query: searchTerm })
-          .then((response) => {
-            if (response.results) {
-              setMovies(
-                response.results.map((movie) => ({
-                  id: movie.id.toString(),
-                  title: movie.title,
-                  year: new Date(movie.release_date).getFullYear().toString(),
-                  cover: movie.poster_path,
-                }))
-              );
-            } else {
-              console.error("No results found for searchMovies");
-              setMovies([]); // Set an empty array if no results
-            }
-          });
-      } else if (selectedGenre) {
-        movieService
-          .getMoviesByGenre(parseInt(selectedGenre))
-          .then((response) => {
-            if (response.results) {
-              setMovies(
-                response.results.map((movie) => ({
-                  id: movie.id.toString(),
-                  title: movie.title,
-                  year: new Date(movie.release_date).getFullYear().toString(),
-                  cover: movie.poster_path,
-                }))
-              );
-            } else {
-              console.error("No results found for getMoviesByGenre");
-              setMovies([]); // Set an empty array if no results
-            }
-          });
-      } else {
-        movieService.getPopularMovies().then((response) => {
-          if (response.results) {
-            setMovies(
-              response.results.map((movie) => ({
-                id: movie.id.toString(),
-                title: movie.title,
-                year: new Date(movie.release_date).getFullYear().toString(),
-                cover: movie.poster_path,
-              }))
-            );
-          } else {
-            console.error("No results found for getPopularMovies");
-            setMovies([]); // Set an empty array if no results
-          }
-        });
-      }
-    }, 300); // Debounce for 300ms
+      search(searchTerm);
+    }, 300);
 
-    return () => clearTimeout(timeoutId); // Cleanup timeout
-  }, [searchTerm, selectedGenre]);
+    return () => clearTimeout(timeoutId);
+  }, [searchTerm, search]);
+
+  // Handle genre selection
+  useEffect(() => {
+    if (!selectedGenre) {
+      return;
+    }
+    
+    const genreId = parseInt(selectedGenre, 10);
+    if (!isNaN(genreId)) {
+      fetchByGenre(genreId);
+    }
+  }, [selectedGenre, fetchByGenre]);
+
+  // Single consolidated effect to update movies based on current state
+  useEffect(() => {
+    let moviesToDisplay: MovieCardProps[] = [];
+    
+    // Priority 1: Search results (when actively searching)
+    if (searchTerm) {
+      if (searchResults.length > 0) {
+        moviesToDisplay = searchResults.map((movie) => ({
+          id: movie.id.toString(),
+          title: movie.title,
+          year: movie.release_date // ✅ Use ternary check for release_date
+            ? new Date(movie.release_date).getFullYear().toString()
+            : 'N/A', // Fallback value
+          cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
+        }));
+      }
+    }
+    // Priority 2: Genre filter (when genre selected but not searching)
+    else if (selectedGenre) {
+      if (genreMovies.length > 0) {
+        moviesToDisplay = genreMovies.map((movie) => ({
+          id: movie.id.toString(),
+          title: movie.title,
+          year: new Date(movie.release_date).getFullYear().toString(),
+          cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
+        }));
+      }
+    }
+    // Priority 3: Popular movies (default when not searching or filtering)
+    else if (popularMovies.length > 0) {
+      moviesToDisplay = popularMovies.map((movie) => ({
+        id: movie.id.toString(),
+        title: movie.title,
+        year: new Date(movie.release_date).getFullYear().toString(),
+        cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
+      }));
+    }
+    
+    // Only update if movies have actually changed
+    setMovies(moviesToDisplay);
+  }, [searchTerm, selectedGenre, searchResults, genreMovies, popularMovies]);
 
   return (
     <div className="homepage">
       <h1>Welcome to My Movie App</h1>
-        <div className="search-and-filter">
+      <div className="search-and-filter">
         <SearchField
           value={searchTerm}
           onChange={(value) => setSearchTerm(value)}
           placeholder="Search for movies..."
+          loading={visualLoading} 
         />
         <BasicDropdown
           options={[
-            { value: "", label: "All genres"},
+            { value: "", label: "All genres" },
             { value: "28", label: "Action" },
             { value: "12", label: "Adventure" },
             { value: "16", label: "Animation" },
             { value: "35", label: "Comedy" },
           ]}
           value={selectedGenre || ""}
-          onChange={(value) => setSelectedGenre(value)}
+          onChange={(value) => setSelectedGenre(value || null)}
           placeholder="Filter by genre"
           className="dropdown-menu"
         />
-        </div>
-        <div className="movie-grid">
-        {movies.map((movie) => (
-          <MovieCard key={movie.id} {...movie} onClick={openFor} />
-        ))}
       </div>
-      <ModalLayout open={!!selectedMovie} onClose={close} ariaLabel="Movie Details">
-        {selectedMovie && <MovieDetails movieId={selectedMovie} loadMovie={loadMovie} />}
+      <div className="movie-grid">
+        {movies.length > 0 ? (
+          movies.map((movie) => (
+            <MovieCard key={movie.id} {...movie} onClick={openFor} />
+          ))
+        ) : (
+          <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '2rem' }}>
+            {searchTerm ? 'No movies found' : 'Loading...'}
+          </div>
+        )}
+      </div>
+      <ModalLayout
+        open={!!selectedMovie}
+        onClose={close}
+        ariaLabel="Movie Details"
+      >
+        {selectedMovie && (
+          <MovieDetails movieId={selectedMovie} loadMovie={loadMovie} />
+        )}
       </ModalLayout>
     </div>
   );

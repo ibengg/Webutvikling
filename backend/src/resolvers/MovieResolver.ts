@@ -1,5 +1,5 @@
 import { Resolver, Query, Arg, Int, Float } from 'type-graphql';
-import { Movie, MovieResponse, MovieDetails } from '../models/Movie';
+import { MovieResponse, MovieDetails } from '../models/Movie';
 import { MockMovieService } from '../services/MockMovieService';
 import { IMovieService } from '../services/IMovieService';
 
