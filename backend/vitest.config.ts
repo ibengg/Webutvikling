@@ -1,6 +1,6 @@
 // backend/vitest.config.ts
-import { defineConfig } from 'vitest/config';
-import path from 'path';
+import { defineConfig } from "vitest/config";
+import path from "path";
 
 export default defineConfig({
   test: {
@@ -59,16 +59,16 @@ export default defineConfig({
       optimizer: {
         ssr: {
           enabled: true,
-          include: ['graphql', 'type-graphql']
-        }
-      }
+          include: ["graphql", "type-graphql"],
+        },
+      },
     },
     
     server: {
       deps: {
-        inline: ['graphql']
-      }
-    }
+        inline: ["graphql"],
+      },
+    },
   },
   
   resolve: {
@@ -79,3 +79,4 @@ export default defineConfig({
     }
   }
 });
+

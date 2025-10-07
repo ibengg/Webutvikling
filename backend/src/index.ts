@@ -1,22 +1,19 @@
 // src/index.ts
-import 'reflect-metadata';
-import express from 'express';
-import { ApolloServer } from '@apollo/server';
-import { expressMiddleware } from '@apollo/server/express4';
-import { buildSchema } from 'type-graphql';
-import { SampleResolver } from './resolvers/SampleResolver';
-import { MovieResolver } from './resolvers/MovieResolver';
-import cors from 'cors';
-import { json } from 'body-parser';
+import "reflect-metadata";
+import express from "express";
+import { ApolloServer } from "@apollo/server";
+import { expressMiddleware } from "@apollo/server/express4";
+import { buildSchema } from "type-graphql";
+import { SampleResolver } from "./resolvers/SampleResolver";
+import { MovieResolver } from "./resolvers/MovieResolver";
+import cors from "cors";
+import { json } from "body-parser";
 
 async function startServer() {
   const app = express();
 
   const schema = await buildSchema({
-    resolvers: [
-      SampleResolver,
-      MovieResolver
-    ],
+    resolvers: [SampleResolver, MovieResolver],
     validate: false,
   });
 
@@ -27,19 +24,19 @@ async function startServer() {
   await server.start();
 
   app.use(
-    '/graphql',
+    "/graphql",
     cors({
       origin: true,
-      credentials: true
+      credentials: true,
     }),
     json(),
     expressMiddleware(server, {
       context: async ({ req }) => ({ req }),
-    })
+    }),
   );
 
   const PORT = process.env.PORT || 3001;
-  
+
   app.listen(PORT, () => {
     console.info(`🚀 Server running on http://localhost:${PORT}`);
     console.info(`📊 GraphQL endpoint: http://localhost:${PORT}/graphql`);
@@ -47,6 +44,6 @@ async function startServer() {
   });
 }
 
-startServer().catch(err => {
-  console.error('Error starting server:', err);
+startServer().catch((err) => {
+  console.error("Error starting server:", err);
 });

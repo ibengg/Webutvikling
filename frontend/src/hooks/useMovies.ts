@@ -148,7 +148,6 @@ export function useMovieDetails() {
     GET_MOVIE_DETAILS
   );
 
-  // 🔥 FIX 4: Use useCallback to stabilize the returned function
   const loadMovieDetailsHook = useCallback(async (id: string | number) => {
     const numericId = typeof id === 'string' ? parseInt(id, 10) : id;
     const { data } = await getDetails({ 

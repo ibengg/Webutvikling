@@ -75,7 +75,8 @@ export class MovieResolver {
   ): Promise<MovieResponse> {
     return this.movieService.discoverMovies({
       page,
-      sort_by: sortBy as any,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      sortBy: sortBy as any,
       with_genres: withGenres,
       year,
       vote_average_gte: voteAverageGte,

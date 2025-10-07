@@ -14,7 +14,9 @@
   border: 1px solid #2d4f2b;
   border-radius: var(--border-radius);
   box-shadow: var(--box-shadow-medium);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .search-field__container:focus-within {
@@ -40,7 +42,7 @@
   border: none;
   outline: none;
   font-size: 14px;
-  color: var(--color-text);
+  color: var(--color-primary-dark);
   background: none;
   width: 100%;
   box-sizing: border-box;
@@ -48,12 +50,12 @@
 
 .search-field__input::placeholder {
   color: var(--color-border);
-  font-style: italic; 
+  font-style: italic;
   transition: color 0.2s ease;
 }
 
 .search-field__input:focus::placeholder {
-  color: var(--color-primary-dark); 
+  color: var(--color-primary-dark);
 }
 
 /* Clear button */
@@ -68,7 +70,9 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%; /* Circular button */
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .search-field__clear:hover {

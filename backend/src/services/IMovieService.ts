@@ -8,7 +8,7 @@ export interface SearchParams {
 
 export interface DiscoverParams {
   page?: number;
-  sort_by?:
+  sortBy:
     | "popularity.desc"
     | "popularity.asc"
     | "vote_average.desc"
@@ -32,3 +32,4 @@ export interface IMovieService {
   getMoviesByGenre(genreId: number, page?: number): Promise<MovieResponse>;
   discoverMovies(params: DiscoverParams): Promise<MovieResponse>;
 }
+
