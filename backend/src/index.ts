@@ -38,9 +38,9 @@ async function startServer() {
   const PORT = process.env.PORT || 3001;
 
   app.listen(PORT, () => {
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
-    console.log(`📊 GraphQL endpoint: http://localhost:${PORT}/graphql`);
-    console.log(`🎬 Movie API is ready with mock data!`);
+    console.info(`🚀 Server running on http://localhost:${PORT}`);
+    console.info(`📊 GraphQL endpoint: http://localhost:${PORT}/graphql`);
+    console.info(`🎬 Movie API is ready with mock data!`);
   });
 }
 

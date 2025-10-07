@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import "./ModalLayout.css";
+import "./modalLayout.css";
 
 type ModalLayoutProps = {
   open: boolean;
@@ -26,7 +26,7 @@ export default function ModalLayout({
       prevFocus.current = (document.activeElement as HTMLElement) ?? null;
       try {
         dialog.showModal();
-      } catch {}
+      } catch { /* empty */ }
       document.documentElement.style.overflow = "hidden";
     } else if (!open && dialog.open) {
       dialog.close();

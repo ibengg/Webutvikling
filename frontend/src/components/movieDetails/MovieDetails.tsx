@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import "./MovieDetails.css";
+import "./movieDetails.css";
 import type { MovieDetails } from "../../types/movie";
 import { EMPTY_MOVIE_DETAILS } from "../../types/movie";
+
 
 type MovieDetailsProps =
   | { movie: MovieDetails; movieId?: never; loadMovie?: never }
@@ -21,40 +22,41 @@ export default function MovieDetails(props: MovieDetailsProps) {
   useEffect(() => {
     let cancelled = false;
 
-    async function run() {
-      if (!idToLoad) return;
-      setLoading(true);
-      setError(null);
-      try {
-        if (props.loadMovie) {
-          const m = await props.loadMovie(idToLoad);
-          if (!cancelled) setData(m);
-        } else {
-          // Placeholder: remove when wired to real data
-          await new Promise((r) => setTimeout(r, 300));
-          if (!cancelled) {
-            setData({
-              ...EMPTY_MOVIE_DETAILS,
-              id: idToLoad,
-              title: "Unknown movie",
-              year: new Date().getFullYear(),
-              description:
-                "Placeholder. Pass a 'movie' prop or 'movieId' + 'loadMovie' to load real data.",
-            });
-          }
+        async function run() {
+        if (!idToLoad) return;
+        setLoading(true);
+        setError(null);
+        try {
+            if (props.loadMovie) {
+            const m = await props.loadMovie(idToLoad);
+            if (!cancelled) setData(m);
+            } else {
+                // Placeholder: remove when wired to real data
+                await new Promise((r) => setTimeout(r, 300));
+                if (!cancelled) {
+                    setData({
+                    ...EMPTY_MOVIE_DETAILS,
+                    id: idToLoad,
+                    title: "Unknown movie",
+                    year: new Date().getFullYear(),
+                    description:
+                        "Placeholder. Pass a 'movie' prop or 'movieId' + 'loadMovie' to load real data.",
+                    });
+                }
+            }
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            } catch (e: any) {
+                if (!cancelled) setError(e?.message || "Could not load movie");
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
         }
-      } catch (e: any) {
-        if (!cancelled) setError(e?.message || "Could not load movie");
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
-    if (idToLoad) run();
-    return () => {
-      cancelled = true;
-    };
-  }, [idToLoad, props]);
+            
+        if (idToLoad) run();
+        return () => { 
+            cancelled = true; 
+        };
+    }, [idToLoad, props]);
 
   const movie = useMemo(
     () => ("movie" in props ? props.movie : data),

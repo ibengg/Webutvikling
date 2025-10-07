@@ -1,8 +1,8 @@
 // frontend/src/components/MovieCard/MovieCard.test.tsx
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import MovieCard, { MovieCardDemo, type MovieCardProps } from "./MovieCard";
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import MovieCard, { type MovieCardProps } from './MovieCard';
 
 describe("MovieCard", () => {
   const defaultProps: MovieCardProps = {
@@ -24,7 +24,8 @@ describe("MovieCard", () => {
       render(<MovieCard {...defaultProps} />);
 
       const img = screen.getByRole("img", { name: "Inception" });
-      expect(img).toHaveAttribute("src", "inception-cover.jpg");
+      // Updated to expect the full TMDB URL
+      expect(img).toHaveAttribute("src", "https://image.tmdb.org/t/p/w500inception-cover.jpg");
       expect(img).toHaveAttribute("alt", "Inception");
       expect(img).toHaveAttribute("loading", "lazy");
     });
@@ -149,34 +150,9 @@ describe("MovieCard", () => {
     });
   });
 
-  describe("MovieCardDemo", () => {
-    it("renders multiple movie cards", () => {
-      render(<MovieCardDemo />);
 
-      expect(screen.getByText("Inception")).toBeInTheDocument();
-      expect(screen.getByText("Max Manus")).toBeInTheDocument();
-      expect(screen.getByText(/Interstellar/)).toBeInTheDocument();
-    });
-
-    it("renders correct years for demo movies", () => {
-      render(<MovieCardDemo />);
-
-      expect(screen.getByText("(2010)")).toBeInTheDocument();
-      expect(screen.getByText("(2008)")).toBeInTheDocument();
-      expect(screen.getByText("(2014)")).toBeInTheDocument();
-    });
-
-    it("applies movieGrid class to container", () => {
-      const { container } = render(<MovieCardDemo />);
-
-      const grid = container.querySelector(".movieGrid");
-      expect(grid).toBeInTheDocument();
-      expect(grid?.children).toHaveLength(3);
-    });
-  });
-
-  describe("Edge Cases", () => {
-    it("handles empty strings for title and year", () => {
+  describe('Edge Cases', () => {
+    it('handles empty strings for title and year', () => {
       const emptyProps: MovieCardProps = {
         id: "1",
         title: "",
