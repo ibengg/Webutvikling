@@ -26,3 +26,8 @@ Thumbs.db
 .idea/
 /bin
 /test-results
+
+# Scripts
+.eslintignore
+backend/test-results/junit.xml
+results.json
