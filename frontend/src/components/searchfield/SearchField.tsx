@@ -9,7 +9,7 @@ interface SearchFieldProps {
   disabled?: boolean;
   className?: string;
   showClearButton?: boolean;
-  loading?: boolean; 
+  loading?: boolean;
 }
 
 const SearchField = ({
@@ -42,7 +42,6 @@ const SearchField = ({
       }`}
     >
       <div className="search-field__container">
-        
         {/* Search icon / Loading spinner conditional rendering */}
         {loading ? (
           // ✅ RENDER SPINNER WHEN LOADING
@@ -65,25 +64,26 @@ const SearchField = ({
             className="search-field__icon"
             width="16"
             height="16"
-          viewBox="0 0 16 16"
-          fill="none"
-        >
-          <path
-            d="M7 12C9.76142 12 12 9.76142 12 7C12 4.23858 9.76142 2 7 2C4.23858 2 2 4.23858 2 7C2 9.76142 4.23858 12 7 12Z"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M14 14L10.5 10.5"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          /> 
-        </svg> )}
-        
+            viewBox="0 0 16 16"
+            fill="none"
+          >
+            <path
+              d="M7 12C9.76142 12 12 9.76142 12 7C12 4.23858 9.76142 2 7 2C4.23858 2 2 4.23858 2 7C2 9.76142 4.23858 12 7 12Z"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M14 14L10.5 10.5"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        )}
+
         {/* Input */}
         <input
           ref={inputRef}
@@ -95,7 +95,7 @@ const SearchField = ({
           placeholder={placeholder}
           disabled={disabled}
         />
-        
+
         {/* Clear button */}
         {showClearButton && value && !disabled && (
           <button

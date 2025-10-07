@@ -4,13 +4,13 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [main, develop]
   pull_request:
-    branches: [ main, develop ]
+    branches: [main, develop]
   workflow_dispatch:
 
 env:
-  NODE_VERSION: '20.11.0'
+  NODE_VERSION: "20.11.0"
   CI: true
 
 jobs:
@@ -21,27 +21,27 @@ jobs:
     defaults:
       run:
         working-directory: ./frontend
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          cache: "npm"
           cache-dependency-path: frontend/package-lock.json
-      
+
       - name: Install dependencies
         run: npm ci
-      
+
       - name: Type check
         run: npm run type-check
-      
+
       - name: Run tests with coverage
         run: npm run test:coverage
-      
+
       - name: Upload test results
         uses: actions/upload-artifact@v4
         if: always()
@@ -51,16 +51,16 @@ jobs:
             frontend/test-results/
             frontend/coverage/
           retention-days: 7
-      
+
       - name: Test Report
         uses: dorny/test-reporter@v1
         if: always()
         with:
           name: Frontend Tests
-          path: 'frontend/test-results/junit.xml'
+          path: "frontend/test-results/junit.xml"
           reporter: java-junit
-          fail-on-error: 'true'
-      
+          fail-on-error: "true"
+
       - name: Coverage Report Comment
         uses: romeovs/lcov-reporter-action@v0.3.1
         if: github.event_name == 'pull_request'
@@ -76,7 +76,7 @@ jobs:
     defaults:
       run:
         working-directory: ./backend
-    
+
     # Optional: Add database service for integration tests
     # services:
     #   postgres:
@@ -92,29 +92,29 @@ jobs:
     #       --health-retries 5
     #     ports:
     #       - 5432:5432
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          cache: "npm"
           cache-dependency-path: backend/package-lock.json
-      
+
       - name: Install dependencies
         run: npm ci
-      
+
       - name: Type check
         run: npm run type-check
-      
+
       - name: Run tests with coverage
         run: npm run test:coverage
         # env:
         #   DATABASE_URL: postgresql://test_user:test_pass@localhost:5432/test_db
-      
+
       - name: Upload test results
         uses: actions/upload-artifact@v4
         if: always()
@@ -124,16 +124,16 @@ jobs:
             backend/test-results/
             backend/coverage/
           retention-days: 7
-      
+
       - name: Test Report
         uses: dorny/test-reporter@v1
         if: always()
         with:
           name: Backend Tests
-          path: 'backend/test-results/junit.xml'
+          path: "backend/test-results/junit.xml"
           reporter: java-junit
-          fail-on-error: 'true'
-      
+          fail-on-error: "true"
+
       - name: Coverage Report Comment
         uses: romeovs/lcov-reporter-action@v0.3.1
         if: github.event_name == 'pull_request'
@@ -146,22 +146,22 @@ jobs:
   lint-and-format:
     name: Code Quality
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-      
+
       - name: Lint Frontend
         run: |
           cd frontend
           npm ci
           npm run lint
-      
+
       - name: Lint Backend
         run: |
           cd backend
@@ -176,30 +176,30 @@ jobs:
     defaults:
       run:
         working-directory: ./frontend
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          cache: "npm"
           cache-dependency-path: frontend/package-lock.json
-      
+
       - name: Install dependencies
         run: npm ci
-      
+
       - name: Build application
         run: npm run build
-      
+
       - name: Build info
         run: |
           echo "📦 Build completed successfully"
           echo "Build size:"
           du -sh dist/
-      
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -214,24 +214,24 @@ jobs:
     defaults:
       run:
         working-directory: ./backend
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          cache: "npm"
           cache-dependency-path: backend/package-lock.json
-      
+
       - name: Install dependencies
         run: npm ci
-      
+
       - name: Build application
         run: npm run build
-      
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -244,16 +244,16 @@ jobs:
     name: Security Scan
     runs-on: ubuntu-latest
     continue-on-error: true
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-      
+
       - name: Run security audit
         run: |
           echo "🔍 Scanning Frontend dependencies..."
@@ -267,7 +267,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [build-frontend, build-backend, security-scan]
     if: success()
-    
+
     steps:
       - name: Success message
         run: |

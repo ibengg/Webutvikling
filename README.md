@@ -35,8 +35,7 @@ The goal of the project is to create a scalable, accessible, and maintainable ap
 
 ## Project Setup
 
-
-```
+````
 
 ### Concurrently
 
@@ -47,7 +46,7 @@ From the **root folder**, run:
 ```bash
 npm run install
 npm run dev
-```
+````
 
 `npm install` installs dependencies in both the frontend/ and backend/ folders.
 
@@ -55,7 +54,7 @@ npm run dev
 
 ### Frontend
 
-```bash
+````bash
 git clone <https://git.ntnu.no/IT2810-H25/T04-Project-2.git>
 cd frontend
 npm install
@@ -67,7 +66,7 @@ npm run dev
 cd backend
 npm install
 npm run dev  # Runs on port 3001
-```
+````
 
 ---
 
