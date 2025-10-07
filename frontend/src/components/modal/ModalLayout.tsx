@@ -26,7 +26,9 @@ export default function ModalLayout({
       prevFocus.current = (document.activeElement as HTMLElement) ?? null;
       try {
         dialog.showModal();
-      } catch { /* empty */ }
+      } catch {
+        /* empty */
+      }
       document.documentElement.style.overflow = "hidden";
     } else if (!open && dialog.open) {
       dialog.close();

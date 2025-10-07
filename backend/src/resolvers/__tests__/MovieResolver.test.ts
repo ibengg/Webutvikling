@@ -1,12 +1,22 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
-import { GraphQLSchema } from 'graphql';
-import { DiscoverMoviesResponse, GraphQLQueryResult, MovieDetailsResponse, MoviesByGenreResponse, NowPlayingMoviesResponse, PopularMoviesResponse, SearchMoviesResponse, TopRatedMoviesResponse, UpcomingMoviesResponse } from '../../test/testTypes';
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
+import { GraphQLSchema } from "graphql";
+import {
+  DiscoverMoviesResponse,
+  GraphQLQueryResult,
+  MovieDetailsResponse,
+  MoviesByGenreResponse,
+  NowPlayingMoviesResponse,
+  PopularMoviesResponse,
+  SearchMoviesResponse,
+  TopRatedMoviesResponse,
+  UpcomingMoviesResponse,
+} from "../../test/testTypes";
 
-import { 
-  createTestSchema, 
-  executeGraphQLQuery, 
-  queries, 
+import {
+  createTestSchema,
+  executeGraphQLQuery,
+  queries,
   assertMovieStructure,
   assertPaginationStructure,
 } from "../../test/testHelpers";
@@ -16,7 +26,6 @@ describe("MovieResolver", () => {
 
   beforeAll(async () => {
     schema = await createTestSchema();
-
   });
 
   afterAll(() => {

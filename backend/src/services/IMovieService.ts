@@ -32,4 +32,3 @@ export interface IMovieService {
   getMoviesByGenre(genreId: number, page?: number): Promise<MovieResponse>;
   discoverMovies(params: DiscoverParams): Promise<MovieResponse>;
 }
-

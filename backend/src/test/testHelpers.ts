@@ -1,11 +1,11 @@
 // backend/src/test/testHelpers.ts
-import { buildSchema } from 'type-graphql';
-import { GraphQLSchema } from 'graphql';
-import { graphql } from 'graphql';
-import { MovieResolver } from '../resolvers/MovieResolver';
-import { SampleResolver } from '../resolvers/SampleResolver';
-import { expect } from 'vitest';
-import { Movie } from '../models/Movie';
+import { buildSchema } from "type-graphql";
+import { GraphQLSchema } from "graphql";
+import { graphql } from "graphql";
+import { MovieResolver } from "../resolvers/MovieResolver";
+import { SampleResolver } from "../resolvers/SampleResolver";
+import { expect } from "vitest";
+import { Movie } from "../models/Movie";
 
 // Build test schema
 export async function createTestSchema(): Promise<GraphQLSchema> {
@@ -68,7 +68,7 @@ export const queries = {
       }
     }
   `,
-  
+
   topRatedMovies: (_page: number = 1) => `
     query GetTopRatedMovies($page: Int) {
       topRatedMovies(page: $page) {
@@ -157,11 +157,11 @@ export const queries = {
 
 // Assertion helpers
 export function assertMovieStructure(movie: Movie) {
-  expect(movie).toHaveProperty('id');
-  expect(movie).toHaveProperty('title');
-  expect(movie).toHaveProperty('overview');
-  expect(movie).toHaveProperty('vote_average');
-  expect(movie).toHaveProperty('release_date');
+  expect(movie).toHaveProperty("id");
+  expect(movie).toHaveProperty("title");
+  expect(movie).toHaveProperty("overview");
+  expect(movie).toHaveProperty("vote_average");
+  expect(movie).toHaveProperty("release_date");
 }
 
 export function assertPaginationStructure(response: any) {

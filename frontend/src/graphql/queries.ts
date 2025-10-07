@@ -1,5 +1,5 @@
 // frontend/src/graphql/queries.ts
-import { gql } from '@apollo/client';
+import { gql } from "@apollo/client";
 
 export const GET_POPULAR_MOVIES = gql`
   query GetPopularMovies($page: Int) {
@@ -91,8 +91,22 @@ export const GET_TOP_RATED_MOVIES = gql`
 `;
 
 export const DISCOVER_MOVIES = gql`
-  query DiscoverMovies($page: Int, $sortBy: String, $withGenres: String, $year: Int, $voteAverageGte: Float, $voteAverageLte: Float) {
-    discoverMovies(page: $page, sortBy: $sortBy, withGenres: $withGenres, year: $year, voteAverageGte: $voteAverageGte, voteAverageLte: $voteAverageLte) {
+  query DiscoverMovies(
+    $page: Int
+    $sortBy: String
+    $withGenres: String
+    $year: Int
+    $voteAverageGte: Float
+    $voteAverageLte: Float
+  ) {
+    discoverMovies(
+      page: $page
+      sortBy: $sortBy
+      withGenres: $withGenres
+      year: $year
+      voteAverageGte: $voteAverageGte
+      voteAverageLte: $voteAverageLte
+    ) {
       page
       total_pages
       total_results

@@ -1,8 +1,8 @@
 // frontend/src/components/MovieCard/MovieCard.test.tsx
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import MovieCard, { type MovieCardProps } from './MovieCard';
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import MovieCard, { type MovieCardProps } from "./MovieCard";
 
 describe("MovieCard", () => {
   const defaultProps: MovieCardProps = {
@@ -25,7 +25,10 @@ describe("MovieCard", () => {
 
       const img = screen.getByRole("img", { name: "Inception" });
       // Updated to expect the full TMDB URL
-      expect(img).toHaveAttribute("src", "https://image.tmdb.org/t/p/w500inception-cover.jpg");
+      expect(img).toHaveAttribute(
+        "src",
+        "https://image.tmdb.org/t/p/w500inception-cover.jpg",
+      );
       expect(img).toHaveAttribute("alt", "Inception");
       expect(img).toHaveAttribute("loading", "lazy");
     });
@@ -150,9 +153,8 @@ describe("MovieCard", () => {
     });
   });
 
-
-  describe('Edge Cases', () => {
-    it('handles empty strings for title and year', () => {
+  describe("Edge Cases", () => {
+    it("handles empty strings for title and year", () => {
       const emptyProps: MovieCardProps = {
         id: "1",
         title: "",

@@ -1,7 +1,5 @@
-
 import { IMovieService, SearchParams, DiscoverParams } from "./IMovieService";
 import { Movie, MovieResponse, MovieDetails } from "../models/Movie";
-
 
 export class MockMovieService implements IMovieService {
   private mockMovies: MovieDetails[] = [
