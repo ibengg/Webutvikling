@@ -19,7 +19,7 @@ export default function ModalLayout({ open, onClose, children, ariaLabel }: Moda
 
         if (open && !dialog.open) {
             prevFocus.current = (document.activeElement as HTMLElement) ?? null;
-            try { dialog.showModal(); } catch {}
+            try { dialog.showModal(); } catch { /* empty */ }
             document.documentElement.style.overflow = "hidden";
         } else if (!open && dialog.open) {
             dialog.close();
