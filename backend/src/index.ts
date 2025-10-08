@@ -7,6 +7,7 @@ import { expressMiddleware } from '@apollo/server/express4';
 import { buildSchema } from 'type-graphql';
 import { SampleResolver } from './resolvers/SampleResolver';
 import { MovieResolver } from './resolvers/MovieResolver';
+import { UserMovieResolver } from './resolvers/UserMovieResolver';
 import cors from 'cors';
 import { json } from 'body-parser';
 
@@ -23,7 +24,8 @@ async function startServer() {
   const schema = await buildSchema({
     resolvers: [
       SampleResolver,
-      MovieResolver
+      MovieResolver,
+      UserMovieResolver
     ],
     validate: false,
   });
