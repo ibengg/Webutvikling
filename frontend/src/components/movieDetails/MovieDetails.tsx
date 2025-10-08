@@ -4,17 +4,29 @@ import type { MovieDetails } from "../../types/movie";
 import { EMPTY_MOVIE_DETAILS } from "../../types/movie";
 
 type MovieDetailsProps =
-  | { movie: MovieDetails; movieId?: never; loadMovie?: never }
+  | {
+      movie: MovieDetails;
+      movieId?: never;
+      loadMovie?: never;
+      onWatchedToggle?: (id: string, watched: boolean) => void;
+      onWantToWatchToggle?: (id: string, wantToWatch: boolean) => void;
+    }
   | {
       movie?: never;
       movieId: string;
       loadMovie?: (id: string) => Promise<MovieDetails>;
+      onWatchedToggle?: (id: string, watched: boolean) => void;
+      onWantToWatchToggle?: (id: string, wantToWatch: boolean) => void;
     };
 
 export default function MovieDetails(props: MovieDetailsProps) {
   const [data, setData] = useState<MovieDetails | null>(null);
   const [loading, setLoading] = useState<boolean>(!("movie" in props));
   const [error, setError] = useState<string | null>(null);
+
+  // Local state for checkboxes
+  const [localWatched, setLocalWatched] = useState<boolean>(false);
+  const [localWantToWatch, setLocalWantToWatch] = useState<boolean>(false);
 
   const idToLoad = "movieId" in props ? props.movieId : undefined;
 
@@ -59,8 +71,16 @@ export default function MovieDetails(props: MovieDetailsProps) {
 
   const movie = useMemo(
     () => ("movie" in props ? props.movie : data),
-    [props, data],
+    [props, data]
   );
+
+  // Sync local state with movie data when it changes
+  useEffect(() => {
+    if (movie) {
+      setLocalWatched(movie.watched ?? false);
+      setLocalWantToWatch(movie.wantToWatch ?? false);
+    }
+  }, [movie?.id]);
 
   // --- helpers ---
   const fmtRuntime = (min?: number) =>
@@ -75,6 +95,32 @@ export default function MovieDetails(props: MovieDetailsProps) {
           day: "numeric",
         })
       : undefined;
+
+  const handleWatchedToggle = () => {
+    if (movie) {
+      const newValue = !localWatched;
+      setLocalWatched(newValue);
+
+      if (props.onWatchedToggle) {
+        props.onWatchedToggle(movie.id, newValue);
+      }
+
+      console.log("Watched toggled:", newValue);
+    }
+  };
+
+  const handleWantToWatchToggle = () => {
+    if (movie) {
+      const newValue = !localWantToWatch;
+      setLocalWantToWatch(newValue);
+
+      if (props.onWantToWatchToggle) {
+        props.onWantToWatchToggle(movie.id, newValue);
+      }
+
+      console.log("Want to watch toggled:", newValue);
+    }
+  };
 
   if (loading) {
     return (
@@ -135,16 +181,49 @@ export default function MovieDetails(props: MovieDetailsProps) {
   return (
     <article className="details-container">
       <div className="movie-header">
-        {movie.cover ? (
-          <img
-            src={movie.cover}
-            alt={`${movie.title} cover`}
-            className="movie-poster"
-            loading="lazy"
-          />
-        ) : (
-          <div className="poster-fallback" aria-hidden />
-        )}
+        <div className="movie-poster-wrapper">
+          {movie.cover ? (
+            <img
+              src={movie.cover}
+              alt={`${movie.title} cover`}
+              className="movie-poster"
+              loading="lazy"
+            />
+          ) : (
+            <div className="poster-fallback" aria-hidden />
+          )}
+
+          <div className="movie-checkboxes">
+            <label className="movie-checkbox-label">
+              <input
+                type="checkbox"
+                checked={localWatched}
+                onChange={handleWatchedToggle}
+                className="movie-checkbox"
+                aria-label="Mark as watched"
+              />
+              <span className="checkbox-icon watched-icon" title="Watched">
+                ✓
+              </span>
+            </label>
+
+            <label className="movie-checkbox-label">
+              <input
+                type="checkbox"
+                checked={localWantToWatch}
+                onChange={handleWantToWatchToggle}
+                className="movie-checkbox"
+                aria-label="Add to watchlist"
+              />
+              <span
+                className="checkbox-icon watchlist-icon"
+                title="Want to watch"
+              >
+                +
+              </span>
+            </label>
+          </div>
+        </div>
 
         <div className="movie-main-info">
           <h2 className="movie-title">{movie.title}</h2>
