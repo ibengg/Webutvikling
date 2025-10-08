@@ -28,6 +28,8 @@ interface MovieDetailsType {
   releaseDate: string;
   globalRating: number;
   ratingCount: number;
+  watched?: boolean;
+  wantToWatch?: boolean;
 }
 
 const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
@@ -39,6 +41,8 @@ const HomePage: React.FC = () => {
   const [visualLoading, setVisualLoading] = useState(false);
   const [movies, setMovies] = useState<MovieCardProps[]>([]);
 
+  const [movieStates, setMovieStates] = useState<Record<string, { watched: boolean; wantToWatch: boolean }>>({});
+
   // Use correct hooks
   const { movies: popularMovies } = usePopularMovies();
   const {
@@ -49,7 +53,27 @@ const HomePage: React.FC = () => {
   const { fetchByGenre, movies: genreMovies } = useMoviesByGenre();
   const { loadMovieDetails: loadMovieDetailsHook } = useMovieDetails();
 
-  // Wrap loadMovieDetails to match expected format
+  const handleWatchedToggle = useCallback((id: string, watched: boolean) => {
+    setMovieStates(prev => ({
+      ...prev,
+      [id]: {
+        ...prev[id],
+        watched,
+      }
+    }));
+  }, []);
+
+  const handleWantToWatchToggle = useCallback((id: string, wantToWatch: boolean) => {
+    setMovieStates(prev => ({
+      ...prev,
+      [id]: {
+        ...prev[id],
+        wantToWatch,
+      }
+    }));
+  }, []);
+
+  // Wrap loadMovieDetails to match expected format and include state
   const loadMovie = useCallback(
     async (id: string): Promise<MovieDetailsType> => {
       const movieDetails = await loadMovieDetailsHook(id);
@@ -67,15 +91,19 @@ const HomePage: React.FC = () => {
           releaseDate: "",
           globalRating: 0,
           ratingCount: 0,
+          watched: movieStates[id]?.watched ?? false,
+          wantToWatch: movieStates[id]?.wantToWatch ?? false,
         };
       }
 
       return {
         ...movieDetails,
         cover: movieDetails.cover ? `${TMDB_IMG}${movieDetails.cover}` : null,
+        watched: movieStates[id]?.watched ?? false,
+        wantToWatch: movieStates[id]?.wantToWatch ?? false,
       };
     },
-    [loadMovieDetailsHook],
+    [loadMovieDetailsHook, movieStates],
   );
 
   // Modal handlers
@@ -213,7 +241,12 @@ const HomePage: React.FC = () => {
         ariaLabel="Movie Details"
       >
         {selectedMovie && (
-          <MovieDetails movieId={selectedMovie} loadMovie={loadMovie} />
+          <MovieDetails 
+            movieId={selectedMovie} 
+            loadMovie={loadMovie}
+            onWatchedToggle={handleWatchedToggle}
+            onWantToWatchToggle={handleWantToWatchToggle}
+          />
         )}
       </ModalLayout>
     </div>
