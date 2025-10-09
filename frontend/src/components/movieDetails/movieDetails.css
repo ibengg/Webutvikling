@@ -83,7 +83,7 @@
 }
 
 .movie-checkbox:checked + .watched-icon {
-  background-color: #4caf50; 
+  background-color: #4caf50;
   color: #fff;
   box-shadow: 0 2px 8px rgba(76, 175, 80, 0.4);
 }
@@ -105,7 +105,7 @@
   padding: 4%;
 }
 
-.movie-title {
+.movie-title1 {
   margin: 0;
   font-size: 1.5rem;
   line-height: 1.2;

@@ -226,7 +226,7 @@ export default function MovieDetails(props: MovieDetailsProps) {
         </div>
 
         <div className="movie-main-info">
-          <h2 className="movie-title">{movie.title}</h2>
+          <h2 className="movie-title1">{movie.title}</h2>
 
           {metaBlocks.length > 0 && (
             <dl className="movie-meta">
