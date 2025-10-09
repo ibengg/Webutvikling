@@ -1,10 +1,12 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthProvider";
 import "./LoginForm.css";
 
 const LoginForm: React.FC = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -12,8 +14,9 @@ const LoginForm: React.FC = () => {
     // Mock API call
     const isAuthenticated = email === "test@example.com" && password === "password123";
     if (isAuthenticated) {
-      localStorage.setItem("token", "mock-jwt-token");
-      navigate("/");
+        const mockToken = "mock-jwt-token"; // Replace with actual API call
+        login(mockToken); // Save the token
+        navigate("/user");
     } else {
       alert("Invalid credentials");
     }
@@ -51,6 +54,9 @@ const LoginForm: React.FC = () => {
           Login
         </button>
       </form>
+      <p className="form-footer">
+        New user? <Link to="/register" className="form-link">Register here</Link>
+      </p>
     </div>
   );
 };
