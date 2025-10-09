@@ -1,24 +1,36 @@
-import React, { createContext, useState, useContext } from "react";
+import React, { createContext, useState, useContext, useEffect } from "react";
 
 type AuthContextType = {
   isAuthenticated: boolean;
-  login: () => void;
+  login: (token: string) => void;
   logout: () => void;
+  token: string | null;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem("token"));
+  const [token, setToken] = useState<string | null>(null);
 
-  const login = () => setIsAuthenticated(true);
+  useEffect(() => {
+    // Load token from localStorage on app initialization
+    const storedToken = localStorage.getItem("token");
+    if (storedToken) {
+      setToken(storedToken);
+    }
+  }, []);
+
+  const login = (newToken: string) => {
+    setToken(newToken);
+    localStorage.setItem("token", newToken); // Save token to localStorage
+  };
   const logout = () => {
-    setIsAuthenticated(false);
-    localStorage.removeItem("token");
+    setToken(null);
+    localStorage.removeItem("token"); // Remove token from localStorage
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, login, logout }}>
+    <AuthContext.Provider value={{ isAuthenticated: !!token, login, logout, token }}>
       {children}
     </AuthContext.Provider>
   );
