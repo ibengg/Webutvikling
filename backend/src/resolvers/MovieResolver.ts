@@ -14,10 +14,10 @@ export class MovieResolver {
     const useRealAPI = process.env.TMDB_API_KEY && process.env.TMDB_API_KEY.length > 0;
     
     if (useRealAPI) {
-      console.log(' Using TMDB API for real movie data');
+      console.info(' Using TMDB API for real movie data');
       this.movieService = new TMDBService();
     } else {
-      console.log('Using Mock data (set TMDB_API_KEY in .env for real data)');
+      console.info('Using Mock data (set TMDB_API_KEY in .env for real data)');
       this.movieService = new MockMovieService();
     }
   }
