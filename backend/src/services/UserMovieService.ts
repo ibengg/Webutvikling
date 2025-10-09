@@ -14,7 +14,10 @@ export type ListItem = {
 export class UserMovieService {
   constructor(private userId: string) {}
 
-  private async ensureMovie(tmdbId: number, minimal?: { title: string; year?: number; posterPath?: string }) {
+  private async ensureMovie(
+    tmdbId: number,
+    minimal?: { title: string; year?: number; posterPath?: string },
+  ) {
     const found = await prisma.movie.findUnique({ where: { tmdbId } });
     if (found) return found;
 
@@ -84,13 +87,19 @@ export class UserMovieService {
     const movie = await prisma.movie.findUnique({ where: { tmdbId } });
     if (!movie) return true; // allerede borte
 
-    await prisma.userMovie.delete({
-      where: { userId_movieId: { userId: this.userId, movieId: movie.id } },
-    }).catch(() => {});
+    await prisma.userMovie
+      .delete({
+        where: { userId_movieId: { userId: this.userId, movieId: movie.id } },
+      })
+      .catch(() => {});
     return true;
   }
 
-  async myList(params: { status?: "WATCHED" | "WISHLIST"; limit?: number; cursor?: string }) {
+  async myList(params: {
+    status?: "WATCHED" | "WISHLIST";
+    limit?: number;
+    cursor?: string;
+  }) {
     const limit = Math.min(params.limit ?? 20, 50);
     const where = {
       userId: this.userId,
@@ -114,7 +123,16 @@ export class UserMovieService {
     };
   }
 
-  private toListItem(tmdbId: number, row: { status: UserMovieStatus; rating: number | null; review: string | null; watchedAt: Date | null; createdAt: Date; }) : ListItem {
+  private toListItem(
+    tmdbId: number,
+    row: {
+      status: UserMovieStatus;
+      rating: number | null;
+      review: string | null;
+      watchedAt: Date | null;
+      createdAt: Date;
+    },
+  ): ListItem {
     return {
       tmdbId,
       status: row.status,
