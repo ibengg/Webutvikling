@@ -40,47 +40,63 @@ const HomePage: React.FC = () => {
   const [selectedMovie, setSelectedMovie] = useState<string | null>(null);
   const [visualLoading, setVisualLoading] = useState(false);
   const [movies, setMovies] = useState<MovieCardProps[]>([]);
-  
-  const [movieStates, setMovieStates] = useState<Record<string, { watched: boolean; wantToWatch: boolean }>>({});
-  
+  const [currentPage, setCurrentPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+
+  const [movieStates, setMovieStates] = useState<
+    Record<string, { watched: boolean; wantToWatch: boolean }>
+  >({});
+
   const movieStatesRef = useRef(movieStates);
   movieStatesRef.current = movieStates;
 
-  // Use correct hooks
-  const { movies: popularMovies } = usePopularMovies();
+  const observerTarget = useRef<HTMLDivElement>(null);
+
+  const {
+    movies: popularMovies,
+    loading: popularLoading,
+    totalPages: popularTotalPages,
+  } = usePopularMovies(currentPage);
   const {
     search,
     movies: searchResults,
     loading: searchLoading,
+    totalPages: searchTotalPages,
   } = useSearchMovies();
-  const { fetchByGenre, movies: genreMovies } = useMoviesByGenre();
+  const {
+    fetchByGenre,
+    movies: genreMovies,
+    totalPages: genreTotalPages,
+  } = useMoviesByGenre();
   const { loadMovieDetails: loadMovieDetailsHook } = useMovieDetails();
 
   const handleWatchedToggle = useCallback((id: string, watched: boolean) => {
-    setMovieStates(prev => ({
+    setMovieStates((prev) => ({
       ...prev,
       [id]: {
         ...prev[id],
         watched,
-      }
+      },
     }));
   }, []);
 
-  const handleWantToWatchToggle = useCallback((id: string, wantToWatch: boolean) => {
-    setMovieStates(prev => ({
-      ...prev,
-      [id]: {
-        ...prev[id],
-        wantToWatch,
-      }
-    }));
-  }, []);
+  const handleWantToWatchToggle = useCallback(
+    (id: string, wantToWatch: boolean) => {
+      setMovieStates((prev) => ({
+        ...prev,
+        [id]: {
+          ...prev[id],
+          wantToWatch,
+        },
+      }));
+    },
+    []
+  );
 
-  // Wrap loadMovieDetails to match expected format and include state
   const loadMovie = useCallback(
     async (id: string): Promise<MovieDetailsType> => {
       const movieDetails = await loadMovieDetailsHook(id);
-      
+
       const currentStates = movieStatesRef.current;
 
       if (!movieDetails) {
@@ -108,44 +124,36 @@ const HomePage: React.FC = () => {
         wantToWatch: currentStates[id]?.wantToWatch ?? false,
       };
     },
-    [loadMovieDetailsHook],
+    [loadMovieDetailsHook]
   );
 
-  // Modal handlers
   const openFor = (id: string) => setSelectedMovie(id);
   const close = () => setSelectedMovie(null);
 
   useEffect(() => {
     if (searchLoading) {
-      // Start loading immediately
       setVisualLoading(true);
     } else if (!searchLoading && visualLoading) {
-      // When data has arrived (!searchLoading), wait 500ms before clearing the visual loading state
       const timeoutId = setTimeout(() => {
         setVisualLoading(false);
-      }, 500); // Wait 500ms
+      }, 500);
 
       return () => clearTimeout(timeoutId);
     }
+  }, [searchLoading, visualLoading]);
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchLoading]);
-
-  // Handle search with debounce
   useEffect(() => {
     if (!searchTerm) {
-      // Clear search when search term is empty
       return;
     }
 
     const timeoutId = setTimeout(() => {
-      search(searchTerm);
+      search(searchTerm, currentPage);
     }, 300);
 
     return () => clearTimeout(timeoutId);
-  }, [searchTerm, search]);
+  }, [searchTerm, currentPage, search]);
 
-  // Handle genre selection
   useEffect(() => {
     if (!selectedGenre) {
       return;
@@ -153,18 +161,23 @@ const HomePage: React.FC = () => {
 
     const genreId = parseInt(selectedGenre, 10);
     if (!isNaN(genreId)) {
-      fetchByGenre(genreId);
+      fetchByGenre(genreId, currentPage);
     }
-  }, [selectedGenre, fetchByGenre]);
+  }, [selectedGenre, currentPage, fetchByGenre]);
 
-  // Single consolidated effect to update movies based on current state
   useEffect(() => {
-    let moviesToDisplay: MovieCardProps[] = [];
+    setCurrentPage(1);
+    setMovies([]);
+    setHasMore(true);
+  }, [searchTerm, selectedGenre]);
 
-    // Priority 1: Search results (when actively searching)
+  useEffect(() => {
+    let newMovies: MovieCardProps[] = [];
+    let totalPages = 0;
+
     if (searchTerm) {
       if (searchResults.length > 0) {
-        moviesToDisplay = searchResults.map((movie) => ({
+        newMovies = searchResults.map((movie) => ({
           id: movie.id.toString(),
           title: movie.title,
           year: movie.release_date
@@ -172,32 +185,77 @@ const HomePage: React.FC = () => {
             : "N/A",
           cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
         }));
+        totalPages = searchTotalPages;
       }
-    }
-    // Priority 2: Genre filter (when genre selected but not searching)
-    else if (selectedGenre) {
+    } else if (selectedGenre) {
       if (genreMovies.length > 0) {
-        moviesToDisplay = genreMovies.map((movie) => ({
+        newMovies = genreMovies.map((movie) => ({
           id: movie.id.toString(),
           title: movie.title,
           year: new Date(movie.release_date).getFullYear().toString(),
           cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
         }));
+        totalPages = genreTotalPages;
       }
-    }
-    // Priority 3: Popular movies (default when not searching or filtering)
-    else if (popularMovies.length > 0) {
-      moviesToDisplay = popularMovies.map((movie) => ({
+    } else if (popularMovies.length > 0) {
+      newMovies = popularMovies.map((movie) => ({
         id: movie.id.toString(),
         title: movie.title,
         year: new Date(movie.release_date).getFullYear().toString(),
         cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
       }));
+      totalPages = popularTotalPages;
     }
 
-    // Only update if movies have actually changed
-    setMovies(moviesToDisplay);
-  }, [searchTerm, selectedGenre, searchResults, genreMovies, popularMovies]);
+    if (currentPage === 1) {
+      setMovies(newMovies);
+    } else if (newMovies.length > 0) {
+      setMovies((prev) => {
+        const existingIds = new Set(prev.map((m) => m.id));
+        const uniqueNewMovies = newMovies.filter((m) => !existingIds.has(m.id));
+        return [...prev, ...uniqueNewMovies];
+      });
+    }
+
+    setHasMore(currentPage < totalPages);
+  }, [
+    searchTerm,
+    selectedGenre,
+    searchResults,
+    genreMovies,
+    popularMovies,
+    currentPage,
+    searchTotalPages,
+    genreTotalPages,
+    popularTotalPages,
+  ]);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (
+          entries[0].isIntersecting &&
+          hasMore &&
+          !popularLoading &&
+          !searchLoading
+        ) {
+          setCurrentPage((prev) => prev + 1);
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    const currentTarget = observerTarget.current;
+    if (currentTarget) {
+      observer.observe(currentTarget);
+    }
+
+    return () => {
+      if (currentTarget) {
+        observer.unobserve(currentTarget);
+      }
+    };
+  }, [hasMore, popularLoading, searchLoading]);
 
   return (
     <div className="homepage">
@@ -225,17 +283,31 @@ const HomePage: React.FC = () => {
       </div>
       <div className="movie-grid">
         {movies.length > 0 ? (
-          movies.map((movie) => (
-            <MovieCard
-              key={movie.id}
-              {...movie}
-              onClick={openFor}
-              watched={movieStates[movie.id]?.watched ?? false}
-              wantToWatch={movieStates[movie.id]?.wantToWatch ?? false}
-              onWatchedToggle={handleWatchedToggle}
-              onWantToWatchToggle={handleWantToWatchToggle}
-            />
-          ))
+          <>
+            {movies.map((movie) => (
+              <MovieCard
+                key={movie.id}
+                {...movie}
+                onClick={openFor}
+                watched={movieStates[movie.id]?.watched ?? false}
+                wantToWatch={movieStates[movie.id]?.wantToWatch ?? false}
+                onWatchedToggle={handleWatchedToggle}
+                onWantToWatchToggle={handleWantToWatchToggle}
+              />
+            ))}
+            {hasMore && (
+              <div
+                ref={observerTarget}
+                style={{
+                  gridColumn: "1 / -1",
+                  textAlign: "center",
+                  padding: "2rem",
+                }}
+              >
+                Loading more...
+              </div>
+            )}
+          </>
         ) : (
           <div
             style={{
@@ -254,9 +326,9 @@ const HomePage: React.FC = () => {
         ariaLabel="Movie Details"
       >
         {selectedMovie && (
-          <MovieDetails 
+          <MovieDetails
             key={`${selectedMovie}-${movieStates[selectedMovie]?.watched}-${movieStates[selectedMovie]?.wantToWatch}`}
-            movieId={selectedMovie} 
+            movieId={selectedMovie}
             loadMovie={loadMovie}
             onWatchedToggle={handleWatchedToggle}
             onWantToWatchToggle={handleWantToWatchToggle}
