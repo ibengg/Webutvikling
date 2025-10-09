@@ -1,4 +1,3 @@
-/* ===== Container: column layout ===== */
 .details-container {
   display: flex;
   flex-direction: column;
@@ -6,32 +5,95 @@
   max-width: 720px;
 }
 
-/* ===== Header row: poster (left) + info (right) ===== */
 .movie-header {
   display: flex;
   align-items: flex-start;
   gap: 16px;
 }
 
-/* Poster */
+.movie-poster-wrapper {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+}
+
 .movie-poster {
   width: clamp(10rem, 18vw, 14rem);
   aspect-ratio: 2/3;
   object-fit: cover;
   border-radius: 12px;
-  flex: 0 0 auto;
+  display: block;
 }
 
-/* Poster fallback */
 .poster-fallback {
   width: 160px;
   height: 240px;
   border-radius: 12px;
   background: rgba(0, 0, 0, 0.06);
-  flex: 0 0 auto;
 }
 
-/* Right-hand info column */
+.movie-checkboxes {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 10;
+}
+
+.movie-checkbox {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.movie-checkbox-label {
+  cursor: pointer;
+  display: block;
+}
+
+.checkbox-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background-color: rgba(0, 0, 0, 0.6);
+  border-radius: 6px;
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.5);
+  transition: all 0.2s ease;
+  backdrop-filter: blur(4px);
+  user-select: none;
+}
+
+.movie-checkbox:checked + .checkbox-icon {
+  background-color: rgba(255, 255, 255, 0.95);
+  color: #000;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.movie-checkbox-label:hover .checkbox-icon {
+  background-color: rgba(0, 0, 0, 0.8);
+  color: rgba(255, 255, 255, 0.9);
+  transform: scale(1.05);
+}
+
+.movie-checkbox:checked + .watched-icon {
+  background-color: #4caf50;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(76, 175, 80, 0.4);
+}
+
+.movie-checkbox:checked + .watchlist-icon {
+  background-color: #2196f3;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.4);
+}
+
 .movie-main-info {
   display: flex;
   flex-direction: column;
@@ -43,14 +105,12 @@
   padding: 4%;
 }
 
-/* Title */
-.movie-title {
+.movie-title1 {
   margin: 0;
   font-size: 1.5rem;
   line-height: 1.2;
 }
 
-/* Meta list (dl) as a column of rows */
 .movie-meta {
   margin: 6px 0 0 0;
   opacity: 0.9;
@@ -59,7 +119,6 @@
   gap: 8px;
 }
 
-/* Each row: label left, value right */
 .movie-meta-row {
   display: flex;
   align-items: baseline;
@@ -80,14 +139,12 @@
   word-break: break-word;
 }
 
-/* Description below the header block */
 .movie-description {
   margin-top: 8px;
   line-height: 1.6;
   text-align: left;
 }
 
-/* User section (notes below info block) */
 .user-notes {
   margin-top: 12px;
   display: flex;
@@ -104,7 +161,6 @@
   line-height: 1.6;
 }
 
-/* ===== Loading state ===== */
 .details-loading {
   display: flex;
   flex-direction: column;
@@ -163,10 +219,13 @@
   line-height: 1.6;
 }
 
-/* ===== Responsive ===== */
 @media (max-width: 560px) {
   .movie-header {
     flex-direction: column;
+  }
+
+  .movie-poster-wrapper {
+    width: 100%;
   }
 
   .movie-poster,
@@ -179,5 +238,11 @@
 
   .movie-meta-label {
     min-width: 88px;
+  }
+
+  .checkbox-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
   }
 }
