@@ -1,5 +1,5 @@
 // frontend/src/pages/homepage/HomePage.tsx
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import "../../index.css";
 import MovieCard, {
   type MovieCardProps,
@@ -40,8 +40,11 @@ const HomePage: React.FC = () => {
   const [selectedMovie, setSelectedMovie] = useState<string | null>(null);
   const [visualLoading, setVisualLoading] = useState(false);
   const [movies, setMovies] = useState<MovieCardProps[]>([]);
-
+  
   const [movieStates, setMovieStates] = useState<Record<string, { watched: boolean; wantToWatch: boolean }>>({});
+  
+  const movieStatesRef = useRef(movieStates);
+  movieStatesRef.current = movieStates;
 
   // Use correct hooks
   const { movies: popularMovies } = usePopularMovies();
@@ -77,6 +80,8 @@ const HomePage: React.FC = () => {
   const loadMovie = useCallback(
     async (id: string): Promise<MovieDetailsType> => {
       const movieDetails = await loadMovieDetailsHook(id);
+      
+      const currentStates = movieStatesRef.current;
 
       if (!movieDetails) {
         return {
@@ -91,19 +96,19 @@ const HomePage: React.FC = () => {
           releaseDate: "",
           globalRating: 0,
           ratingCount: 0,
-          watched: movieStates[id]?.watched ?? false,
-          wantToWatch: movieStates[id]?.wantToWatch ?? false,
+          watched: currentStates[id]?.watched ?? false,
+          wantToWatch: currentStates[id]?.wantToWatch ?? false,
         };
       }
 
       return {
         ...movieDetails,
         cover: movieDetails.cover ? `${TMDB_IMG}${movieDetails.cover}` : null,
-        watched: movieStates[id]?.watched ?? false,
-        wantToWatch: movieStates[id]?.wantToWatch ?? false,
+        watched: currentStates[id]?.watched ?? false,
+        wantToWatch: currentStates[id]?.wantToWatch ?? false,
       };
     },
-    [loadMovieDetailsHook, movieStates],
+    [loadMovieDetailsHook],
   );
 
   // Modal handlers
@@ -162,9 +167,9 @@ const HomePage: React.FC = () => {
         moviesToDisplay = searchResults.map((movie) => ({
           id: movie.id.toString(),
           title: movie.title,
-          year: movie.release_date // ✅ Use ternary check for release_date
+          year: movie.release_date
             ? new Date(movie.release_date).getFullYear().toString()
-            : "N/A", // Fallback value
+            : "N/A",
           cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
         }));
       }
@@ -221,7 +226,15 @@ const HomePage: React.FC = () => {
       <div className="movie-grid">
         {movies.length > 0 ? (
           movies.map((movie) => (
-            <MovieCard key={movie.id} {...movie} onClick={openFor} />
+            <MovieCard
+              key={movie.id}
+              {...movie}
+              onClick={openFor}
+              watched={movieStates[movie.id]?.watched ?? false}
+              wantToWatch={movieStates[movie.id]?.wantToWatch ?? false}
+              onWatchedToggle={handleWatchedToggle}
+              onWantToWatchToggle={handleWantToWatchToggle}
+            />
           ))
         ) : (
           <div
@@ -242,6 +255,7 @@ const HomePage: React.FC = () => {
       >
         {selectedMovie && (
           <MovieDetails 
+            key={`${selectedMovie}-${movieStates[selectedMovie]?.watched}-${movieStates[selectedMovie]?.wantToWatch}`}
             movieId={selectedMovie} 
             loadMovie={loadMovie}
             onWatchedToggle={handleWatchedToggle}

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "./movieCard.css";
 
 export type MovieCardProps = {
@@ -6,7 +6,11 @@ export type MovieCardProps = {
   title: string;
   year: string;
   cover?: string | null;
-  onClick?: (id: string) => void; // IKKE brukt ennå
+  watched?: boolean;
+  wantToWatch?: boolean;
+  onClick?: (id: string) => void;
+  onWatchedToggle?: (id: string, watched: boolean) => void;
+  onWantToWatchToggle?: (id: string, wantToWatch: boolean) => void;
 };
 
 const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
@@ -17,46 +21,106 @@ const MovieCard: React.FC<MovieCardProps> = ({
   title,
   year,
   cover,
+  watched = false,
+  wantToWatch = false,
   onClick,
+  onWatchedToggle,
+  onWantToWatchToggle,
 }) => {
-  const interactive = typeof onClick === "function"; // true først når du sender inn onClick
+  const [localWatched, setLocalWatched] = useState(watched);
+  const [localWantToWatch, setLocalWantToWatch] = useState(wantToWatch);
 
-  const handleKeyDown: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
-    if (!interactive) return;
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      onClick!(id);
-    }
-  };
+  // Hold kortet synkronisert med props
+  useEffect(() => {
+    setLocalWatched(watched);
+    setLocalWantToWatch(wantToWatch);
+  }, [watched, wantToWatch]);
 
-  // Tåler både full URL og ren poster_path
   const resolveCover = (c?: string | null) => {
     if (!c) return PLACEHOLDER;
     return c.startsWith("http") ? c : `${TMDB_IMG}${c}`;
+  };
+
+  const handleWatchedChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    e.stopPropagation();
+    const newValue = e.target.checked;
+    setLocalWatched(newValue);
+    onWatchedToggle?.(id, newValue);
+  };
+
+  const handleWantToWatchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    e.stopPropagation();
+    const newValue = e.target.checked;
+    setLocalWantToWatch(newValue);
+    onWantToWatchToggle?.(id, newValue);
+  };
+
+  const handleCheckboxContainerClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+  };
+
+  const handleKeyDown: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
+    if ((e.key === "Enter" || e.key === " ") && onClick) {
+      e.preventDefault();
+      onClick(id);
+    }
   };
 
   return (
     <div
       className="movie-card"
       aria-label={`${title} (${year})`}
-      {...(interactive
+      {...(onClick
         ? {
-            onClick: () => onClick!(id),
+            onClick: () => onClick(id),
             onKeyDown: handleKeyDown,
             role: "button",
             tabIndex: 0,
           }
         : {})}
     >
-      <div className="movie-poster">
+      <div className="movie-poster-wrapper">
         <img
           src={resolveCover(cover)}
           alt={title}
-          className="movie-img"
+          className="movie-poster"
           loading="lazy"
         />
-      </div>
+        <div className="movie-checkboxes" onClick={handleCheckboxContainerClick}>
+          <label
+            className={`movie-checkbox-label ${localWatched ? "active" : ""}`}
+          >
+            <input
+              type="checkbox"
+              checked={localWatched}
+              onChange={handleWatchedChange}
+              className="movie-checkbox"
+              aria-label="Mark as watched"
+            />
+            <span className="checkbox-icon watched-icon" title="Watched">
+              ✓
+            </span>
+          </label>
 
+          <label
+            className={`movie-checkbox-label ${localWantToWatch ? "active" : ""}`}
+          >
+            <input
+              type="checkbox"
+              checked={localWantToWatch}
+              onChange={handleWantToWatchChange}
+              className="movie-checkbox"
+              aria-label="Add to watchlist"
+            />
+            <span
+              className="checkbox-icon watchlist-icon"
+              title="Want to watch"
+            >
+              +
+            </span>
+          </label>
+        </div>
+      </div>
       <h3 className="movie-info" title={`${title} (${year})`}>
         <span className="movie-title">{title}</span>
         <span className="movie-year">({year})</span>
