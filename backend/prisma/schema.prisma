@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserMovieStatus {
+  WATCHED
+  WISHLIST
+}
+
+model User {
+  id        String      @id @default(uuid())
+  email     String      @unique
+  name      String?
+  createdAt DateTime    @default(now())
+  movies    UserMovie[]
+}
+
+model Movie {
+  id         String      @id @default(uuid())
+  tmdbId     Int         @unique
+  title      String
+  year       Int?
+  posterPath String?
+  updatedAt  DateTime    @updatedAt
+  users      UserMovie[]
+}
+
+model UserMovie {
+  id        String          @id @default(uuid())
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  movie     Movie           @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  movieId   String
+  status    UserMovieStatus
+  rating    Int?
+  review    String?
+  watchedAt DateTime?
+  createdAt DateTime        @default(now())
+
+  @@unique([userId, movieId])
+  @@index([status])
+  @@index([createdAt])
+}
