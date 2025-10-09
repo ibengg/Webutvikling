@@ -5,7 +5,7 @@ import { useAuth } from "../context/AuthProvider";
 const ProtectedRoute: React.FC = () => {
   const { isAuthenticated } = useAuth();
 
-  return isAuthenticated ? <Outlet /> : <Navigate to="/login" />;
+  return isAuthenticated ? <Outlet /> : <Navigate to="/" />;
 };
 
 export default ProtectedRoute;
