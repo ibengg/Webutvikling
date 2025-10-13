@@ -12,7 +12,6 @@ import {
   useSearchMovies,
   useMoviesByGenre,
   useMovieDetails,
-  useUserMovieActions,
 } from "../../hooks/useMovies";
 import "./HomePage.css";
 
@@ -61,8 +60,6 @@ const HomePage: React.FC = () => {
   } = useMoviesByGenre();
   
   const { loadMovieDetails: loadMovieDetailsHook } = useMovieDetails();
-
-  const { markWatched, addWishlist, remove } = useUserMovieActions();
 
   const loadMovie = useCallback(
     async (id: string): Promise<MovieDetailsType> => {
@@ -214,25 +211,6 @@ const HomePage: React.FC = () => {
     };
   }, [hasMore, popularLoading, searchLoading]);
 
-    // Modal-handlere (knyttet til backend; ikke delt state med grid – det er ok)
-    const modalWatchedToggle = async (id: string, watched: boolean) => {
-      const tmdbId = parseInt(id, 10);
-      if (watched) {
-        await markWatched(tmdbId);
-      } else {
-        await remove(tmdbId);
-      }
-    };
-  
-    const modalWantToWatchToggle = async (id: string, wantToWatch: boolean) => {
-      const tmdbId = parseInt(id, 10);
-      if (wantToWatch) {
-        await addWishlist(tmdbId);
-      } else {
-        await remove(tmdbId);
-      }
-    };
-
   return (
     <div className="homepage">
       <h1>Welcome to My Movie App</h1>
@@ -293,8 +271,6 @@ const HomePage: React.FC = () => {
             key={selectedMovie}
             movieId={selectedMovie}
             loadMovie={loadMovie}
-            onWatchedToggle={modalWatchedToggle}
-            onWantToWatchToggle={modalWantToWatchToggle}
           />
         )}
       </ModalLayout>
