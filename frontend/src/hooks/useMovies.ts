@@ -1,11 +1,14 @@
 // frontend/src/hooks/useMovies.ts
-import { useQuery, useLazyQuery } from "@apollo/client/react";
+import { useQuery, useLazyQuery, useMutation } from "@apollo/client/react";
 import {
   GET_POPULAR_MOVIES,
   GET_MOVIES_BY_GENRE,
   SEARCH_MOVIES,
   GET_MOVIE_DETAILS,
   DISCOVER_MOVIES,
+  ADD_TO_LIST,
+  MOVE_TO_WATCHED,
+  REMOVE_FROM_LIST
 } from "../graphql/queries";
 import React, { useCallback } from "react";
 
@@ -178,5 +181,20 @@ export function useMovieDetails() {
   return {
     loadMovieDetails: loadMovieDetailsHook, // Return the stabilized function
     loading,
+  };
+}
+
+export function useUserMovieActions() {
+  const [addToList] = useMutation(ADD_TO_LIST);
+  const [moveToWatched] = useMutation(MOVE_TO_WATCHED);
+  const [removeFromList] = useMutation(REMOVE_FROM_LIST);
+
+  return {
+    markWatched: async (tmdbId: number) => {
+      await addToList({ variables: { tmdbId, status: "WATCHED" } });
+      await moveToWatched({ variables: { tmdbId } });
+    },
+    addWishlist: (tmdbId: number) => addToList({ variables: { tmdbId, status: "WISHLIST" } }),
+    remove: (tmdbId: number) => removeFromList({ variables: { tmdbId } }),
   };
 }
