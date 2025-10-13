@@ -1,8 +1,11 @@
 import React from "react";
 import { Link, Outlet } from "react-router-dom";
 import "../index.css";
+import { useAuth } from "../context/AuthProvider";
 
 const Layout: React.FC = () => {
+  const { isAuthenticated, logout } = useAuth();
+
   return (
     <div className="layout">
       <nav className="navbar">
@@ -14,11 +17,20 @@ const Layout: React.FC = () => {
             <Link to="/" className="navbar-link">
               Home
             </Link>
-          </li>
-          <li>
-            <Link to="user" className="navbar-link">
-              Profile
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <Link to="user" className="navbar-link">
+                  Profile
+                </Link>
+                <Link to="/" className="navbar-link" onClick={logout}>
+                  Logout
+                </Link>
+              </>
+            ) : (
+              <Link to="/login" className="navbar-link">
+                Login
+              </Link>
+            )}
           </li>
         </ul>
       </nav>

@@ -7,6 +7,8 @@ import MovieCard, {
 import InputField from "../../components/inputfield/InputField";
 import BasicButton from "../../components/button/BasicButton";
 import BasicDropdown from "../../components/dropdown/BasicDropdown";
+import { useAuth } from "../../context/AuthProvider";
+import { Navigate } from "react-router-dom";
 
 // Dummy data for favorite movies
 const dummySavedMovies: MovieCardProps[] = [
@@ -87,6 +89,10 @@ const dummyRatedMovies: MovieCardProps[] = [
 type TabType = "saved" | "watched" | "rated";
 
 const ProfilePage: React.FC = () => {
+  const { isAuthenticated } = useAuth();
+  if (!isAuthenticated) {
+    return <Navigate to="/login" />;
+  }
   // Profile state with dummy data
   const [username, setUsername] = useState("MovieFan123");
   const [email, setEmail] = useState("moviefan@example.com");

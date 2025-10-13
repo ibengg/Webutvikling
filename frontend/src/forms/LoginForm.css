@@ -1,0 +1,74 @@
+/* LoginForm.css */
+
+.login-form-container {
+    background-color: var(--bg-secondary);
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow-light);
+    padding: 2rem;
+    max-width: 400px;
+    margin: 2rem auto;
+  }
+  
+  .form-title {
+    color: var(--color-primary);
+    text-align: center;
+    margin-bottom: var(--spacing);
+  }
+  
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing);
+  }
+  
+  .form-label {
+    color: var(--color-text);
+    font-weight: bold;
+  }
+  
+  .form-input {
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+    background-color: var(--input-bg);
+    color: var(--color-text);
+    font-size: 1rem;
+  }
+  
+  .form-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: var(--box-shadow-light);
+  }
+  
+  .form-button {
+    padding: 0.75rem;
+    background-color: var(--color-primary);
+    color: var(--color-text-light);
+    border: none;
+    border-radius: var(--border-radius);
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  
+  .form-button:hover {
+    background-color: var(--color-primary-dark);
+  }
+
+  .form-footer {
+    margin-top: 1rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--color-text);
+  }
+  
+  .form-link {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: bold;
+  }
+  
+  .form-link:hover {
+    text-decoration: underline;
+  }
