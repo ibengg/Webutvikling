@@ -6,12 +6,18 @@ import "./RegisterForm.css";
 const RegisterForm: React.FC = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
   const navigate = useNavigate();
   const { login } = useAuth();
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (password !== confirmPassword) {
+      alert("Passwords do not match!");
+      return;
+    }
 
     // Mock API call for registration
     const isRegistered = email !== "" && password !== "" && name !== "";
@@ -61,6 +67,18 @@ const RegisterForm: React.FC = () => {
           className="form-input"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+
+        <label htmlFor="confirmPassword" className="form-label">
+          Repeat Password
+        </label>
+        <input
+          type="password"
+          id="confirmPassword"
+          className="form-input"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
           required
         />
 
