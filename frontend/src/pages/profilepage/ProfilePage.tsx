@@ -4,11 +4,14 @@ import "./ProfilePage.css";
 import MovieCard, {
   type MovieCardProps,
 } from "../../components/movieCard/MovieCard";
+import ModalLayout from "../../components/modal/ModalLayout";
+import MovieDetails from "../../components/movieDetails/MovieDetails";
 import InputField from "../../components/inputfield/InputField";
 import BasicButton from "../../components/button/BasicButton";
 import BasicDropdown from "../../components/dropdown/BasicDropdown";
 import { useAuth } from "../../context/AuthProvider";
 import { Navigate } from "react-router-dom";
+import { useMovieModal } from "../../hooks/useMovieModal";
 
 // Dummy data for favorite movies
 const dummySavedMovies: MovieCardProps[] = [
@@ -90,10 +93,21 @@ type TabType = "saved" | "watched" | "rated";
 
 const ProfilePage: React.FC = () => {
   const { isAuthenticated } = useAuth();
+  
+  const {
+    selectedMovie,
+    movieStates,
+    openModal,
+    closeModal,
+    loadMovie,
+    handleWatchedToggle,
+    handleWantToWatchToggle,
+  } = useMovieModal();
+
   if (!isAuthenticated) {
     return <Navigate to="/login" />;
   }
-  // Profile state with dummy data
+
   const [username, setUsername] = useState("MovieFan123");
   const [email, setEmail] = useState("moviefan@example.com");
   const [favoriteGenre, setFavoriteGenre] = useState("28");
@@ -117,14 +131,12 @@ const ProfilePage: React.FC = () => {
   const handleSave = () => {
     if (!emailError && username && email) {
       setIsEditing(false);
-      // Here you would typically save to backend
       console.log("Profile saved:", { username, email, favoriteGenre });
     }
   };
 
   const handleCancel = () => {
     setIsEditing(false);
-    // Reset to original values if needed
     setUsername("MovieFan123");
     setEmail("moviefan@example.com");
     setFavoriteGenre("28");
@@ -283,13 +295,37 @@ const ProfilePage: React.FC = () => {
         {getCurrentMovies().length > 0 ? (
           <div className="movie-grid">
             {getCurrentMovies().map((movie) => (
-              <MovieCard key={movie.id} {...movie} />
+              <MovieCard
+                key={movie.id}
+                {...movie}
+                onClick={openModal}
+                watched={movieStates[movie.id]?.watched ?? false}
+                wantToWatch={movieStates[movie.id]?.wantToWatch ?? false}
+                onWatchedToggle={handleWatchedToggle}
+                onWantToWatchToggle={handleWantToWatchToggle}
+              />
             ))}
           </div>
         ) : (
           <p className="no-movies">No movies in this category yet.</p>
         )}
       </div>
+
+      <ModalLayout
+        open={!!selectedMovie}
+        onClose={closeModal}
+        ariaLabel="Movie Details"
+      >
+        {selectedMovie && (
+          <MovieDetails
+            key={`${selectedMovie}-${movieStates[selectedMovie]?.watched}-${movieStates[selectedMovie]?.wantToWatch}`}
+            movieId={selectedMovie}
+            loadMovie={loadMovie}
+            onWatchedToggle={handleWatchedToggle}
+            onWantToWatchToggle={handleWantToWatchToggle}
+          />
+        )}
+      </ModalLayout>
     </div>
   );
 };
