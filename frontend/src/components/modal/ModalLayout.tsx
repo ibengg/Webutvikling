@@ -17,7 +17,6 @@ export default function ModalLayout({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const prevFocus = useRef<HTMLElement | null>(null);
 
-  // Åpne/lukke kontrollert
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -27,7 +26,6 @@ export default function ModalLayout({
       try {
         dialog.showModal();
       } catch {
-        /* empty */
       }
       document.documentElement.style.overflow = "hidden";
     } else if (!open && dialog.open) {
@@ -35,7 +33,6 @@ export default function ModalLayout({
     }
   }, [open]);
 
-  // Rydd opp ved closing/unmount
   useEffect(() => {
     const dialog = dialogRef.current;
     function handleClose() {
@@ -46,28 +43,12 @@ export default function ModalLayout({
     return () => dialog?.removeEventListener("close", handleClose);
   }, []);
 
-  // ESC for å lukke
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    function onCancel(e: Event) {
-      e.preventDefault();
+  const onBackdropClick = (e: React.MouseEvent<HTMLDialogElement>) => {
+    if (e.target === e.currentTarget) {
       onClose();
     }
-    dialog?.addEventListener("cancel", onCancel);
-    return () => dialog?.removeEventListener("cancel", onCancel);
-  }, [onClose]);
-
-  // Klikk i backdrop
-  const onBackdropClick = (e: React.MouseEvent<HTMLDialogElement>) => {
-    const rect = (e.currentTarget as HTMLDialogElement).getBoundingClientRect();
-    const outside =
-      e.clientX < rect.left ||
-      e.clientX > rect.right ||
-      e.clientY < rect.top ||
-      e.clientY > rect.bottom;
-    if (outside) onClose();
   };
-
+  
   return (
     <dialog
       ref={dialogRef}

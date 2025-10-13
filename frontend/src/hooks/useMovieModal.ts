@@ -1,5 +1,5 @@
 // frontend/src/hooks/useMovieModal.ts
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { useMovieDetails } from "./useMovies";
 
 interface MovieDetailsType {
@@ -94,6 +94,31 @@ export const useMovieModal = () => {
   const closeModal = useCallback(() => {
     setSelectedMovie(null);
   }, []);
+
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && selectedMovie) {
+        event.preventDefault();
+        event.stopPropagation();
+        closeModal();
+      }
+    };
+
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [selectedMovie, closeModal]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const modalElement = document.querySelector(".movie-modal"); // CSS-klassen til modalen din
+      if (selectedMovie && modalElement && !modalElement.contains(event.target as Node)) {
+        closeModal();
+      }
+    };
+  
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [selectedMovie, closeModal]);
 
   return {
     selectedMovie,
