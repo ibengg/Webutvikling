@@ -19,14 +19,13 @@ const LoginForm: React.FC = () => {
     setLoading(true);
 
     try {
-      // Mock validation - replace with real API call later
-      // For now, just check that credentials are not empty
+      // Mock validation - replace with real API call
       if (!email || !password) {
         throw new Error("Email and password are required");
       }
 
       // Mock: Accept test@example.com with password123
-      // In real implementation, this will be an API call
+      //this will be an API call
       if (email === "test@example.com" && password === "password123") {
         const mockToken = "mock-jwt-token";
         login(mockToken);
