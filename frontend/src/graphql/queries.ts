@@ -120,3 +120,50 @@ export const DISCOVER_MOVIES = gql`
     }
   }
 `;
+
+// User-movie mutations & query
+export const ADD_TO_LIST = gql`
+  mutation AddToList($tmdbId: Int!, $status: UserMovieStatus!) {
+    addToList(tmdbId: $tmdbId, status: $status) {
+      tmdbId
+      status
+      rating
+      review
+      watchedAt
+      createdAt
+    }
+  }
+`;
+
+export const MOVE_TO_WATCHED = gql`
+  mutation MoveToWatched($tmdbId: Int!, $watchedAt: String) {
+    moveToWatched(tmdbId: $tmdbId, watchedAt: $watchedAt) {
+      tmdbId
+      status
+      watchedAt
+      createdAt
+    }
+  }
+`;
+
+export const REMOVE_FROM_LIST = gql`
+  mutation RemoveFromList($tmdbId: Int!) {
+    removeFromList(tmdbId: $tmdbId)
+  }
+`;
+
+export const MY_LIST = gql`
+  query MyList($status: UserMovieStatus, $limit: Int, $cursor: String) {
+    myList(status: $status, limit: $limit, cursor: $cursor) {
+      items {
+        tmdbId
+        status
+        rating
+        review
+        watchedAt
+        createdAt
+      }
+      nextCursor
+    }
+  }
+`;
