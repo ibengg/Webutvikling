@@ -1,9 +1,8 @@
 // frontend/src/pages/homepage/HomePage.tsx
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import "../../index.css";
-import MovieCard, {
-  type MovieCardProps,
-} from "../../components/movieCard/MovieCard";
+import { type MovieCardProps } from "../../components/movieCard/MovieCard";
+import MovieCardsWithActions from "../../components/movieCard/MovieCardsWithActions";
 import ModalLayout from "../../components/modal/ModalLayout";
 import MovieDetails from "../../components/movieDetails/MovieDetails";
 import SearchField from "../../components/searchfield/SearchField";
@@ -13,6 +12,7 @@ import {
   useSearchMovies,
   useMoviesByGenre,
   useMovieDetails,
+  useUserMovieActions,
 } from "../../hooks/useMovies";
 import "./HomePage.css";
 
@@ -28,8 +28,6 @@ interface MovieDetailsType {
   releaseDate: string;
   globalRating: number;
   ratingCount: number;
-  watched?: boolean;
-  wantToWatch?: boolean;
 }
 
 const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
@@ -42,13 +40,6 @@ const HomePage: React.FC = () => {
   const [movies, setMovies] = useState<MovieCardProps[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
-
-  const [movieStates, setMovieStates] = useState<
-    Record<string, { watched: boolean; wantToWatch: boolean }>
-  >({});
-
-  const movieStatesRef = useRef(movieStates);
-  movieStatesRef.current = movieStates;
 
   const observerTarget = useRef<HTMLDivElement>(null);
 
@@ -68,38 +59,16 @@ const HomePage: React.FC = () => {
     movies: genreMovies,
     totalPages: genreTotalPages,
   } = useMoviesByGenre();
+  
   const { loadMovieDetails: loadMovieDetailsHook } = useMovieDetails();
 
-  const handleWatchedToggle = useCallback((id: string, watched: boolean) => {
-    setMovieStates((prev) => ({
-      ...prev,
-      [id]: {
-        ...prev[id],
-        watched,
-      },
-    }));
-  }, []);
-
-  const handleWantToWatchToggle = useCallback(
-    (id: string, wantToWatch: boolean) => {
-      setMovieStates((prev) => ({
-        ...prev,
-        [id]: {
-          ...prev[id],
-          wantToWatch,
-        },
-      }));
-    },
-    []
-  );
+  const { markWatched, addWishlist, remove } = useUserMovieActions();
 
   const loadMovie = useCallback(
     async (id: string): Promise<MovieDetailsType> => {
-      const movieDetails = await loadMovieDetailsHook(id);
+      const movie = await loadMovieDetailsHook(id);
 
-      const currentStates = movieStatesRef.current;
-
-      if (!movieDetails) {
+      if (!movie) {
         return {
           id: id,
           title: "Movie Not Found",
@@ -112,16 +81,12 @@ const HomePage: React.FC = () => {
           releaseDate: "",
           globalRating: 0,
           ratingCount: 0,
-          watched: currentStates[id]?.watched ?? false,
-          wantToWatch: currentStates[id]?.wantToWatch ?? false,
         };
       }
 
       return {
-        ...movieDetails,
-        cover: movieDetails.cover ? `${TMDB_IMG}${movieDetails.cover}` : null,
-        watched: currentStates[id]?.watched ?? false,
-        wantToWatch: currentStates[id]?.wantToWatch ?? false,
+        ...movie,
+        cover: movie.cover ? `${TMDB_IMG}${movie.cover}` : null,
       };
     },
     [loadMovieDetailsHook]
@@ -130,79 +95,74 @@ const HomePage: React.FC = () => {
   const openFor = (id: string) => setSelectedMovie(id);
   const close = () => setSelectedMovie(null);
 
+  // “Typing”-loader for søkefelt
   useEffect(() => {
     if (searchLoading) {
       setVisualLoading(true);
     } else if (!searchLoading && visualLoading) {
-      const timeoutId = setTimeout(() => {
-        setVisualLoading(false);
-      }, 500);
-
+      const timeoutId = setTimeout(() => setVisualLoading(false), 500);
       return () => clearTimeout(timeoutId);
     }
   }, [searchLoading, visualLoading]);
 
+  // Debounced søk
   useEffect(() => {
-    if (!searchTerm) {
-      return;
-    }
-
+    if (!searchTerm) return;
     const timeoutId = setTimeout(() => {
       search(searchTerm, currentPage);
     }, 300);
-
     return () => clearTimeout(timeoutId);
   }, [searchTerm, currentPage, search]);
 
+  // Hent per sjanger
   useEffect(() => {
-    if (!selectedGenre) {
-      return;
-    }
-
+    if (!selectedGenre) return;
     const genreId = parseInt(selectedGenre, 10);
     if (!isNaN(genreId)) {
       fetchByGenre(genreId, currentPage);
     }
   }, [selectedGenre, currentPage, fetchByGenre]);
 
+  // Reset paginering ved nytt søk/filtrering
   useEffect(() => {
     setCurrentPage(1);
     setMovies([]);
     setHasMore(true);
   }, [searchTerm, selectedGenre]);
 
+  // Bygg MovieCardProps når data endrer seg
   useEffect(() => {
     let newMovies: MovieCardProps[] = [];
     let totalPages = 0;
 
     if (searchTerm) {
       if (searchResults.length > 0) {
-        newMovies = searchResults.map((movie) => ({
-          id: movie.id.toString(),
-          title: movie.title,
-          year: movie.release_date
-            ? new Date(movie.release_date).getFullYear().toString()
+        newMovies = searchResults.map((m) => ({
+          id: m.id.toString(),
+          title: m.title,
+          year: m.release_date
+            ? new Date(m.release_date).getFullYear().toString()
             : "N/A",
-          cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
+          cover: m.poster_path ? `${TMDB_IMG}${m.poster_path}` : null,
         }));
         totalPages = searchTotalPages;
       }
     } else if (selectedGenre) {
       if (genreMovies.length > 0) {
-        newMovies = genreMovies.map((movie) => ({
-          id: movie.id.toString(),
-          title: movie.title,
-          year: new Date(movie.release_date).getFullYear().toString(),
-          cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
+        newMovies = genreMovies.map((m) => ({
+          id: m.id.toString(),
+          title: m.title,
+          year: new Date(m.release_date).getFullYear().toString(),
+          cover: m.poster_path ? `${TMDB_IMG}${m.poster_path}` : null,
         }));
         totalPages = genreTotalPages;
       }
     } else if (popularMovies.length > 0) {
-      newMovies = popularMovies.map((movie) => ({
-        id: movie.id.toString(),
-        title: movie.title,
-        year: new Date(movie.release_date).getFullYear().toString(),
-        cover: movie.poster_path ? `${TMDB_IMG}${movie.poster_path}` : null,
+      newMovies = popularMovies.map((m) => ({
+        id: m.id.toString(),
+        title: m.title,
+        year: new Date(m.release_date).getFullYear().toString(),
+        cover: m.poster_path ? `${TMDB_IMG}${m.poster_path}` : null,
       }));
       totalPages = popularTotalPages;
     }
@@ -230,6 +190,7 @@ const HomePage: React.FC = () => {
     popularTotalPages,
   ]);
 
+  // Infinite scroll
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -246,20 +207,36 @@ const HomePage: React.FC = () => {
     );
 
     const currentTarget = observerTarget.current;
-    if (currentTarget) {
-      observer.observe(currentTarget);
-    }
+    if (currentTarget) observer.observe(currentTarget);
 
     return () => {
-      if (currentTarget) {
-        observer.unobserve(currentTarget);
-      }
+      if (currentTarget) observer.unobserve(currentTarget);
     };
   }, [hasMore, popularLoading, searchLoading]);
+
+    // Modal-handlere (knyttet til backend; ikke delt state med grid – det er ok)
+    const modalWatchedToggle = async (id: string, watched: boolean) => {
+      const tmdbId = parseInt(id, 10);
+      if (watched) {
+        await markWatched(tmdbId);
+      } else {
+        await remove(tmdbId);
+      }
+    };
+  
+    const modalWantToWatchToggle = async (id: string, wantToWatch: boolean) => {
+      const tmdbId = parseInt(id, 10);
+      if (wantToWatch) {
+        await addWishlist(tmdbId);
+      } else {
+        await remove(tmdbId);
+      }
+    };
 
   return (
     <div className="homepage">
       <h1>Welcome to My Movie App</h1>
+
       <div className="search-and-filter">
         <SearchField
           value={searchTerm}
@@ -281,45 +258,31 @@ const HomePage: React.FC = () => {
           className="dropdown-menu"
         />
       </div>
+
       <div className="movie-grid">
         {movies.length > 0 ? (
           <>
-            {movies.map((movie) => (
-              <MovieCard
-                key={movie.id}
-                {...movie}
-                onClick={openFor}
-                watched={movieStates[movie.id]?.watched ?? false}
-                wantToWatch={movieStates[movie.id]?.wantToWatch ?? false}
-                onWatchedToggle={handleWatchedToggle}
-                onWantToWatchToggle={handleWantToWatchToggle}
-              />
-            ))}
+            <MovieCardsWithActions
+              items={movies}
+              onCardClick={openFor}
+              // initialState kan stå tom her – du har ikke myList i HomePage ennå
+            />
             {hasMore && (
               <div
                 ref={observerTarget}
-                style={{
-                  gridColumn: "1 / -1",
-                  textAlign: "center",
-                  padding: "2rem",
-                }}
+                style={{ gridColumn: "1 / -1", textAlign: "center", padding: "2rem" }}
               >
                 Loading more...
               </div>
             )}
           </>
         ) : (
-          <div
-            style={{
-              gridColumn: "1 / -1",
-              textAlign: "center",
-              padding: "2rem",
-            }}
-          >
+          <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "2rem" }}>
             {searchTerm ? "No movies found" : "Loading..."}
           </div>
         )}
       </div>
+
       <ModalLayout
         open={!!selectedMovie}
         onClose={close}
@@ -327,11 +290,11 @@ const HomePage: React.FC = () => {
       >
         {selectedMovie && (
           <MovieDetails
-            key={`${selectedMovie}-${movieStates[selectedMovie]?.watched}-${movieStates[selectedMovie]?.wantToWatch}`}
+            key={selectedMovie}
             movieId={selectedMovie}
             loadMovie={loadMovie}
-            onWatchedToggle={handleWatchedToggle}
-            onWantToWatchToggle={handleWantToWatchToggle}
+            onWatchedToggle={modalWatchedToggle}
+            onWantToWatchToggle={modalWantToWatchToggle}
           />
         )}
       </ModalLayout>
