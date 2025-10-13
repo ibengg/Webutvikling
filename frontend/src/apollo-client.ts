@@ -7,13 +7,8 @@ const httpLink = new HttpLink({
 });
 
 const authLink = new SetContextLink(({ headers }, _) => {
-  const userId = localStorage.getItem("userId") || "demo-user";
-  return {
-    headers: {
-      ...headers,
-      "x-user-id": userId, // matches backend UserMovieResolver
-    },
-  };
+  const userId = localStorage.getItem("userId"); //local storage funker fint for demo; For produksjon: bruk heller HttpOnly cookies
+  return { headers: { ...headers, ...(userId ? { "x-user-id": userId } : {}) } };
 });
 
 const client = new ApolloClient({
