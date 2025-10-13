@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import "./movieDetails.css";
-import type { MovieDetails } from "../../types/movie";
+import type { MovieDetails as MovieDetailsType } from "../../types/movie";
 import { EMPTY_MOVIE_DETAILS } from "../../types/movie";
+import { useUserMovieList } from "../../context/UserMovieListProvider";
 
 type MovieDetailsProps =
   | {
-      movie: MovieDetails;
+      movie: MovieDetailsType;
       movieId?: never;
       loadMovie?: never;
       onWatchedToggle?: (id: string, watched: boolean) => void;
@@ -14,13 +15,13 @@ type MovieDetailsProps =
   | {
       movie?: never;
       movieId: string;
-      loadMovie?: (id: string) => Promise<MovieDetails>;
+      loadMovie?: (id: string) => Promise<MovieDetailsType>;
       onWatchedToggle?: (id: string, watched: boolean) => void;
       onWantToWatchToggle?: (id: string, wantToWatch: boolean) => void;
     };
 
 export default function MovieDetails(props: MovieDetailsProps) {
-  const [data, setData] = useState<MovieDetails | null>(null);
+  const [data, setData] = useState<MovieDetailsType | null>(null);
   const [loading, setLoading] = useState<boolean>(!("movie" in props));
   const [error, setError] = useState<string | null>(null);
 
@@ -28,8 +29,12 @@ export default function MovieDetails(props: MovieDetailsProps) {
   const [localWatched, setLocalWatched] = useState<boolean>(false);
   const [localWantToWatch, setLocalWantToWatch] = useState<boolean>(false);
 
+  // Hent felles status/toggles fra context
+  const { getStatus, toggleWatched, toggleWishlist, stateVersion } = useUserMovieList();
+
   const idToLoad = "movieId" in props ? props.movieId : undefined;
 
+  // Laste-flyt når vi mottar movieId + loadMovie
   useEffect(() => {
     let cancelled = false;
 
@@ -55,7 +60,6 @@ export default function MovieDetails(props: MovieDetailsProps) {
             });
           }
         }
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (e: any) {
         if (!cancelled) setError(e?.message || "Could not load movie");
       } finally {
@@ -74,13 +78,19 @@ export default function MovieDetails(props: MovieDetailsProps) {
     [props, data]
   );
 
-  // Sync local state with movie data when it changes
+  // Finn gjeldende id (fra props.movie eller movieId)
+  const currentId = movie?.id ?? idToLoad;
+
+  // Sync lokale checkboxer fra context-status når:
+  // - vi har en id, og
+  // - context stateVersion endrer seg (dvs. backend/LS har oppdatert), eller
+  // - vi bytter film i modalen
   useEffect(() => {
-    if (movie) {
-      setLocalWatched(movie.watched ?? false);
-      setLocalWantToWatch(movie.wantToWatch ?? false);
-    }
-  }, [movie?.id]);
+    if (!currentId) return;
+    const s = getStatus(currentId);
+    setLocalWatched(s.watched);
+    setLocalWantToWatch(s.wishlist);
+  }, [currentId, stateVersion]);
 
   // --- helpers ---
   const fmtRuntime = (min?: number) =>
@@ -96,30 +106,21 @@ export default function MovieDetails(props: MovieDetailsProps) {
         })
       : undefined;
 
-  const handleWatchedToggle = () => {
-    if (movie) {
-      const newValue = !localWatched;
-      setLocalWatched(newValue);
-
-      if (props.onWatchedToggle) {
-        props.onWatchedToggle(movie.id, newValue);
-      }
-
-      console.log("Watched toggled:", newValue);
-    }
+  // Handlers: oppdater lokalt UI, kall context, og legacy-callbacks
+  const handleWatchedToggle = async () => {
+    if (!currentId) return;
+    const newValue = !localWatched;
+    setLocalWatched(newValue);                    // optimistic UI
+    await toggleWatched(currentId, newValue);     // context -> backend + persist
+    props.onWatchedToggle?.(currentId, newValue); // legacy
   };
 
-  const handleWantToWatchToggle = () => {
-    if (movie) {
-      const newValue = !localWantToWatch;
-      setLocalWantToWatch(newValue);
-
-      if (props.onWantToWatchToggle) {
-        props.onWantToWatchToggle(movie.id, newValue);
-      }
-
-      console.log("Want to watch toggled:", newValue);
-    }
+  const handleWantToWatchToggle = async () => {
+    if (!currentId) return;
+    const newValue = !localWantToWatch;
+    setLocalWantToWatch(newValue);                       // optimistic UI
+    await toggleWishlist(currentId, newValue);           // context -> backend + persist
+    props.onWantToWatchToggle?.(currentId, newValue);    // legacy
   };
 
   if (loading) {
