@@ -14,6 +14,19 @@ export type ListItem = {
 export class UserMovieService {
   constructor(private userId: string) {}
 
+  private async ensureUser() {
+    // Gir deg en stabil demo-bruker (id: "demo-user")
+    await prisma.user.upsert({
+      where: { id: this.userId },
+      update: {},
+      create: {
+        id: this.userId,
+        email: "demo@user.local",
+        name: "Demo User",
+      },
+    });
+  }
+
   private async ensureMovie(
     tmdbId: number,
     minimal?: { title: string; year?: number; posterPath?: string },
@@ -33,6 +46,7 @@ export class UserMovieService {
   }
 
   async addToList(tmdbId: number, status: "WATCHED" | "WISHLIST") {
+    await this.ensureUser();
     const movie = await this.ensureMovie(tmdbId);
     const row = await prisma.userMovie.upsert({
       where: { userId_movieId: { userId: this.userId, movieId: movie.id } },
@@ -48,6 +62,7 @@ export class UserMovieService {
   }
 
   async moveToWatched(tmdbId: number, watchedAt?: string) {
+    await this.ensureUser();
     const movie = await prisma.movie.findUnique({ where: { tmdbId } });
     if (!movie) throw new Error("Movie not found in cache. Add to list first.");
 
@@ -63,6 +78,7 @@ export class UserMovieService {
   }
 
   async setRating(tmdbId: number, rating: number) {
+    await this.ensureUser();
     if (rating < 0 || rating > 10) throw new Error("Rating must be 0–10");
 
     const movie = await prisma.movie.findUnique({ where: { tmdbId } });
@@ -84,6 +100,7 @@ export class UserMovieService {
   }
 
   async removeFromList(tmdbId: number) {
+    await this.ensureUser();
     const movie = await prisma.movie.findUnique({ where: { tmdbId } });
     if (!movie) return true; // allerede borte
 
@@ -100,6 +117,7 @@ export class UserMovieService {
     limit?: number;
     cursor?: string;
   }) {
+    await this.ensureUser();
     const limit = Math.min(params.limit ?? 20, 50);
     const where = {
       userId: this.userId,
