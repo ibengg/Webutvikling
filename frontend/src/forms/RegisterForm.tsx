@@ -1,3 +1,5 @@
+// frontend/src/forms/RegisterForm.tsx
+
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthProvider";
@@ -8,25 +10,56 @@ const RegisterForm: React.FC = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { login } = useAuth();
 
+  // Password validation
+  const validatePassword = (pwd: string): string | null => {
+    if (pwd.length < 8) {
+      return "Password must be at least 8 characters long";
+    }
+    if (!/[A-Z]/.test(pwd)) {
+      return "Password must contain at least one uppercase letter";
+    }
+    if (!/[a-z]/.test(pwd)) {
+      return "Password must contain at least one lowercase letter";
+    }
+    if (!/[\d!@#$%^&*(),.?":{}|<>]/.test(pwd)) {
+      return "Password must contain at least one number or special character";
+    }
+    return null;
+  };
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
 
-    if (password !== confirmPassword) {
-      alert("Passwords do not match!");
+    // Validate password
+    const passwordError = validatePassword(password);
+    if (passwordError) {
+      setError(passwordError);
       return;
     }
 
-    // Mock API call for registration
-    const isRegistered = email !== "" && password !== "" && name !== "";
-    if (isRegistered) {
-      const mockToken = "mock-jwt-token"; // Replace with actual API call
-      login(mockToken); // Save the token
-      navigate("/user"); // Redirect to the profile page
-    } else {
-      alert("Registration failed. Please try again.");
+    // Check if passwords match
+    if (password !== confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // Mock registration - replace with real API
+      const mockToken = "mock-jwt-token";
+      login(mockToken);
+      navigate("/user");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Registration failed");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -34,6 +67,12 @@ const RegisterForm: React.FC = () => {
     <div className="register-form-container content">
       <h2 className="form-title">Register</h2>
       <form onSubmit={handleRegister} className="form">
+        {error && (
+          <div style={{ color: 'red', marginBottom: '1rem' }} data-testid="error-message">
+            {error}
+          </div>
+        )}
+        
         <label htmlFor="name" className="form-label">
           Name
         </label>
@@ -44,6 +83,7 @@ const RegisterForm: React.FC = () => {
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
+          disabled={loading}
         />
 
         <label htmlFor="email" className="form-label">
@@ -56,6 +96,7 @@ const RegisterForm: React.FC = () => {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
+          disabled={loading}
         />
 
         <label htmlFor="password" className="form-label">
@@ -68,10 +109,11 @@ const RegisterForm: React.FC = () => {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
+          disabled={loading}
         />
 
         <label htmlFor="confirmPassword" className="form-label">
-          Repeat Password
+          Confirm Password
         </label>
         <input
           type="password"
@@ -80,10 +122,21 @@ const RegisterForm: React.FC = () => {
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           required
+          disabled={loading}
         />
 
-        <button type="submit" className="form-button">
-          Register
+        <div style={{ fontSize: '0.9rem', color: '#666', marginTop: '0.5rem' }}>
+          Password requirements:
+          <ul style={{ marginTop: '0.5rem', paddingLeft: '1.5rem' }}>
+            <li>At least 8 characters</li>
+            <li>One uppercase letter (A-Z)</li>
+            <li>One lowercase letter (a-z)</li>
+            <li>One number or special character</li>
+          </ul>
+        </div>
+
+        <button type="submit" className="form-button" disabled={loading}>
+          {loading ? "Registering..." : "Register"}
         </button>
       </form>
     </div>

@@ -1,5 +1,5 @@
 // frontend/src/pages/homepage/HomePage.tsx
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "../../index.css";
 import { type MovieCardProps } from "../../components/movieCard/MovieCard";
 import MovieCardsWithActions from "../../components/movieCard/MovieCardsWithActions";
@@ -11,8 +11,8 @@ import {
   usePopularMovies,
   useSearchMovies,
   useMoviesByGenre,
-  useMovieDetails,
 } from "../../hooks/useMovies";
+import { useMovieModal } from "../../hooks/useMovieModal";
 import "./HomePage.css";
 
 interface MovieDetailsType {
@@ -34,7 +34,6 @@ const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
 const HomePage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
-  const [selectedMovie, setSelectedMovie] = useState<string | null>(null);
   const [visualLoading, setVisualLoading] = useState(false);
   const [movies, setMovies] = useState<MovieCardProps[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -91,6 +90,16 @@ const HomePage: React.FC = () => {
 
   const openFor = (id: string) => setSelectedMovie(id);
   const close = () => setSelectedMovie(null);
+
+  const {
+    selectedMovie,
+    movieStates,
+    openModal,
+    closeModal,
+    loadMovie,
+    handleWatchedToggle,
+    handleWantToWatchToggle,
+  } = useMovieModal();
 
   // “Typing”-loader for søkefelt
   useEffect(() => {
@@ -242,8 +251,7 @@ const HomePage: React.FC = () => {
           <>
             <MovieCardsWithActions
               items={movies}
-              onCardClick={openFor}
-              // initialState kan stå tom her – du har ikke myList i HomePage ennå
+              onCardClick={openFor} //Bruke openModal fra useMovieModal filen?
             />
             {hasMore && (
               <div
@@ -263,7 +271,7 @@ const HomePage: React.FC = () => {
 
       <ModalLayout
         open={!!selectedMovie}
-        onClose={close}
+        onClose={closeModal}
         ariaLabel="Movie Details"
       >
         {selectedMovie && (
