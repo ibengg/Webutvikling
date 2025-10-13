@@ -15,20 +15,6 @@ import {
 import { useMovieModal } from "../../hooks/useMovieModal";
 import "./HomePage.css";
 
-interface MovieDetailsType {
-  id: string;
-  title: string;
-  year: number;
-  cover: string | null;
-  description: string;
-  genres: string[];
-  language: string;
-  runtimeMin: number;
-  releaseDate: string;
-  globalRating: number;
-  ratingCount: number;
-}
-
 const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
 
 const HomePage: React.FC = () => {
@@ -46,60 +32,21 @@ const HomePage: React.FC = () => {
     loading: popularLoading,
     totalPages: popularTotalPages,
   } = usePopularMovies(currentPage);
+
   const {
     search,
     movies: searchResults,
     loading: searchLoading,
     totalPages: searchTotalPages,
   } = useSearchMovies();
+
   const {
     fetchByGenre,
     movies: genreMovies,
     totalPages: genreTotalPages,
   } = useMoviesByGenre();
   
-  const { loadMovieDetails: loadMovieDetailsHook } = useMovieDetails();
-
-  const loadMovie = useCallback(
-    async (id: string): Promise<MovieDetailsType> => {
-      const movie = await loadMovieDetailsHook(id);
-
-      if (!movie) {
-        return {
-          id: id,
-          title: "Movie Not Found",
-          year: 0,
-          cover: null,
-          description: "Unable to load movie details",
-          genres: [],
-          language: "unknown",
-          runtimeMin: 0,
-          releaseDate: "",
-          globalRating: 0,
-          ratingCount: 0,
-        };
-      }
-
-      return {
-        ...movie,
-        cover: movie.cover ? `${TMDB_IMG}${movie.cover}` : null,
-      };
-    },
-    [loadMovieDetailsHook]
-  );
-
-  const openFor = (id: string) => setSelectedMovie(id);
-  const close = () => setSelectedMovie(null);
-
-  const {
-    selectedMovie,
-    movieStates,
-    openModal,
-    closeModal,
-    loadMovie,
-    handleWatchedToggle,
-    handleWantToWatchToggle,
-  } = useMovieModal();
+  const { selectedMovie, openModal, closeModal, loadMovie } = useMovieModal();
 
   // “Typing”-loader for søkefelt
   useEffect(() => {
@@ -214,7 +161,6 @@ const HomePage: React.FC = () => {
 
     const currentTarget = observerTarget.current;
     if (currentTarget) observer.observe(currentTarget);
-
     return () => {
       if (currentTarget) observer.unobserve(currentTarget);
     };
@@ -251,7 +197,7 @@ const HomePage: React.FC = () => {
           <>
             <MovieCardsWithActions
               items={movies}
-              onCardClick={openFor} //Bruke openModal fra useMovieModal filen?
+              onCardClick={openModal}
             />
             {hasMore && (
               <div

@@ -1,5 +1,5 @@
 // frontend/src/hooks/useMovieModal.ts
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback } from "react";
 import { useMovieDetails } from "./useMovies";
 
 interface MovieDetailsType {
@@ -14,54 +14,24 @@ interface MovieDetailsType {
   releaseDate: string;
   globalRating: number;
   ratingCount: number;
-  watched?: boolean;
-  wantToWatch?: boolean;
-}
-
-interface MovieStates {
-  watched: boolean;
-  wantToWatch: boolean;
 }
 
 const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
 
 export const useMovieModal = () => {
   const [selectedMovie, setSelectedMovie] = useState<string | null>(null);
-  const [movieStates, setMovieStates] = useState<Record<string, MovieStates>>({});
-  
-  const movieStatesRef = useRef(movieStates);
-  movieStatesRef.current = movieStates;
+  const { loadMovieDetails } = useMovieDetails();
 
-  const { loadMovieDetails: loadMovieDetailsHook } = useMovieDetails();
-
-  const handleWatchedToggle = useCallback((id: string, watched: boolean) => {
-    setMovieStates((prev) => ({
-      ...prev,
-      [id]: {
-        ...prev[id],
-        watched,
-      },
-    }));
-  }, []);
-
-  const handleWantToWatchToggle = useCallback((id: string, wantToWatch: boolean) => {
-    setMovieStates((prev) => ({
-      ...prev,
-      [id]: {
-        ...prev[id],
-        wantToWatch,
-      },
-    }));
-  }, []);
+  const openModal = useCallback((id: string) => setSelectedMovie(id), []);
+  const closeModal = useCallback(() => setSelectedMovie(null), []);
 
   const loadMovie = useCallback(
     async (id: string): Promise<MovieDetailsType> => {
-      const movieDetails = await loadMovieDetailsHook(id);
-      const currentStates = movieStatesRef.current;
+      const m = await loadMovieDetails(id);
 
-      if (!movieDetails) {
+      if (!m) {
         return {
-          id: id,
+          id,
           title: "Movie Not Found",
           year: 0,
           cover: null,
@@ -72,36 +42,25 @@ export const useMovieModal = () => {
           releaseDate: "",
           globalRating: 0,
           ratingCount: 0,
-          watched: currentStates[id]?.watched ?? false,
-          wantToWatch: currentStates[id]?.wantToWatch ?? false,
         };
       }
 
       return {
-        ...movieDetails,
-        cover: movieDetails.cover ? `${TMDB_IMG}${movieDetails.cover}` : null,
-        watched: currentStates[id]?.watched ?? false,
-        wantToWatch: currentStates[id]?.wantToWatch ?? false,
+        id: String(m.id),
+        title: m.title,
+        year: m.year ?? 0,
+        cover: m.cover ? `${TMDB_IMG}${m.cover}` : null,
+        description: m.description ?? "",
+        genres: m.genres ?? [],
+        language: m.language ?? "unknown",
+        runtimeMin: m.runtimeMin ?? 0,
+        releaseDate: m.releaseDate ?? "",
+        globalRating: m.globalRating ?? 0,
+        ratingCount: m.ratingCount ?? 0,
       };
     },
-    [loadMovieDetailsHook]
+    [loadMovieDetails]
   );
 
-  const openModal = useCallback((id: string) => {
-    setSelectedMovie(id);
-  }, []);
-
-  const closeModal = useCallback(() => {
-    setSelectedMovie(null);
-  }, []);
-
-  return {
-    selectedMovie,
-    movieStates,
-    openModal,
-    closeModal,
-    loadMovie,
-    handleWatchedToggle,
-    handleWantToWatchToggle,
-  };
+  return { selectedMovie, openModal, closeModal, loadMovie };
 };
