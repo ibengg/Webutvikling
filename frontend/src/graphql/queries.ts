@@ -1,4 +1,3 @@
-// frontend/src/graphql/queries.ts
 import { gql } from "@apollo/client";
 
 export const GET_POPULAR_MOVIES = gql`
@@ -117,6 +116,21 @@ export const DISCOVER_MOVIES = gql`
         poster_path
         vote_average
       }
+    }
+  }
+`;
+
+export const MOVIES_BY_TMDB_IDS = gql`
+  query MoviesByTmdbIds($ids: [Int!]!) {
+    moviesByTmdbIds(ids: $ids) {
+      id
+      title
+      release_date
+      poster_path
+      vote_average
+      vote_count
+      runtime
+      original_language
     }
   }
 `;
