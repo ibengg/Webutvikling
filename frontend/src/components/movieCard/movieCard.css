@@ -7,6 +7,16 @@
   overflow: visible;
 }
 
+.movie-card:focus {
+  outline: none;
+}
+
+.movie-card:focus-visible .movie-poster-wrapper {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
 .movie-poster {
   width: 100%;
   aspect-ratio: 2 / 3;
@@ -29,12 +39,6 @@
       0 0.25rem 0.9rem rgb(0 0 0 / 0.18);
     filter: saturate(1.02) contrast(1.02);
   }
-}
-
-/* Utheving for tastaturbrukere - Dersom vi vil inkludere tilgjengelighet via tastatur, dette krever litt endringer i koden */
-.movie-card:focus-visible .movie-poster {
-  outline: 0.125rem solid var(--color-primary);
-  outline-offset: 0.25rem;
 }
 
 .movie-img {
