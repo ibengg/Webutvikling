@@ -1,6 +1,4 @@
-// frontend/src/graphql/api.ts
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 interface LoginData {
   email: string;
@@ -25,6 +23,7 @@ interface AuthResponse {
 
 export const api = {
   async login(data: LoginData): Promise<AuthResponse> {
+    console.log('Attempting login to:', `${API_BASE_URL}/auth/login`);
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
       method: 'POST',
       headers: {
@@ -35,13 +34,17 @@ export const api = {
 
     if (!response.ok) {
       const error = await response.json();
+      console.error('Login failed:', error);
       throw new Error(error.error || 'Login failed');
     }
 
-    return response.json();
+    const result = await response.json();
+    console.log('Login successful:', result);
+    return result;
   },
 
   async register(data: RegisterData): Promise<AuthResponse> {
+    console.log('Attempting registration to:', `${API_BASE_URL}/auth/register`);
     const response = await fetch(`${API_BASE_URL}/auth/register`, {
       method: 'POST',
       headers: {
@@ -52,10 +55,13 @@ export const api = {
 
     if (!response.ok) {
       const error = await response.json();
+      console.error('Registration failed:', error);
       throw new Error(error.error || 'Registration failed');
     }
 
-    return response.json();
+    const result = await response.json();
+    console.log('Registration successful:', result);
+    return result;
   },
 
   async verify(token: string): Promise<{ success: boolean; user: any }> {
