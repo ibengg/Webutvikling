@@ -1,5 +1,5 @@
 // frontend/src/hooks/useMovieModal.ts
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useMovieDetails } from "./useMovies";
 
 interface MovieDetailsType {
@@ -22,8 +22,6 @@ export const useMovieModal = () => {
   const [selectedMovie, setSelectedMovie] = useState<string | null>(null);
   const { loadMovieDetails } = useMovieDetails();
 
-  const openModal = useCallback((id: string) => setSelectedMovie(id), []);
-  const closeModal = useCallback(() => setSelectedMovie(null), []);
 
   const loadMovie = useCallback(
     async (id: string): Promise<MovieDetailsType> => {
