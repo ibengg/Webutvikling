@@ -6,6 +6,7 @@ import {
   SEARCH_MOVIES,
   GET_MOVIE_DETAILS,
   DISCOVER_MOVIES,
+  MOVIES_BY_TMDB_IDS,
   ADD_TO_LIST,
   MOVE_TO_WATCHED,
   REMOVE_FROM_LIST
@@ -184,6 +185,7 @@ export function useMovieDetails() {
   };
 }
 
+// Hook for user movie actions (add to list, mark as watched, remove)
 export function useUserMovieActions() {
   const [addToList] = useMutation(ADD_TO_LIST);
   const [moveToWatched] = useMutation(MOVE_TO_WATCHED);
@@ -197,4 +199,29 @@ export function useUserMovieActions() {
     addWishlist: (tmdbId: number) => addToList({ variables: { tmdbId, status: "WISHLIST" } }),
     remove: (tmdbId: number) => removeFromList({ variables: { tmdbId } }),
   };
+}
+
+type MoviesByIdsResp = { moviesByTmdbIds: Movie[] };
+
+// Hook to get movies by an array of TMDb IDs
+export function useMoviesByIds() {
+  const [exec, { data, loading, error }] = useLazyQuery<MoviesByIdsResp>(
+    MOVIES_BY_TMDB_IDS,
+    {
+      fetchPolicy: "cache-and-network",
+      nextFetchPolicy: "cache-first",
+    }
+  );
+
+  const fetchByIds = useCallback(
+    (ids: number[]) => {
+      const unique = Array.from(new Set(ids)).filter((n) => Number.isInteger(n) && n > 0);
+      if (unique.length === 0) return;
+      exec({ variables: { ids: unique } });
+    },
+    [exec]
+  );
+  const movies = React.useMemo(() => data?.moviesByTmdbIds ?? [], [data]);
+
+  return { fetchByIds, movies, loading, error };
 }
