@@ -1,6 +1,7 @@
 // src/services/UserMovieService.ts
 import { prisma } from "../db/prisma";
 import { UserMovieStatus } from "@prisma/client";
+import { TMDBService } from "./TMDBService";
 
 export type ListItem = {
   tmdbId: number;
@@ -12,28 +13,62 @@ export type ListItem = {
 };
 
 export class UserMovieService {
+  private tmdb = new TMDBService();
+
   constructor(private userId: string) {}
 
-  private async ensureMovie(
-    tmdbId: number,
-    minimal?: { title: string; year?: number; posterPath?: string },
-  ) {
-    const found = await prisma.movie.findUnique({ where: { tmdbId } });
-    if (found) return found;
-
-    // Minimal cache; kall TMDb senere for å fylle inn hvis dere vil.
-    return prisma.movie.create({
-      data: {
-        tmdbId,
-        title: minimal?.title ?? `TMDb ${tmdbId}`,
-        year: minimal?.year ?? null,
-        posterPath: minimal?.posterPath ?? null,
+  private async ensureUser() {
+    // Gir deg en stabil demo-bruker (id: "demo-user")
+    await prisma.user.upsert({
+      where: { id: this.userId },
+      update: {},
+      create: {
+        id: this.userId,
+        email: "demo@user.local",
+        name: "Demo User",
       },
     });
   }
 
+  private async ensureMovie(
+    tmdbId: number,
+    minimal?: { title?: string; year?: number; posterPath?: string | null },
+  ) {
+    // Finn hvis finnes
+    const found = await prisma.movie.findUnique({ where: { tmdbId } });
+    if (found) return found;
+
+    // Fetch fra TMDB
+    let m: any | null = null;
+    try {
+      m =
+        (await (this.tmdb as any).getMovieDetails?.(tmdbId)) ??
+        (await (this.tmdb as any).getDetails?.(tmdbId)) ??
+        null;
+    } catch {
+      m = null;
+    }
+
+    const title =
+      m?.title ?? minimal?.title ?? `TMDb ${tmdbId}`;
+    const year =
+      typeof m?.release_date === "string" && m.release_date
+        ? new Date(m.release_date).getFullYear()
+        : minimal?.year ?? null;
+    const posterPath = (m?.poster_path ?? minimal?.posterPath) ?? null;
+
+    // Upsert sikrer oss mot race conditions hvis to requests treffer samtidig
+    return prisma.movie.upsert({
+      where: { tmdbId },
+      update: { title, year, posterPath },
+      create: { tmdbId, title, year, posterPath },
+    });
+  }
+  /** Legg på liste (WATCHED eller WISHLIST) – upserter Movie automatisk */
   async addToList(tmdbId: number, status: "WATCHED" | "WISHLIST") {
+    await this.ensureUser();
     const movie = await this.ensureMovie(tmdbId);
+
     const row = await prisma.userMovie.upsert({
       where: { userId_movieId: { userId: this.userId, movieId: movie.id } },
       update: { status: status as UserMovieStatus },
@@ -47,9 +82,10 @@ export class UserMovieService {
     return this.toListItem(row.movie.tmdbId, row);
   }
 
+  /** Marker som sett – oppretter Movie ved behov, setter watchedAt */
   async moveToWatched(tmdbId: number, watchedAt?: string) {
-    const movie = await prisma.movie.findUnique({ where: { tmdbId } });
-    if (!movie) throw new Error("Movie not found in cache. Add to list first.");
+    await this.ensureUser();
+    const movie = await this.ensureMovie(tmdbId);
 
     const row = await prisma.userMovie.update({
       where: { userId_movieId: { userId: this.userId, movieId: movie.id } },
@@ -62,11 +98,12 @@ export class UserMovieService {
     return this.toListItem(row.movie.tmdbId, row);
   }
 
+  /** Sett rating – krever at status er WATCHED */
   async setRating(tmdbId: number, rating: number) {
+    await this.ensureUser();
     if (rating < 0 || rating > 10) throw new Error("Rating must be 0–10");
 
-    const movie = await prisma.movie.findUnique({ where: { tmdbId } });
-    if (!movie) throw new Error("Movie not found in cache.");
+    const movie = await this.ensureMovie(tmdbId);
 
     const rel = await prisma.userMovie.findUnique({
       where: { userId_movieId: { userId: this.userId, movieId: movie.id } },
@@ -83,7 +120,9 @@ export class UserMovieService {
     return this.toListItem(row.movie.tmdbId, row);
   }
 
+  /** Fjern fra liste – beholder Movie-raden (cache) */
   async removeFromList(tmdbId: number) {
+    await this.ensureUser();
     const movie = await prisma.movie.findUnique({ where: { tmdbId } });
     if (!movie) return true; // allerede borte
 
@@ -95,11 +134,13 @@ export class UserMovieService {
     return true;
   }
 
+  /** Hent brukerens liste (paginert) */
   async myList(params: {
     status?: "WATCHED" | "WISHLIST";
     limit?: number;
     cursor?: string;
   }) {
+    await this.ensureUser();
     const limit = Math.min(params.limit ?? 20, 50);
     const where = {
       userId: this.userId,
@@ -123,6 +164,7 @@ export class UserMovieService {
     };
   }
 
+  // --- mapper ---
   private toListItem(
     tmdbId: number,
     row: {

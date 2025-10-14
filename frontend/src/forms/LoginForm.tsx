@@ -28,7 +28,8 @@ const LoginForm: React.FC = () => {
       //this will be an API call
       if (email === "test@example.com" && password === "password123") {
         const mockToken = "mock-jwt-token";
-        login(mockToken);
+        const userId = email.trim().toLowerCase();
+        login(mockToken, userId); // Save the token
         navigate("/user");
       } else {
         throw new Error("Invalid email or password");
@@ -38,6 +39,13 @@ const LoginForm: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleDemoLogin = () => {
+    const demoToken = "demo-token";
+    const demoUserId = "demo-user";
+    login(demoToken, demoUserId);
+    navigate("/user");
   };
 
   return (
@@ -83,6 +91,14 @@ const LoginForm: React.FC = () => {
       <p className="form-footer">
         New user? <Link to="/register" className="form-link">Register here</Link>
       </p>
+      <button
+          type="button"
+          className="form-button"
+          style={{ marginTop: "0.75rem", background: "var(--color-primary)" }}
+          onClick={handleDemoLogin}
+        >
+          Logg inn med demo-bruker
+      </button>
     </div>
   );
 };

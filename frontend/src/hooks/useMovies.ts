@@ -1,11 +1,15 @@
 // frontend/src/hooks/useMovies.ts
-import { useQuery, useLazyQuery } from "@apollo/client/react";
+import { useQuery, useLazyQuery, useMutation } from "@apollo/client/react";
 import {
   GET_POPULAR_MOVIES,
   GET_MOVIES_BY_GENRE,
   SEARCH_MOVIES,
   GET_MOVIE_DETAILS,
   DISCOVER_MOVIES,
+  MOVIES_BY_TMDB_IDS,
+  ADD_TO_LIST,
+  MOVE_TO_WATCHED,
+  REMOVE_FROM_LIST
 } from "../graphql/queries";
 import React, { useCallback } from "react";
 
@@ -179,4 +183,45 @@ export function useMovieDetails() {
     loadMovieDetails: loadMovieDetailsHook, // Return the stabilized function
     loading,
   };
+}
+
+// Hook for user movie actions (add to list, mark as watched, remove)
+export function useUserMovieActions() {
+  const [addToList] = useMutation(ADD_TO_LIST);
+  const [moveToWatched] = useMutation(MOVE_TO_WATCHED);
+  const [removeFromList] = useMutation(REMOVE_FROM_LIST);
+
+  return {
+    markWatched: async (tmdbId: number) => {
+      await addToList({ variables: { tmdbId, status: "WATCHED" } });
+      await moveToWatched({ variables: { tmdbId } });
+    },
+    addWishlist: (tmdbId: number) => addToList({ variables: { tmdbId, status: "WISHLIST" } }),
+    remove: (tmdbId: number) => removeFromList({ variables: { tmdbId } }),
+  };
+}
+
+type MoviesByIdsResp = { moviesByTmdbIds: Movie[] };
+
+// Hook to get movies by an array of TMDb IDs
+export function useMoviesByIds() {
+  const [exec, { data, loading, error }] = useLazyQuery<MoviesByIdsResp>(
+    MOVIES_BY_TMDB_IDS,
+    {
+      fetchPolicy: "cache-and-network",
+      nextFetchPolicy: "cache-first",
+    }
+  );
+
+  const fetchByIds = useCallback(
+    (ids: number[]) => {
+      const unique = Array.from(new Set(ids)).filter((n) => Number.isInteger(n) && n > 0);
+      if (unique.length === 0) return;
+      exec({ variables: { ids: unique } });
+    },
+    [exec]
+  );
+  const movies = React.useMemo(() => data?.moviesByTmdbIds ?? [], [data]);
+
+  return { fetchByIds, movies, loading, error };
 }

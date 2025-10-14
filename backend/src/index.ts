@@ -8,8 +8,10 @@ import { buildSchema } from "type-graphql";
 import { SampleResolver } from "./resolvers/SampleResolver";
 import { MovieResolver } from "./resolvers/MovieResolver";
 import { UserMovieResolver } from "./resolvers/UserMovieResolver";
+import { MoviesByTmdbIdsResolver } from "./resolvers/MoviesByTmdbIdsResolver";
 import cors from "cors";
 import { json } from "body-parser";
+import "reflect-metadata";
 
 async function startServer() {
   const app = express();
@@ -24,7 +26,7 @@ async function startServer() {
   console.info("");
 
   const schema = await buildSchema({
-    resolvers: [SampleResolver, MovieResolver, UserMovieResolver],
+    resolvers: [SampleResolver, MovieResolver, UserMovieResolver, MoviesByTmdbIdsResolver],
     validate: false,
   });
 

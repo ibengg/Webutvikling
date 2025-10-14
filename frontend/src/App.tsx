@@ -6,11 +6,9 @@ import ProfilePage from "./pages/profilepage/ProfilePage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import LoginForm from "./forms/LoginForm";
 import RegisterForm from "./forms/RegisterForm";
-import { AuthProvider } from "./context/AuthProvider";
 
 function App() {
   return (
-    <AuthProvider>
         <Routes>
           <Route path="/" element={<Layout />}>
             <Route index element={<HomePage />} />
@@ -21,7 +19,6 @@ function App() {
             </Route>
           </Route>
         </Routes>
-    </AuthProvider>
   );
 }
 
