@@ -22,7 +22,7 @@ const LoginForm: React.FC = () => {
         throw new Error("Email and password are required");
       }
 
-      // Call REST API for auth (not GraphQL)
+      // Call REST API for auth
       const response = await api.login({ email, password });
       
       // Update auth context
