@@ -60,7 +60,15 @@ const MovieCard: React.FC<MovieCardProps> = ({
   };
 
   const handleKeyDown: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
-    if ((e.key === "Enter" || e.key === " ") && onClick) {
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      const next = (e.currentTarget.nextElementSibling as HTMLElement | null);
+      next?.focus();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      const prev = (e.currentTarget.previousElementSibling as HTMLElement | null);
+      prev?.focus();
+    } else if ((e.key === "Enter" || e.key === " ") && onClick) {
       e.preventDefault();
       onClick(id);
     }
@@ -70,12 +78,12 @@ const MovieCard: React.FC<MovieCardProps> = ({
     <div
       className="movie-card"
       aria-label={`${title} (${year})`}
+      tabIndex={0}
       {...(onClick
         ? {
             onClick: () => onClick(id),
             onKeyDown: handleKeyDown,
             role: "button",
-            tabIndex: 0,
           }
         : {})}
     >
@@ -86,7 +94,10 @@ const MovieCard: React.FC<MovieCardProps> = ({
           className="movie-poster"
           loading="lazy"
         />
-        <div className="movie-checkboxes" onClick={handleCheckboxContainerClick}>
+        <div
+          className="movie-checkboxes"
+          onClick={handleCheckboxContainerClick}
+        >
           <label
             className={`movie-checkbox-label ${localWatched ? "active" : ""}`}
           >

@@ -62,5 +62,43 @@ export const useMovieModal = () => {
     [loadMovieDetails]
   );
 
-  return { selectedMovie, openModal, closeModal, loadMovie };
+  const openModal = useCallback((id: string) => {
+    setSelectedMovie(id);
+  }, []);
+
+  const closeModal = useCallback(() => {
+    setSelectedMovie(null);
+  }, []);
+
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && selectedMovie) {
+        event.preventDefault();
+        event.stopPropagation();
+        closeModal();
+      }
+    };
+
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [selectedMovie, closeModal]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const modalElement = document.querySelector(".movie-modal"); // CSS-klassen til modalen din
+      if (selectedMovie && modalElement && !modalElement.contains(event.target as Node)) {
+        closeModal();
+      }
+    };
+  
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [selectedMovie, closeModal]);
+
+  return {
+    selectedMovie,
+    openModal,
+    closeModal,
+    loadMovie,
+  };
 };
