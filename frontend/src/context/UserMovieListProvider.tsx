@@ -15,11 +15,17 @@ type AddToListResp = { addToList: MyListItem };
 type MoveToWatchedResp = { moveToWatched: MyListItem };
 type RemoveFromListResp = { removeFromList: boolean };
 
+export const MY_LIST_DEFAULT_VARS: { status: null; limit: number } = {
+  status: null,
+  limit: 1000,
+};
+
 export type UserMovieListContextType = {
   getStatus: (id: string) => Status;
   toggleWatched: (id: string, on: boolean) => Promise<void>;
   toggleWishlist: (id: string, on: boolean) => Promise<void>;
   stateVersion: number;
+  items: MyListItem[];
 };
 
 const UserMovieListContext =
@@ -31,23 +37,29 @@ export const UserMovieListProvider: React.FC<{ children: React.ReactNode }> = ({
   const { userId, isAuthenticated } = useAuth();
   const client = useApolloClient();
 
-  // 1) Hent fra server når innlogget
-  useQuery<MyListData>(MY_LIST, {
-    variables: { status: null, limit: 500 },
-    skip: !isAuthenticated || !userId,
-    fetchPolicy: "network-only",
-  });
-
   // Liten versjonsteller for å trigge re-render av konsumenter (praktisk)
   const [version, setVersion] = React.useState(0);
   const bump = () => setVersion((v) => v + 1);
 
-  // 2) Helper: les nåværende items direkte fra Apollo-cache
+  // Initial fetch (samme variables som resten)
+  const { data } = useQuery<MyListData>(MY_LIST, {
+    variables: MY_LIST_DEFAULT_VARS,
+    skip: !isAuthenticated || !userId,
+    fetchPolicy: "cache-and-network",
+    notifyOnNetworkStatusChange: true,
+  });
+
+  // Bump hver gang ferske data lander
+  React.useEffect(() => {
+    if (data) bump();
+  }, [data]); 
+
+  // Helper: les nåværende items direkte fra Apollo-cache
   const readItems = React.useCallback((): MyListItem[] => {
     try {
       const data = client.readQuery<MyListData>({
         query: MY_LIST,
-        variables: { status: null, limit: 500 },
+        variables: MY_LIST_DEFAULT_VARS,
       });
       return data?.myList?.items ?? [];
     } catch {
@@ -55,12 +67,12 @@ export const UserMovieListProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, [client]);
 
-  // 3) Helper: skriv items tilbake til cache
+  // Helper: skriv items tilbake til cache
   const writeItems = React.useCallback(
     (items: MyListItem[]) => {
       client.writeQuery<MyListData>({
         query: MY_LIST,
-        variables: { status: null, limit: 500 },
+        variables: MY_LIST_DEFAULT_VARS,
         data: {
           myList: {
             items,
@@ -73,7 +85,7 @@ export const UserMovieListProvider: React.FC<{ children: React.ReactNode }> = ({
     [client]
   );
 
-  // 4) Avledet getStatus — kun fra cache (server er sannheten)
+  // Avledet getStatus — kun fra cache (server er sannheten)
   const getStatus = React.useCallback(
     (id: string): Status => {
       if (!isAuthenticated || !userId) return { watched: false, wishlist: false };
@@ -88,7 +100,7 @@ export const UserMovieListProvider: React.FC<{ children: React.ReactNode }> = ({
     [isAuthenticated, userId, readItems]
   );
 
-  // 5) Mutasjoner
+  // Mutasjoner
   const [addToList] = useMutation<AddToListResp>(ADD_TO_LIST);
   const [moveToWatched] = useMutation<MoveToWatchedResp>(MOVE_TO_WATCHED);
   const [removeFromList] = useMutation<RemoveFromListResp>(REMOVE_FROM_LIST);
@@ -118,7 +130,7 @@ export const UserMovieListProvider: React.FC<{ children: React.ReactNode }> = ({
     const tmdbId = parseInt(id, 10);
 
     if (on) {
-      // (a) Optimistisk: inn på lista med status WATCHED
+      // Optimistisk: inn på lista med status WATCHED
       const optimistic: MyListItem = {
         __typename: "UserMovieItem",
         tmdbId,
@@ -184,11 +196,14 @@ export const UserMovieListProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
+  const items = readItems();
+
   const value: UserMovieListContextType = {
     getStatus,
     toggleWatched,
     toggleWishlist,
     stateVersion: version,
+    items,
   };
 
   return (
