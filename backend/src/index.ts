@@ -12,7 +12,7 @@ import { UserMovieResolver } from "./resolvers/UserMovieResolver";
 import { MoviesByTmdbIdsResolver } from "./resolvers/MoviesByTmdbIdsResolver";
 import cors from "cors";
 import { json } from "body-parser";
-import authRoutes from './routes/authRoutes'; // Correct import path
+import authRoutes from './routes/authRoutes';
 
 async function startServer() {
   const app = express();
@@ -76,16 +76,16 @@ async function startServer() {
     json(), // Body parser specifically for GraphQL
     expressMiddleware(server, {
       context: async ({ req }) => {
-        //  add auth context here later
-        // For example, extract and verify JWT token from headers
+        //  auth context here later
+
         const token = req.headers.authorization?.replace('Bearer ', '');
         
-        // Later, verify the token and add user to context
+        // Todo: verify the token and add user to context
         // const user = token ? await verifyToken(token) : null;
         
         return { 
           req,
-          // user, // Add this later when you implement token verification
+          // user, // TODO: implement token verification
         };
       },
     }),
@@ -101,7 +101,7 @@ async function startServer() {
     console.info("");
     
     if (process.env.TMDB_API_KEY) {
-      console.info("🎬 Movie API is ready with REAL TMDB data!");
+      console.info(" Movie API is ready with REAL TMDB data!");
     } else {
       console.info(
         "Movie API is using MOCK data (set TMDB_API_KEY for real data)",

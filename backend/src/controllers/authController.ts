@@ -4,24 +4,23 @@ import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
-// Generate fresh hash for testing
+// fresh hash for testing
 const testPassword = 'Test1234!';
 const testPasswordHash = bcrypt.hashSync(testPassword, 10);
 
-// Mock users database (later replace with Prisma)
+// Mock users database (replace with Prisma)
 const mockUsers = [
   {
     id: '1',
     email: 'test@example.com',
-    password: testPasswordHash, // Now properly hashed "Test1234!"
+    password: testPasswordHash, // hashed "Test1234!"
     name: 'Test User'
   }
 ];
 
-// JWT secret (move to env variable later)
+// JWT secret ( env variable later)
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-this';
 
-// Log for debugging (remove in production)
 console.log('🔐 Auth Controller Initialized');
 console.log('   Test user: test@example.com');
 console.log('   Test password: Test1234!');
@@ -245,7 +244,7 @@ export const authController = {
   }
 };
 
-// Password validation helper (matches your frontend validation)
+// Password validation helper matches our frontend
 function validatePassword(password: string): string | null {
   if (password.length < 8) {
     return 'Password must be at least 8 characters long';
