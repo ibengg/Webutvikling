@@ -1,3 +1,4 @@
+// frontend/src/pages/profilePage/ProfilePage.tsx
 import React, { useEffect, useMemo, useState } from "react";
 import "../../index.css";
 import "./ProfilePage.css";
@@ -19,46 +20,53 @@ import type { MyListItem } from "../../types/userMovie";
 type TabType = "saved" | "watched" | "rated";
 
 const ProfilePage: React.FC = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth(); // Get real user data
   const { items } = useUserMovieList();
   const { selectedMovie, openModal, closeModal, loadMovie } = useMovieModal();
 
   if (!isAuthenticated) return <Navigate to="/login" />;
 
-  // demo profile fields
-  const [username, setUsername] = useState("MovieFan123");
-  const [email, setEmail] = useState("moviefan@example.com");
+  // Use real user data, with fallbacks
+  const [username, setUsername] = useState(user?.name || "MovieFan");
+  const [email, setEmail] = useState(user?.email || "");
   const [favoriteGenre, setFavoriteGenre] = useState("28");
   const [isEditing, setIsEditing] = useState(false);
   const [emailError, setEmailError] = useState("");
   const [activeTab, setActiveTab] = useState<TabType>("saved");
 
+  // Update when user data changes (e.g., after login)
+  useEffect(() => {
+    if (user) {
+      setUsername(user.name || user.email?.split('@')[0] || "MovieFan");
+      setEmail(user.email || "");
+    }
+  }, [user]);
 
-  // Kategorier fra provider-items
+  // Categories from provider items
   const saved   = useMemo<MyListItem[]>(() => items.filter(i => i.status === "WISHLIST"), [items]);
   const watched = useMemo<MyListItem[]>(() => items.filter(i => i.status === "WATCHED"), [items]);
   const rated   = useMemo<MyListItem[]>(() => items.filter(i => i.rating != null), [items]);
 
-  // Hent TMDb‐id’er
+  // Get TMDb IDs
   const tmdbIds = useMemo<number[]>(
     () => Array.from(new Set(items.map(i => i.tmdbId))),
     [items]
   );
 
-  // Hent filmdata (samme shape som HomePage)
+  // Fetch movie data
   const { fetchByIds, movies, loading: moviesLoading } = useMoviesByIds();
   useEffect(() => {
     if (tmdbIds.length) fetchByIds(tmdbIds);
   }, [tmdbIds, fetchByIds]);
 
-  // index for lookup
+  // Index for lookup
   const byId = useMemo(() => {
     const map = new Map<number, Movie>();
     for (const m of movies) map.set(Number(m.id), m);
     return map;
   }, [movies]);
 
-  // itemToCard – typ parameter
+  // itemToCard helper
   const itemToCard = (i: MyListItem): MovieCardProps | null => {
     const m = byId.get(i.tmdbId);
     return m ? toCard(m) : null;
@@ -70,12 +78,24 @@ const ProfilePage: React.FC = () => {
   }, [activeTab, saved, watched, rated, byId]);
 
   const validateEmail = (v: string) =>
-    setEmailError(v && !v.includes("@") ? "Ugyldig e-postadresse" : "");
-  const handleSave = () => { if (!emailError && username && email) setIsEditing(false); };
+    setEmailError(v && !v.includes("@") ? "Invalid email address" : "");
+
+  const handleSave = async () => { 
+    if (!emailError && username && email) {
+      // TODO: Add API call to update user profile in database
+      // Placeholder, we just close the form for now
+      setIsEditing(false);
+      
+      // TODO:
+      // await api.updateProfile({ name: username, email, favoriteGenre });
+    }
+  };
+
   const handleCancel = () => {
     setIsEditing(false);
-    setUsername("MovieFan123");
-    setEmail("moviefan@example.com");
+    // Reset to current user data
+    setUsername(user?.name || user?.email?.split('@')[0] || "MovieFan");
+    setEmail(user?.email || "");
     setFavoriteGenre("28");
     setEmailError("");
   };
@@ -85,7 +105,6 @@ const ProfilePage: React.FC = () => {
   return (
     <div className="profile-page">
       <div className="profile-hero">
-        {/* avatar omitted for brevity */}
         <div className="profile-hero-info">
           <h1>{username}</h1>
           <p>{email}</p>
@@ -95,9 +114,18 @@ const ProfilePage: React.FC = () => {
         </div>
 
         <div className="stats-container">
-          <div className="stat-card"><div className="stat-number">{watched.length}</div><div className="stat-label">Movies Watched</div></div>
-          <div className="stat-card"><div className="stat-number">{saved.length}</div><div className="stat-label">Movies Saved</div></div>
-          <div className="stat-card"><div className="stat-number">{rated.length}</div><div className="stat-label">Movies Rated</div></div>
+          <div className="stat-card">
+            <div className="stat-number">{watched.length}</div>
+            <div className="stat-label">Movies Watched</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-number">{saved.length}</div>
+            <div className="stat-label">Movies Saved</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-number">{rated.length}</div>
+            <div className="stat-label">Movies Rated</div>
+          </div>
         </div>
       </div>
 
