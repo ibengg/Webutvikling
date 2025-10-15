@@ -18,9 +18,6 @@ export class UserMovieService {
 
   constructor(private userId: string) {}
 
-  // Remove ensureUser - we now use real authenticated users
-  // User creation is handled by auth/register endpoint
-
   private async ensureMovie(
     tmdbId: number,
     minimal?: { title?: string; year?: number; posterPath?: string | null },

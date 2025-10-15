@@ -118,7 +118,7 @@ export function useMoviesByGenre() {
   };
 }
 
-// Hook for discovering movies (optional, for advanced filtering)
+// Hook for discovering movies (for advanced filtering later)
 export function useDiscoverMovies() {
   const [discoverMovies, { data, loading, error }] = useLazyQuery<{
     discoverMovies: MovieResponse;
@@ -157,7 +157,6 @@ export function useMovieDetails() {
         variables: { id: numericId },
       });
 
-      // ... (rest of your existing logic for mapping and returning details) ...
       if (data?.movieDetails) {
         const movie = data.movieDetails;
         return {
@@ -177,10 +176,10 @@ export function useMovieDetails() {
       return null;
     },
     [getDetails],
-  ); // Dependency: getDetails (provided by useLazyQuery, which is stable)
+  );
 
   return {
-    loadMovieDetails: loadMovieDetailsHook, // Return the stabilized function
+    loadMovieDetails: loadMovieDetailsHook,
     loading,
   };
 }

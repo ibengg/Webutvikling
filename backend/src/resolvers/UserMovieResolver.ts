@@ -21,7 +21,7 @@ type CtxType = {
 @Resolver()
 export class UserMovieResolver {
   private svc(ctx: CtxType) {
-    // Use the authenticated user from JWT token
+    // Check the authenticated user from JWT token
     if (!ctx.user) {
       throw new Error("Authentication required. Please login to access your movie list.");
     }

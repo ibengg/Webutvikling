@@ -1,5 +1,4 @@
 // frontend/src/components/DebugAuth.tsx
-// Add this component temporarily to your app to debug the issue
 
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthProvider';

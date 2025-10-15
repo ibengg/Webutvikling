@@ -20,13 +20,13 @@ import type { MyListItem } from "../../types/userMovie";
 type TabType = "saved" | "watched" | "rated";
 
 const ProfilePage: React.FC = () => {
-  const { isAuthenticated, user } = useAuth(); // Get real user data
+  const { isAuthenticated, user } = useAuth();
   const { items } = useUserMovieList();
   const { selectedMovie, openModal, closeModal, loadMovie } = useMovieModal();
 
   if (!isAuthenticated) return <Navigate to="/login" />;
 
-  // Use real user data, with fallbacks
+  // Real user data, with fallbacks
   const [username, setUsername] = useState(user?.name || "MovieFan");
   const [email, setEmail] = useState(user?.email || "");
   const [favoriteGenre, setFavoriteGenre] = useState("28");
