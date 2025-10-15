@@ -1,7 +1,6 @@
 // backend/src/index.ts
-
 import "reflect-metadata";
-import "dotenv/config"; // Load environment variables
+import "dotenv/config";
 import express from "express";
 import { ApolloServer } from "@apollo/server";
 import { expressMiddleware } from "@apollo/server/express4";
@@ -13,21 +12,22 @@ import { MoviesByTmdbIdsResolver } from "./resolvers/MoviesByTmdbIdsResolver";
 import cors from "cors";
 import { json } from "body-parser";
 import authRoutes from './routes/authRoutes';
+import jwt from 'jsonwebtoken';
+import { prisma } from './db/prisma';
+
+const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-jwt-key';
 
 async function startServer() {
   const app = express();
   
-  // Info environment status
   console.info("Environment Configuration:");
   console.info(`  - NODE_ENV: ${process.env.NODE_ENV || "development"}`);
-  console.info(
-    `  - TMDB API Key: ${process.env.TMDB_API_KEY ? " Set" : " Not set"}`,
-  );
+  console.info(`  - TMDB API Key: ${process.env.TMDB_API_KEY ? " Set" : " Not set"}`);
   console.info(`  - Port: ${process.env.PORT || 3001}`);
   console.info(`  - JWT Secret: ${process.env.JWT_SECRET ? " Set" : " Using default (not secure!)"}`);
   console.info("");
 
-  // Apply CORS globally for all routes (REST + GraphQL)
+  // Apply CORS globally
   app.use(cors({
     origin: process.env.FRONTEND_URL || 'http://localhost:5173',
     credentials: true,
@@ -36,11 +36,11 @@ async function startServer() {
   // Body parsing middleware for REST endpoints
   app.use(express.json());
 
-  // REST API Routes (before GraphQL)
+  // REST API Routes
   app.use('/api/auth', authRoutes);
 
   // Health check endpoint
-  app.get('/api/health', (req, res) => {
+  app.get('/api/health', (_req, res) => {
     res.json({ 
       status: 'ok', 
       timestamp: new Date().toISOString(),
@@ -70,23 +70,68 @@ async function startServer() {
 
   await server.start();
 
-  // Apply GraphQL middleware
+  // Apply GraphQL middleware with FIXED authentication
   app.use(
     "/graphql",
-    json(), // Body parser specifically for GraphQL
+    json(),
     expressMiddleware(server, {
       context: async ({ req }) => {
-        //  auth context here later
-
-        const token = req.headers.authorization?.replace('Bearer ', '');
+        let user = null;
         
-        // Todo: verify the token and add user to context
-        // const user = token ? await verifyToken(token) : null;
+        try {
+          // Get the authorization header
+          const authHeader = req.headers.authorization || '';
+          
+          console.log('[GraphQL Context] Auth header received:', authHeader ? 'Bearer token present' : 'No auth header');
+          
+          if (authHeader && authHeader.startsWith('Bearer ')) {
+            const token = authHeader.substring(7); // Remove "Bearer " prefix
+            
+            try {
+              // Verify and decode the JWT token
+              const decoded = jwt.verify(token, JWT_SECRET) as any;
+              console.log('[GraphQL Context] Token decoded, userId:', decoded.userId);
+              
+              // Get the user from database
+              if (decoded.userId) {
+                user = await prisma.user.findUnique({
+                  where: { id: decoded.userId },
+                  select: {
+                    id: true,
+                    email: true,
+                    name: true
+                  }
+                });
+                
+                if (user) {
+                  console.log('[GraphQL Context] User found:', user.email);
+                } else {
+                  console.log('[GraphQL Context] User not found in database for id:', decoded.userId);
+                }
+              }
+            } catch (error) {
+              if (error instanceof Error) {
+                console.error('[GraphQL Context] Token verification failed:', error.message);
+              } else {
+                console.error('[GraphQL Context] Token verification failed:', error);
+              }
+            }
+          } else {
+            console.log('[GraphQL Context] No Bearer token in Authorization header');
+          }
+        } catch (error) {
+          console.error('[GraphQL Context] Error in auth:', error);
+        }
         
-        return { 
+        // Always return context, with or without user
+        const context = { 
           req,
-          // user, // TODO: implement token verification
+          user
         };
+        
+        console.log('[GraphQL Context] Final context user:', user ? user.email : 'null');
+        
+        return context;
       },
     }),
   );
@@ -103,21 +148,11 @@ async function startServer() {
     if (process.env.TMDB_API_KEY) {
       console.info(" Movie API is ready with REAL TMDB data!");
     } else {
-      console.info(
-        "Movie API is using MOCK data (set TMDB_API_KEY for real data)",
-      );
-      console.info("");
-      console.info("To use real TMDB data:");
-      console.info(
-        "1. Get an API key from https://www.themoviedb.org/settings/api",
-      );
-      console.info("2. Create a .env file in the backend folder");
-      console.info("3. Add: TMDB_API_KEY=your_api_key_here");
+      console.info(" Movie API is using MOCK data (set TMDB_API_KEY for real data)");
     }
     
     if (!process.env.JWT_SECRET) {
-      console.info("");
-      console.warn("   WARNING: Using default JWT secret. For production:");
+      console.warn("  WARNING: Using default JWT secret. For production:");
       console.warn("   Add JWT_SECRET=your-secret-key to your .env file");
     }
   });
