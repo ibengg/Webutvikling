@@ -15,8 +15,10 @@ enum UserMovieStatus {
 model User {
   id        String      @id @default(uuid())
   email     String      @unique
+  password  String      // password field
   name      String?
   createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
   movies    UserMovie[]
 }
 
@@ -41,7 +43,7 @@ model UserMovie {
   review    String?
   watchedAt DateTime?
   createdAt DateTime        @default(now())
-
+  
   @@unique([userId, movieId])
   @@index([status])
   @@index([createdAt])
