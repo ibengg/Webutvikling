@@ -1,4 +1,5 @@
-// src/resolvers/UserMovieResolver.ts
+// backend/src/resolvers/UserMovieResolver.ts
+
 import { Resolver, Query, Mutation, Arg, Ctx, Int } from "type-graphql";
 import {
   UserMovieConnection,
@@ -7,17 +8,27 @@ import {
 } from "../models/UserMovie";
 import { UserMovieService, ListItem } from "../services/UserMovieService";
 
-type CtxType = { req: { headers: Record<string, string | undefined> } };
+// Update context type to match what we set in index.ts
+type CtxType = { 
+  req: { headers: Record<string, string | undefined> };
+  user?: {
+    id: string;
+    email: string;
+    name: string | null;
+  } | null;
+};
 
 @Resolver()
 export class UserMovieResolver {
   private svc(ctx: CtxType) {
-    // Midlertidig auth: les user-id fra header. Fallback "demo".
-    const userId = (ctx.req.headers["x-user-id"] as string) || "demo-user";
-    return new UserMovieService(userId);
+    // Use the authenticated user from JWT token
+    if (!ctx.user) {
+      throw new Error("Authentication required. Please login to access your movie list.");
+    }
+    return new UserMovieService(ctx.user.id);
   }
 
-  // Mapper fra service-typer -> GraphQL-typer
+  // Mapper from service types -> GraphQL types
   private toGqlItem(item: ListItem): UserMovieItem {
     return {
       tmdbId: item.tmdbId,
