@@ -13,7 +13,7 @@ vi.mock("../../context/UserMovieListProvider", () => ({
 }));
 
 const mockMovie: MovieDetailsType = {
-  id: "tt1234567",
+  id: "12345",
   title: "Test Movie",
   year: 2023,
   cover: "https://example.com/poster.jpg",
@@ -90,25 +90,25 @@ describe("MovieDetails", () => {
         () => new Promise(() => {})
       );
 
-      render(<MovieDetails movieId="tt1234567" loadMovie={mockLoadMovie} />);
+      render(<MovieDetails movieId="12345" loadMovie={mockLoadMovie} />);
       expect(document.querySelector(".details-loading")).toBeInTheDocument();
     });
 
     it("loads and displays movie data", async () => {
       const mockLoadMovie = vi.fn().mockResolvedValue(mockMovie);
-      render(<MovieDetails movieId="tt1234567" loadMovie={mockLoadMovie} />);
+      render(<MovieDetails movieId="12345" loadMovie={mockLoadMovie} />);
 
       await waitFor(() => {
         expect(screen.getByText("Test Movie")).toBeInTheDocument();
       });
-      expect(mockLoadMovie).toHaveBeenCalledWith("tt1234567");
+      expect(mockLoadMovie).toHaveBeenCalledWith("12345");
     });
 
     it("displays error on load failure", async () => {
       const mockLoadMovie = vi
         .fn()
         .mockRejectedValue(new Error("Network error"));
-      render(<MovieDetails movieId="tt1234567" loadMovie={mockLoadMovie} />);
+      render(<MovieDetails movieId="12345" loadMovie={mockLoadMovie} />);
 
       await waitFor(() => {
         expect(screen.getByRole("alert")).toBeInTheDocument();
@@ -137,9 +137,9 @@ describe("MovieDetails", () => {
       fireEvent.click(watchedCheckbox);
 
       await waitFor(() =>
-        expect(mockToggleWatched).toHaveBeenCalledWith("tt1234567", true)
+        expect(mockToggleWatched).toHaveBeenCalledWith("12345", true)
       );
-      expect(onWatchedToggle).toHaveBeenCalledWith("tt1234567", true);
+      expect(onWatchedToggle).toHaveBeenCalledWith("12345", true);
     });
 
     it("toggles watchlist checkbox and calls handlers", async () => {
@@ -155,9 +155,9 @@ describe("MovieDetails", () => {
       fireEvent.click(watchlistCheckbox);
 
       await waitFor(() =>
-        expect(mockToggleWishlist).toHaveBeenCalledWith("tt1234567", true)
+        expect(mockToggleWishlist).toHaveBeenCalledWith("12345", true)
       );
-      expect(onWantToWatchToggle).toHaveBeenCalledWith("tt1234567", true);
+      expect(onWantToWatchToggle).toHaveBeenCalledWith("12345", true);
     });
   });
 

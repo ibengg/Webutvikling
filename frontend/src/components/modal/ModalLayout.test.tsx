@@ -46,7 +46,7 @@ describe("ModalLayout", () => {
 
   it("calls onClose when close button clicked", () => {
     render(<ModalLayout {...defaultProps} open={true} />);
-    fireEvent.click(screen.getByLabelText("Lukk dialog"));
+    fireEvent.click(screen.getByLabelText("Close dialog"));
     expect(mockOnClose).toHaveBeenCalledTimes(1);
   });
 
