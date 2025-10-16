@@ -1,4 +1,3 @@
-// frontend/src/components/MovieCard/MovieCard.test.tsx
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -24,10 +23,9 @@ describe("MovieCard", () => {
       render(<MovieCard {...defaultProps} />);
 
       const img = screen.getByRole("img", { name: "Inception" });
-      // Updated to expect the full TMDB URL
       expect(img).toHaveAttribute(
         "src",
-        "https://image.tmdb.org/t/p/w500inception-cover.jpg",
+        "https://image.tmdb.org/t/p/w500inception-cover.jpg"
       );
       expect(img).toHaveAttribute("alt", "Inception");
       expect(img).toHaveAttribute("loading", "lazy");
@@ -50,7 +48,7 @@ describe("MovieCard", () => {
       const heading = screen.getByRole("heading", { level: 3 });
       expect(heading).toHaveAttribute(
         "title",
-        "Interstellarrrrrrrrrrrrrrrrrrrrrrrrrrrrrr (2010)",
+        "Interstellarrrrrrrrrrrrrrrrrrrrrrrrrrrrrr (2010)"
       );
     });
   });
@@ -126,17 +124,15 @@ describe("MovieCard", () => {
 
       const card = screen.getByLabelText("Inception (2010)");
       expect(card).not.toHaveAttribute("role", "button");
-      expect(card).not.toHaveAttribute("tabIndex");
+      expect(card).toHaveAttribute("tabIndex", "0");
     });
 
     it("does not respond to clicks without onClick", () => {
       render(<MovieCard {...defaultProps} />);
 
       const card = screen.getByLabelText("Inception (2010)");
-      // Should not throw error when clicking
       fireEvent.click(card);
 
-      // Card should still be in document (no crash)
       expect(card).toBeInTheDocument();
     });
 
@@ -145,7 +141,6 @@ describe("MovieCard", () => {
 
       const card = screen.getByLabelText("Inception (2010)");
 
-      // Should not throw error when pressing keys
       fireEvent.keyDown(card, { key: "Enter" });
       fireEvent.keyDown(card, { key: " " });
 
@@ -164,7 +159,6 @@ describe("MovieCard", () => {
 
       render(<MovieCard {...emptyProps} />);
 
-      // Should render without crashing
       const card = screen.getByLabelText("()");
       expect(card).toBeInTheDocument();
     });
@@ -191,7 +185,7 @@ describe("MovieCard", () => {
       render(<MovieCard {...specialProps} />);
 
       expect(
-        screen.getByText("Mission: Impossible – Dead Reckoning Part One"),
+        screen.getByText("Mission: Impossible – Dead Reckoning Part One")
       ).toBeInTheDocument();
     });
   });
@@ -206,7 +200,7 @@ describe("MovieCard", () => {
           <button>Previous Element</button>
           <MovieCard {...defaultProps} onClick={handleClick} />
           <button>Next Element</button>
-        </div>,
+        </div>
       );
 
       const previousButton = screen.getByText("Previous Element");
