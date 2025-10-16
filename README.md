@@ -26,7 +26,7 @@ The goal of the project is to create a scalable, accessible, and maintainable ap
 - **Frontend:** React + TypeScript, Vite, CSS
 - **State Management:** Apollo Client or alternative (local state)
 - **Backend:** Node.js + GraphQL
-- **Database:** SQLite hosted on VM
+- **Database:** PostgreSQL hosted on VM
 - **Testing:** Vitest for unit and component tests, automated end-to-end testing planned
 - **Quality tools:** ESLint, Prettier
 - **Deployment:** Apache web server on NTNU VM
@@ -35,7 +35,56 @@ The goal of the project is to create a scalable, accessible, and maintainable ap
 
 ## Project Setup
 
+### Prerequisites
+
+Before starting, ensure you have the following installed on your system:
+
+- **Node.js** (v16 or higher)
+- **npm** (comes with Node.js)
+- **PostgreSQL** (version 16)
+
+### Step 1: Install Dependencies
+
+1. Clone the repository to your local machine:
+   ```bash
+   git clone <repository-url>
+   cd <repository-folder>
+   ```
+2. Install project dependencies
+   ```bash
+   npm install
+   ```
+
+### Step 2: Install and Start PostgreSQL
+
+Install PostgreSQL (MacOS using Homebrew)
+If you don’t already have PostgreSQL installed, you can install version 16 using Homebrew:
+
+brew install postgresql@16
+
+Initialize the Database
+After installing PostgreSQL, initialize the database cluster:
+initdb /usr/local/var/postgresql@16
+
+Start the PostgreSQL service:
+brew services start postgresql@16
+
+Verify PostgreSQL is Running Check the status of PostgreSQL:
+pg_ctl -D /usr/local/var/postgresql@16 status
+
+### Step 3: Connect to PostgreSQL
+
+
 ````
+brew install postgresql@16
+brew services start postgresql@16
+````
+
+
+### Database Setup
+
+
+
 
 ### Concurrently
 
@@ -104,7 +153,9 @@ npm run format:check
 ## Use of AI
 
 The AI tools we used were:
-Claude for helping us learn the new concepts we are implementing and debugging different issues.
+
+- Claude for helping us learn the new concepts we are implementing and debugging different issues.
+- GithubCopilot for debugging and 
 
 ---
 
