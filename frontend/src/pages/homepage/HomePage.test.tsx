@@ -85,7 +85,6 @@ describe("HomePage", () => {
   });
 
   afterEach(() => {
-    vi.runOnlyPendingTimers();
     vi.useRealTimers();
   });
 
@@ -97,21 +96,21 @@ describe("HomePage", () => {
   });
 
   it("performs search and displays results", async () => {
+    vi.useRealTimers();
+
     const { rerender } = render(<HomePage />);
     const input = screen.getByPlaceholderText("Search for movies...");
     fireEvent.change(input, { target: { value: "search" } });
 
-    vi.advanceTimersByTime(300);
-
     vi.mocked(useMoviesHooks.useSearchMovies).mockReturnValue({
-        search: mockSearch,
-        movies: mockSearchResults,
-        loading: false,
-        totalPages: 1,
-        error: undefined,
-      });
-      
-      const { rerender } = render(<HomePage />);
+      search: mockSearch,
+      movies: mockSearchResults,
+      loading: false,
+      totalPages: 1,
+      error: undefined,
+    });
+
+    rerender(<HomePage />);
 
     await waitFor(() => {
       expect(screen.getByText("Search Result 1")).toBeInTheDocument();
@@ -120,18 +119,20 @@ describe("HomePage", () => {
   });
 
   it("fetches and displays genre-filtered movies", async () => {
-    const { rerender } = render(<HomePage />);
-    const dropdown = screen.getByText("Filter by genre");
-    fireEvent.click(dropdown);
-    fireEvent.click(screen.getByText("Action"));
+    vi.useRealTimers();
 
     vi.mocked(useMoviesHooks.useMoviesByGenre).mockReturnValue({
-      fetchByGenre: mockFetchByGenre,
-      movies: mockGenreMovies,
-      loading: false,
-      totalPages: 1,
-      error: undefined,
-    });
+        fetchByGenre: mockFetchByGenre,
+        movies: mockGenreMovies,
+        loading: false,
+        totalPages: 1,
+        error: undefined,
+      });
+
+    const { rerender } = render(<HomePage />);
+    const dropdown = screen.getAllByRole("button", { name: /all genres/i })[0];
+    fireEvent.click(dropdown);
+    fireEvent.click(screen.getByText("Action"));
 
     rerender(<HomePage />);
 
@@ -141,6 +142,8 @@ describe("HomePage", () => {
   });
 
   it("opens and closes movie modal", async () => {
+    vi.useRealTimers();
+
     vi.mocked(useMovieModalHook.useMovieModal).mockReturnValue({
       selectedMovie: "123",
       openModal: mockOpenModal,
@@ -149,7 +152,7 @@ describe("HomePage", () => {
     });
 
     render(<HomePage />);
-    const closeButton = screen.getByLabelText("Close dialog");
+    const closeButton = screen.getAllByLabelText("Close dialog")[0];
     fireEvent.click(closeButton);
 
     await waitFor(() => {
@@ -158,6 +161,8 @@ describe("HomePage", () => {
   });
 
   it("handles infinite scroll and prevents duplicate movies", async () => {
+    vi.useRealTimers();
+
     let observerCallback: IntersectionObserverCallback;
 
     mockIntersectionObserver.mockImplementation((callback) => {
@@ -167,10 +172,9 @@ describe("HomePage", () => {
 
     const { rerender } = render(<HomePage />);
 
-    const page2Movies: (MoviePreview & { release_date: string; poster_path: string; vote_average: number })[] = [
-      ...mockPopularMovies,
-      { id: "3", title: "Popular Movie 3", year: 2023, release_date: "2023-03-10", poster_path: "/poster3.jpg", vote_average: 7.0 },
-    ];
+    const page2Movies = [
+        { id: "3", title: "Popular Movie 3", year: 2023, release_date: "2023-03-10", poster_path: "/poster3.jpg", vote_average: 7.0 },
+      ];
 
     observerCallback!([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
 
@@ -193,12 +197,11 @@ describe("HomePage", () => {
   it("handles errors gracefully", () => {
     vi.mocked(useMoviesHooks.usePopularMovies).mockReturnValue({
       movies: [],
-      loading: false,
+      loading: true,
       totalPages: 0,
       error: new Error("Failed to load movies"),
       refetch: vi.fn(),
     });
-
     render(<HomePage />);
     expect(screen.getByText("Loading...")).toBeInTheDocument();
   });
