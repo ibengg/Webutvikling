@@ -33,7 +33,13 @@ The goal of the project is to create a scalable, accessible, and maintainable ap
 
 ---
 
-## Project Setup
+
+
+## Project Setup and Database Connection Tutorial
+
+This guide will walk you through setting up the project, connecting to the PostgreSQL database, and initializing it for use.
+
+---
 
 ### Prerequisites
 
@@ -43,102 +49,187 @@ Before starting, ensure you have the following installed on your system:
 - **npm** (comes with Node.js)
 - **PostgreSQL** (version 16)
 
+---
+
 ### Step 1: Install Dependencies
 
 1. Clone the repository to your local machine:
+
    ```bash
-   git clone <repository-url>
-   cd <repository-folder>
+   git clone <https://git.ntnu.no/IT2810-H25/T04-Project-2.git>
+   cd T04-Project-2
    ```
-2. Install project dependencies
+
+2. Install project dependencies:
+
    ```bash
    npm install
    ```
 
+---
+
 ### Step 2: Install and Start PostgreSQL
 
-Install PostgreSQL (MacOS using Homebrew)
+#### Install PostgreSQL
+
+**MacOS using homebrew:**
+
 If you don’t already have PostgreSQL installed, you can install version 16 using Homebrew:
 
+```bash
 brew install postgresql@16
+```
 
-Initialize the Database
 After installing PostgreSQL, initialize the database cluster:
+
+```bash
 initdb /usr/local/var/postgresql@16
+```
 
 Start the PostgreSQL service:
-brew services start postgresql@16
 
-Verify PostgreSQL is Running Check the status of PostgreSQL:
+```bash
+brew services start postgresql@16
+```
+
+Verify PostgreSQL is Running:
+
+```bash
 pg_ctl -D /usr/local/var/postgresql@16 status
-
-### Step 3: Connect to PostgreSQL
-
-
-````
-brew install postgresql@16
-brew services start postgresql@16
-````
-
-
-### Database Setup
-
-
-
-
-### Concurrently
-
-With the help of [concurrently](https://www.npmjs.com/package/concurrently), you can install dependencies and run both the **frontend** and **backend** from the root level of the project.
-
-From the **root folder**, run:
-
-```bash
-npm run install
-npm run dev
-````
-
-`npm install` installs dependencies in both the frontend/ and backend/ folders.
-
-`npm run dev` starts both servers simultaneously.
-
-### Frontend
-
-````bash
-git clone <https://git.ntnu.no/IT2810-H25/T04-Project-2.git>
-cd frontend
-npm install
-npm run dev
-
-### Backend
-
-```bash
-cd backend
-npm install
-npm run dev  # Runs on port 3001
-````
+```
 
 ---
 
-## Formatting
+### Step 3: Connect to PostgreSQL
 
-This project uses [Prettier](https://prettier.io/) to ensure consistent code formatting across both the frontend and backend.
+1. Open the PostgreSQL terminal:
 
-### Format code
+   ```bash
+   psql postgres
+   ```
 
-To automatically format all files in the project, run these commands from the **root folder**:
+2. Create a new database for the project:
+
+   ```sql
+   CREATE DATABASE movie_db;
+   ```
+
+3. Exit the PostgreSQL terminal:
+
+   ```sql
+   \q
+   ```
+
+---
+
+### Step 4: Create `.env` Files
+
+#### Backend `.env`
+
+Create backend/.env with:
 
 ```bash
-npm install
-npm run format
+# Database
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/movie_db"
+
+# Server
+PORT=3001
+NODE_ENV=development
+
+# JWT Secret (IMPORTANT: Change this for security!)
+JWT_SECRET="your-super-secret-jwt-key-change-this"
+
+# TMDB API (Optional - for real movie data)
+TMDB_API_KEY="your_tmdb_api_key_here"
+TMDB_BASE_URL="https://api.themoviedb.org/3"
+
+# Frontend URL
+FRONTEND_URL="http://localhost:5173"
+
 ```
 
-### Check formatting
-
-To verify that all files are properly formatted (without making changes), run this command from the **root folder**:
+#### Frontend `.env`
 
 ```bash
-npm run format:check
+Create frontend/.env with:
+VITE_API_URL="http://localhost:3001/graphql"
+VITE_GRAPHQL_ENDPOINT="http://localhost:3001/graphql"
+
 ```
+
+### Step 5: Initialize the Database with Prisma
+
+1. Navigate to the `backend` directory:
+
+   ```bash
+   cd backend
+   ```
+
+2. Generate the Prisma Client:
+
+   ```bash
+   npx prisma generate
+   ```
+
+3. Run database migrations to create tables:
+
+   ```bash
+   npx prisma migrate dev --name init
+   ```
+
+4. (Optional) Seed the database with test data:
+
+   ```bash
+   npx prisma db seed
+   ```
+
+**If migrations fail:**
+
+5. Reset the database and reapply migrations:
+
+   ```bash
+   npx prisma migrate reset
+   npx prisma generate
+   ```
+
+---
+
+### Step 6: Run the Project
+
+1. Open a new terminal, and run the project:
+
+   ```bash
+   npm run dev
+   ```
+
+2. Open your browser and navigate to <http://localhost:5173/> to open the application.
+3. To test API queries directly in the database, navigate to GraphQL <http://localhost:3001/graphql>
+
+---
+
+### Troubleshooting
+
+#### PostgreSQL Connection Issues
+
+- Ensure PostgreSQL is running:
+
+  ```bash
+  brew services start postgresql@16
+  ```
+
+- Verify the database exists:
+
+  ```bash
+  psql postgres
+  ```
+
+#### Prisma Issues
+
+- If you encounter issues with migrations, reset the database:
+
+  ```bash
+  npx prisma migrate reset
+  ```
 
 ## Development Process
 
