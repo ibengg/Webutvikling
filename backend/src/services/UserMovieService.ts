@@ -1,4 +1,5 @@
-// src/services/UserMovieService.ts
+// backend/src/services/UserMovieService.ts
+
 import { prisma } from "../db/prisma";
 import { UserMovieStatus } from "@prisma/client";
 import { TMDBService } from "./TMDBService";
@@ -17,28 +18,15 @@ export class UserMovieService {
 
   constructor(private userId: string) {}
 
-  private async ensureUser() {
-    // Gir deg en stabil demo-bruker (id: "demo-user")
-    await prisma.user.upsert({
-      where: { id: this.userId },
-      update: {},
-      create: {
-        id: this.userId,
-        email: "demo@user.local",
-        name: "Demo User",
-      },
-    });
-  }
-
   private async ensureMovie(
     tmdbId: number,
     minimal?: { title?: string; year?: number; posterPath?: string | null },
   ) {
-    // Finn hvis finnes
+    // Find if exists
     const found = await prisma.movie.findUnique({ where: { tmdbId } });
     if (found) return found;
 
-    // Fetch fra TMDB
+    // Fetch from TMDB
     let m: any | null = null;
     try {
       m =
@@ -57,16 +45,24 @@ export class UserMovieService {
         : minimal?.year ?? null;
     const posterPath = (m?.poster_path ?? minimal?.posterPath) ?? null;
 
-    // Upsert sikrer oss mot race conditions hvis to requests treffer samtidig
+    // Upsert ensures no race conditions if two requests hit simultaneously
     return prisma.movie.upsert({
       where: { tmdbId },
       update: { title, year, posterPath },
       create: { tmdbId, title, year, posterPath },
     });
   }
-  /** Legg på liste (WATCHED eller WISHLIST) – upserter Movie automatisk */
+
+  /** Add to list (WATCHED or WISHLIST) – upserts Movie automatically */
   async addToList(tmdbId: number, status: "WATCHED" | "WISHLIST") {
-    await this.ensureUser();
+    // Verify user exists (throws if not)
+    const user = await prisma.user.findUnique({ 
+      where: { id: this.userId } 
+    });
+    if (!user) {
+      throw new Error("User not found");
+    }
+
     const movie = await this.ensureMovie(tmdbId);
 
     const row = await prisma.userMovie.upsert({
@@ -82,14 +78,27 @@ export class UserMovieService {
     return this.toListItem(row.movie.tmdbId, row);
   }
 
-  /** Marker som sett – oppretter Movie ved behov, setter watchedAt */
+  /** Mark as watched – creates Movie if needed, sets watchedAt */
   async moveToWatched(tmdbId: number, watchedAt?: string) {
-    await this.ensureUser();
+    // Verify user exists
+    const user = await prisma.user.findUnique({ 
+      where: { id: this.userId } 
+    });
+    if (!user) {
+      throw new Error("User not found");
+    }
+
     const movie = await this.ensureMovie(tmdbId);
 
-    const row = await prisma.userMovie.update({
+    const row = await prisma.userMovie.upsert({
       where: { userId_movieId: { userId: this.userId, movieId: movie.id } },
-      data: {
+      update: {
+        status: "WATCHED",
+        watchedAt: watchedAt ? new Date(watchedAt) : new Date(),
+      },
+      create: {
+        userId: this.userId,
+        movieId: movie.id,
         status: "WATCHED",
         watchedAt: watchedAt ? new Date(watchedAt) : new Date(),
       },
@@ -98,10 +107,17 @@ export class UserMovieService {
     return this.toListItem(row.movie.tmdbId, row);
   }
 
-  /** Sett rating – krever at status er WATCHED */
+  /** Set rating – requires status to be WATCHED */
   async setRating(tmdbId: number, rating: number) {
-    await this.ensureUser();
     if (rating < 0 || rating > 10) throw new Error("Rating must be 0–10");
+
+    // Verify user exists
+    const user = await prisma.user.findUnique({ 
+      where: { id: this.userId } 
+    });
+    if (!user) {
+      throw new Error("User not found");
+    }
 
     const movie = await this.ensureMovie(tmdbId);
 
@@ -120,11 +136,10 @@ export class UserMovieService {
     return this.toListItem(row.movie.tmdbId, row);
   }
 
-  /** Fjern fra liste – beholder Movie-raden (cache) */
+  /** Remove from list – keeps Movie row (cache) */
   async removeFromList(tmdbId: number) {
-    await this.ensureUser();
     const movie = await prisma.movie.findUnique({ where: { tmdbId } });
-    if (!movie) return true; // allerede borte
+    if (!movie) return true; // already gone
 
     await prisma.userMovie
       .delete({
@@ -134,13 +149,20 @@ export class UserMovieService {
     return true;
   }
 
-  /** Hent brukerens liste (paginert) */
+  /** Get user's list (paginated) */
   async myList(params: {
     status?: "WATCHED" | "WISHLIST";
     limit?: number;
     cursor?: string;
   }) {
-    await this.ensureUser();
+    // Verify user exists
+    const user = await prisma.user.findUnique({ 
+      where: { id: this.userId } 
+    });
+    if (!user) {
+      throw new Error("User not found");
+    }
+
     const limit = Math.min(params.limit ?? 20, 50);
     const where = {
       userId: this.userId,

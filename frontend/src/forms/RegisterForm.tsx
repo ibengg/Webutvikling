@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthProvider";
+import { api } from "../graphql/api";
 import "./RegisterForm.css";
 
 const RegisterForm: React.FC = () => {
@@ -13,7 +14,7 @@ const RegisterForm: React.FC = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, setUser } = useAuth();
 
   // Password validation
   const validatePassword = (pwd: string): string | null => {
@@ -52,9 +53,18 @@ const RegisterForm: React.FC = () => {
     setLoading(true);
 
     try {
-      // Mock registration - replace with real API
-      const mockToken = "mock-jwt-token";
-      login(mockToken);
+      // Call the registration API
+      const response = await api.register({ 
+        email, 
+        password, 
+        name 
+      });
+      
+      // Update auth context with token and user
+      login(response.token, response.user.id);
+      setUser(response.user);
+      
+      // Navigate to user page
       navigate("/user");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed");

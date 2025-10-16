@@ -1,8 +1,9 @@
-// frontend/src/forms/LoginForm.tsx
+// frontend/src/forms/LoginForm.tsx 
 
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthProvider";
+import { api } from "../graphql/api";
 import "./LoginForm.css";
 
 const LoginForm: React.FC = () => {
@@ -10,7 +11,7 @@ const LoginForm: React.FC = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, setUser } = useAuth();
   const navigate = useNavigate();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -19,33 +20,27 @@ const LoginForm: React.FC = () => {
     setLoading(true);
 
     try {
-      // Mock validation - replace with real API call
       if (!email || !password) {
         throw new Error("Email and password are required");
       }
 
-      // Mock: Accept test@example.com with password123
-      //this will be an API call
-      if (email === "test@example.com" && password === "password123") {
-        const mockToken = "mock-jwt-token";
-        const userId = email.trim().toLowerCase();
-        login(mockToken, userId); // Save the token
+      // Call GraphQL mutation for auth
+      const response = await api.login({ email, password });
+      
+      // Update auth context with token AND userId
+      if (response.token && response.user) {
+        login(response.token, response.user.id); // IMPORTANT: Pass user.id as second param
+        setUser(response.user);
+        
         navigate("/user");
       } else {
-        throw new Error("Invalid email or password");
+        throw new Error("Invalid response from server");
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleDemoLogin = () => {
-    const demoToken = "demo-token";
-    const demoUserId = "demo-user";
-    login(demoToken, demoUserId);
-    navigate("/user");
   };
 
   return (
@@ -88,17 +83,10 @@ const LoginForm: React.FC = () => {
           {loading ? "Logging in..." : "Login"}
         </button>
       </form>
+      
       <p className="form-footer">
         New user? <Link to="/register" className="form-link">Register here</Link>
       </p>
-      <button
-          type="button"
-          className="form-button"
-          style={{ marginTop: "0.75rem", background: "var(--color-primary)" }}
-          onClick={handleDemoLogin}
-        >
-          Logg inn med demo-bruker
-      </button>
     </div>
   );
 };

@@ -83,7 +83,7 @@ export const useMovieModal = () => {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      const modalElement = document.querySelector(".movie-modal"); // CSS-klassen til modalen din
+      const modalElement = document.querySelector(".movie-modal");
       if (selectedMovie && modalElement && !modalElement.contains(event.target as Node)) {
         closeModal();
       }
