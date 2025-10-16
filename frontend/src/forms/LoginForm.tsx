@@ -1,3 +1,5 @@
+// frontend/src/forms/LoginForm.tsx 
+
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthProvider";
@@ -22,15 +24,18 @@ const LoginForm: React.FC = () => {
         throw new Error("Email and password are required");
       }
 
-      // Call REST API for auth
+      // Call GraphQL mutation for auth
       const response = await api.login({ email, password });
       
-      // Update auth context
-      login(response.token);
-      setUser(response.user);
-      
-      // Navigate to user page
-      navigate("/user");
+      // Update auth context with token AND userId
+      if (response.token && response.user) {
+        login(response.token, response.user.id); // IMPORTANT: Pass user.id as second param
+        setUser(response.user);
+        
+        navigate("/user");
+      } else {
+        throw new Error("Invalid response from server");
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
     } finally {
@@ -78,6 +83,7 @@ const LoginForm: React.FC = () => {
           {loading ? "Logging in..." : "Login"}
         </button>
       </form>
+      
       <p className="form-footer">
         New user? <Link to="/register" className="form-link">Register here</Link>
       </p>

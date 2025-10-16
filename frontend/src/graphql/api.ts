@@ -1,4 +1,7 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+// frontend/src/graphql/api.ts
+
+import client from "../apollo-client";
+import { LOGIN_MUTATION, REGISTER_MUTATION, VERIFY_TOKEN_QUERY } from "./authQueries";
 
 interface LoginData {
   email: string;
@@ -23,59 +26,59 @@ interface AuthResponse {
 
 export const api = {
   async login(data: LoginData): Promise<AuthResponse> {
-    console.log('Attempting login to:', `${API_BASE_URL}/auth/login`);
-    const response = await fetch(`${API_BASE_URL}/auth/login`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    });
+    console.log('Attempting GraphQL login for:', data.email);
 
-    if (!response.ok) {
-      const error = await response.json();
+    try {
+      const result = await client.mutate<{ login: AuthResponse }, LoginData>({
+        mutation: LOGIN_MUTATION,
+        variables: data,
+      });
+
+      if (!result.data) throw new Error('No data returned from login mutation');
+
+      console.log('Login successful:', result.data.login);
+      return result.data.login;
+    } catch (error: any) {
       console.error('Login failed:', error);
-      throw new Error(error.error || 'Login failed');
+      const message = error.graphQLErrors?.[0]?.message || error.message || 'Login failed';
+      throw new Error(message);
     }
-
-    const result = await response.json();
-    console.log('Login successful:', result);
-    return result;
   },
 
   async register(data: RegisterData): Promise<AuthResponse> {
-    console.log('Attempting registration to:', `${API_BASE_URL}/auth/register`);
-    const response = await fetch(`${API_BASE_URL}/auth/register`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    });
+    console.log('Attempting GraphQL registration for:', data.email);
 
-    if (!response.ok) {
-      const error = await response.json();
+    try {
+      const result = await client.mutate<{ register: AuthResponse }, RegisterData>({
+        mutation: REGISTER_MUTATION,
+        variables: data,
+      });
+
+      if (!result.data) throw new Error('No data returned from register mutation');
+
+      console.log('Registration successful:', result.data.register);
+      return result.data.register;
+    } catch (error: any) {
       console.error('Registration failed:', error);
-      throw new Error(error.error || 'Registration failed');
+      const message = error.graphQLErrors?.[0]?.message || error.message || 'Registration failed';
+      throw new Error(message);
     }
-
-    const result = await response.json();
-    console.log('Registration successful:', result);
-    return result;
   },
 
-  async verify(token: string): Promise<{ success: boolean; user: any }> {
-    const response = await fetch(`${API_BASE_URL}/auth/verify`, {
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
-    });
+  async verify(token: string): Promise<AuthResponse> {
+    try {
+      const result = await client.query<{ verifyToken: AuthResponse }, { token: string }>({
+        query: VERIFY_TOKEN_QUERY,
+        variables: { token },
+        fetchPolicy: 'network-only',
+      });
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Token verification failed');
+      if (!result.data) throw new Error('No data returned from verifyToken query');
+
+      return result.data.verifyToken;
+    } catch (error: any) {
+      const message = error.graphQLErrors?.[0]?.message || error.message || 'Token verification failed';
+      throw new Error(message);
     }
-
-    return response.json();
   },
 };
