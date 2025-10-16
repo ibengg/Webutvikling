@@ -60,7 +60,7 @@ export default function ModalLayout({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Lukk dialog"
+          aria-label="Close dialog"
           className="modal-close"
         >
           ×
