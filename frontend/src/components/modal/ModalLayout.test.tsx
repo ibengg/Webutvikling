@@ -12,14 +12,17 @@ describe("ModalLayout", () => {
 
   beforeEach(() => {
     mockOnClose.mockClear();
-    HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
-        this.open = true;
-      });
-      HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
-        this.open = false;
-      });
+    HTMLDialogElement.prototype.showModal = vi.fn(function (
+      this: HTMLDialogElement
+    ) {
+      this.open = true;
+    });
+    HTMLDialogElement.prototype.close = vi.fn(function (
+      this: HTMLDialogElement
+    ) {
+      this.open = false;
+    });
   });
-  
 
   it("renders without crashing", () => {
     render(<ModalLayout {...defaultProps} />);
@@ -33,12 +36,13 @@ describe("ModalLayout", () => {
 
   it("calls close when closed", () => {
     const { rerender } = render(<ModalLayout {...defaultProps} open={true} />);
-    const dialog = screen.getByRole("dialog", { hidden: true }) as HTMLDialogElement;
+    const dialog = screen.getByRole("dialog", {
+      hidden: true,
+    }) as HTMLDialogElement;
     const closeSpy = vi.spyOn(dialog, "close");
     rerender(<ModalLayout {...defaultProps} open={false} />);
     expect(closeSpy).toHaveBeenCalled();
   });
-  
 
   it("calls onClose when close button clicked", () => {
     render(<ModalLayout {...defaultProps} open={true} />);
@@ -59,7 +63,9 @@ describe("ModalLayout", () => {
   });
 
   it("applies aria-label when provided", () => {
-    render(<ModalLayout {...defaultProps} open={true} ariaLabel="Test modal" />);
+    render(
+      <ModalLayout {...defaultProps} open={true} ariaLabel="Test modal" />
+    );
     expect(screen.getByRole("dialog", { hidden: true })).toHaveAttribute(
       "aria-label",
       "Test modal"
@@ -68,8 +74,12 @@ describe("ModalLayout", () => {
 
   it("has expected CSS classes", () => {
     render(<ModalLayout {...defaultProps} open={true} />);
-    expect(screen.getByRole("dialog", { hidden: true })).toHaveClass("modal-dialog");
-    const panel = screen.getByRole("dialog", { hidden: true }).querySelector(".modal-panel");
+    expect(screen.getByRole("dialog", { hidden: true })).toHaveClass(
+      "modal-dialog"
+    );
+    const panel = screen
+      .getByRole("dialog", { hidden: true })
+      .querySelector(".modal-panel");
     expect(panel).toHaveClass("modal-panel");
   });
 });

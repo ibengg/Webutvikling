@@ -1,4 +1,3 @@
-// frontend/src/components/MovieCard/MovieCard.test.tsx
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -24,7 +23,6 @@ describe("MovieCard", () => {
       render(<MovieCard {...defaultProps} />);
 
       const img = screen.getByRole("img", { name: "Inception" });
-      // Updated to expect the full TMDB URL
       expect(img).toHaveAttribute(
         "src",
         "https://image.tmdb.org/t/p/w500inception-cover.jpg"
@@ -133,10 +131,8 @@ describe("MovieCard", () => {
       render(<MovieCard {...defaultProps} />);
 
       const card = screen.getByLabelText("Inception (2010)");
-      // Should not throw error when clicking
       fireEvent.click(card);
 
-      // Card should still be in document (no crash)
       expect(card).toBeInTheDocument();
     });
 
@@ -145,7 +141,6 @@ describe("MovieCard", () => {
 
       const card = screen.getByLabelText("Inception (2010)");
 
-      // Should not throw error when pressing keys
       fireEvent.keyDown(card, { key: "Enter" });
       fireEvent.keyDown(card, { key: " " });
 
@@ -164,7 +159,6 @@ describe("MovieCard", () => {
 
       render(<MovieCard {...emptyProps} />);
 
-      // Should render without crashing
       const card = screen.getByLabelText("()");
       expect(card).toBeInTheDocument();
     });
