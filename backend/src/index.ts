@@ -13,8 +13,8 @@ import { MoviesByTmdbIdsResolver } from "./resolvers/MoviesByTmdbIdsResolver";
 import { AuthResolver } from "./resolvers/AuthResolver"; // ADD THIS
 import cors from "cors";
 import { json } from "body-parser";
-// Remove authRoutes import - we don't need REST anymore
-// import authRoutes from './routes/authRoutes';
+import jwt from "jsonwebtoken";
+import { prisma } from "./db/prisma";
 
 async function startServer() {
   const app = express();
@@ -89,9 +89,6 @@ async function startServer() {
           const token = authHeader.substring(7);
 
           try {
-            const jwt = require("jsonwebtoken");
-            const { prisma } = require("./db/prisma");
-
             const decoded = jwt.verify(
               token,
               process.env.JWT_SECRET || "your-super-secret-jwt-key"

@@ -6,7 +6,7 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Starting seed...');
+  console.info('🌱 Starting seed...');
 
   // Create a test user
   const testPassword = await bcrypt.hash('Test1234!', 10);
@@ -23,7 +23,7 @@ async function main() {
     },
   });
 
-  console.log('Created test user:', testUser);
+  console.info('Created test user:', testUser);
 
   // Create another test user
   const demoPassword = await bcrypt.hash('Demo1234!', 10);
@@ -40,7 +40,7 @@ async function main() {
     },
   });
 
-  console.log('Created demo user:', demoUser);
+  console.info('Created demo user:', demoUser);
 
   // Optionally, add some movies for the test user
   const movie1 = await prisma.movie.upsert({
@@ -99,10 +99,10 @@ async function main() {
     },
   });
 
-  console.log('✅ Seed completed!');
-  console.log('Test accounts:');
-  console.log('  Email: test@example.com, Password: Test1234!');
-  console.log('  Email: demo@example.com, Password: Demo1234!');
+  console.info('✅ Seed completed!');
+  console.info('Test accounts:');
+  console.info('  Email: test@example.com, Password: Test1234!');
+  console.info('  Email: demo@example.com, Password: Demo1234!');
 }
 
 main()

@@ -4,12 +4,11 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { prisma } from "../db/prisma";
 
-// JWT secret ( env variable later)
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-this";
 
-console.log("🔐 Auth Controller Initialized");
-console.log("   Test user: test@example.com");
-console.log("   Test password: Test1234!");
+console.info("🔐 Auth Controller Initialized");
+console.info("   Test user: test@example.com");
+console.info("   Test password: Test1234!");
 
 export const authController = {
   // Login endpoint
@@ -17,7 +16,7 @@ export const authController = {
     try {
       const { email, password } = req.body;
 
-      console.log("Login attempt:", { email });
+      console.info("Login attempt:", { email });
 
       // Validate input
       if (!email || !password) {
@@ -34,7 +33,7 @@ export const authController = {
       });
 
       if (!user) {
-        console.log("User not found:", email);
+        console.info("User not found:", email);
         return res.status(401).json({
           error: "Invalid email or password",
         });
@@ -42,7 +41,7 @@ export const authController = {
 
       // Verify password
       const isValidPassword = await bcrypt.compare(password, user.password);
-      console.log("Password verification:", { isValid: isValidPassword });
+      console.info("Password verification:", { isValid: isValidPassword });
 
       if (!isValidPassword) {
         return res.status(401).json({
@@ -60,7 +59,7 @@ export const authController = {
         { expiresIn: "7d" }
       );
 
-      console.log("Login successful for:", email);
+      console.info("Login successful for:", email);
 
       // Return success response
       return res.json({
@@ -86,7 +85,7 @@ export const authController = {
     try {
       const { email, password, name } = req.body;
 
-      console.log("Registration attempt:", { email, name });
+      console.info("Registration attempt:", { email, name });
 
       // Validate input
       if (!email || !password) {
@@ -111,7 +110,7 @@ export const authController = {
       });
 
       if (existingUser) {
-        console.log("User already exists:", email);
+        console.info("User already exists:", email);
         return res.status(409).json({
           error: "User with this email already exists",
         });
@@ -129,7 +128,7 @@ export const authController = {
         },
       });
 
-      console.log("New user registered:", {
+      console.info("New user registered:", {
         id: newUser.id,
         email: newUser.email,
         name: newUser.name,
@@ -199,6 +198,7 @@ export const authController = {
           },
         });
       } catch (error) {
+        console.error("error:", error);
         return res.status(401).json({
           error: "Invalid or expired token",
         });

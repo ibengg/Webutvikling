@@ -163,7 +163,7 @@ describe("MovieDetails", () => {
 
   describe("Edge cases", () => {
     it("renders empty state when no movie is provided", async () => {
-      render(<MovieDetails movie={null as any} />);
+      render(<MovieDetails movie={null as never} />);
       await waitFor(() => {
         expect(screen.getByText("Ingen film funnet")).toBeInTheDocument();
         expect(screen.getByText(/Send inn/)).toBeInTheDocument();

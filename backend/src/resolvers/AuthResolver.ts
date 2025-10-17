@@ -51,7 +51,7 @@ export class AuthResolver {
     @Arg("email", () => String) email: string,
     @Arg("password", () => String) password: string
   ): Promise<AuthResponse> {
-    console.log("GraphQL Login attempt:", { email });
+    console.info("GraphQL Login attempt:", { email });
 
     // Validate input
     if (!email || !password) {
@@ -84,7 +84,7 @@ export class AuthResolver {
       { expiresIn: "7d" }
     );
 
-    console.log("Login successful for:", email);
+    console.info("Login successful for:", email);
 
     return {
       success: true,
@@ -104,7 +104,7 @@ export class AuthResolver {
     @Arg("password", () => String) password: string,
     @Arg("name", () => String, { nullable: true }) name?: string
   ): Promise<AuthResponse> {
-    console.log("GraphQL Registration attempt:", { email, name });
+    console.info("GraphQL Registration attempt:", { email, name });
 
     // Validate input
     if (!email || !password) {
@@ -141,7 +141,7 @@ export class AuthResolver {
       },
     });
 
-    console.log("New user registered:", {
+    console.info("New user registered:", {
       id: newUser.id,
       email: newUser.email,
     });
@@ -221,7 +221,7 @@ export class AuthResolver {
         },
       };
     } catch (error) {
-      throw new Error("Invalid or expired token");
+      throw new Error("Invalid or expired token" + error);
     }
   }
 

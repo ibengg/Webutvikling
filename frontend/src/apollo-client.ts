@@ -6,7 +6,7 @@ const httpLink = new HttpLink({
   uri: import.meta.env.VITE_API_URL ?? "http://localhost:3001/graphql",
 });
 
-const authLink = new SetContextLink(({ headers }, _) => {
+const authLink = new SetContextLink(({ headers }, ) => {
   const token = localStorage.getItem("token");
   console.log(
     "[Apollo] Sending auth header:",

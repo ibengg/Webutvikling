@@ -20,9 +20,7 @@ type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [token, setToken] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [user, setUserState] = useState<User | null>(null);
@@ -32,7 +30,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     const storedToken = localStorage.getItem("token");
     const storedUserId = localStorage.getItem("userId");
     const storedUser = localStorage.getItem("user");
-
+    
     if (storedToken) {
       setToken(storedToken);
     }
@@ -51,7 +49,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const login = (newToken: string, newUserId?: string) => {
     setToken(newToken);
     localStorage.setItem("token", newToken);
-
+    
     if (newUserId) {
       setUserId(newUserId);
       localStorage.setItem("userId", newUserId);
@@ -69,10 +67,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     if (prevUser) {
       localStorage.removeItem(`um:list:${prevUser}:v1`);
     }
-
+    
     // Clear anonymous data
     localStorage.removeItem("um:list:anonymous:v1");
-
+    
     // Clear auth data
     setToken(null);
     setUserId(null);
@@ -83,15 +81,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   return (
-    <AuthContext.Provider
-      value={{
-        isAuthenticated: !!token,
-        token,
-        userId,
+    <AuthContext.Provider 
+      value={{ 
+        isAuthenticated: !!token, 
+        token, 
+        userId, 
         user,
-        login,
+        login, 
         setUser,
-        logout,
+        logout 
       }}
     >
       {children}

@@ -1,21 +1,27 @@
-// frontend/src/components/DebugAuth.tsx
-
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { useUserMovieList } from "../context/UserMovieListProvider";
 import { useMutation } from "@apollo/client/react";
 import { ADD_TO_LIST } from "../graphql/queries";
 
+// Type for GraphQL mutation response
+interface AddToListResponse {
+  addToList: {
+    tmdbId: number;
+    status: string;
+  };
+}
+
 export const DebugAuth: React.FC = () => {
   const { isAuthenticated, token, userId, user } = useAuth();
   const { items, getStatus } = useUserMovieList();
   const [testResult, setTestResult] = useState<string>("");
 
-  const [addToList] = useMutation(ADD_TO_LIST, {
-    onCompleted: (data: any) => {
+  const [addToList] = useMutation<AddToListResponse>(ADD_TO_LIST, {
+    onCompleted: (data) => {
       setTestResult(`Success! Added movie: ${JSON.stringify(data)}`);
     },
-    onError: (error: { message: any }) => {
+    onError: (error: Error) => {
       setTestResult(`Error: ${error.message}`);
       console.error("Full error:", error);
     },
@@ -70,7 +76,7 @@ export const DebugAuth: React.FC = () => {
       }),
     });
 
-    const data = await response.json();
+    const data: { data: JSON } = await response.json();
     console.log("Direct GraphQL test result:", data);
     setTestResult(`Direct query result: ${JSON.stringify(data)}`);
   };
@@ -96,13 +102,13 @@ export const DebugAuth: React.FC = () => {
       <div style={{ marginBottom: "10px" }}>
         <strong>Auth State:</strong>
         <br />
-        Authenticated: {isAuthenticated ? "✅" : "❌"}
+        Authenticated: {isAuthenticated ? "Connected" : "Not connected"}
         <br />
-        Token: {token ? `${token.substring(0, 20)}...` : "❌ MISSING"}
+        Token: {token ? `${token.substring(0, 20)}...` : "MISSING"}
         <br />
-        UserId: {userId || "❌ MISSING"}
+        UserId: {userId || "MISSING"}
         <br />
-        User Email: {user?.email || "❌ MISSING"}
+        User Email: {user?.email || "MISSING"}
       </div>
 
       <div style={{ marginBottom: "10px" }}>

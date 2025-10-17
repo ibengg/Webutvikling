@@ -1,5 +1,3 @@
-// frontend/src/graphql/api.ts
-
 import client from "../apollo-client";
 import {
   LOGIN_MUTATION,

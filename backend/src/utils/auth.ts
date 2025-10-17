@@ -14,7 +14,7 @@ export async function getUserFromToken(
   token: string | undefined
 ): Promise<AuthUser | null> {
   if (!token) {
-    console.log("[Auth] No token provided");
+    console.info("[Auth] No token provided");
     return null;
   }
 
@@ -22,12 +22,12 @@ export async function getUserFromToken(
     // Remove "Bearer " prefix if present
     const cleanToken = token.replace("Bearer ", "");
 
-    console.log("[Auth] Verifying token...");
+    console.info("[Auth] Verifying token...");
 
     // Verify and decode token
     const decoded = jwt.verify(cleanToken, JWT_SECRET) as any;
 
-    console.log("[Auth] Token valid, userId:", decoded.userId);
+    console.info("[Auth] Token valid, userId:", decoded.userId);
 
     // Get user from database
     const user = await prisma.user.findUnique({
@@ -40,9 +40,9 @@ export async function getUserFromToken(
     });
 
     if (user) {
-      console.log("[Auth] User found:", user.email);
+      console.info("[Auth] User found:", user.email);
     } else {
-      console.log("[Auth] User not found for id:", decoded.userId);
+      console.info("[Auth] User not found for id:", decoded.userId);
     }
 
     return user;

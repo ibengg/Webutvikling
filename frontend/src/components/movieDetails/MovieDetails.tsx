@@ -61,8 +61,9 @@ export default function MovieDetails(props: MovieDetailsProps) {
             });
           }
         }
-      } catch (e: any) {
-        if (!cancelled) setError(e?.message || "Could not load movie");
+      } catch (e) {
+        if (!cancelled) 
+        if (e instanceof Error) setError(e?.message || "Could not load movie");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -79,19 +80,14 @@ export default function MovieDetails(props: MovieDetailsProps) {
     [props, data]
   );
 
-  // Finn gjeldende id (fra props.movie eller movieId)
   const currentId = movie?.id ?? idToLoad;
 
-  // Sync lokale checkboxer fra context-status når:
-  // - vi har en id, og
-  // - context stateVersion endrer seg (dvs. backend/LS har oppdatert), eller
-  // - vi bytter film i modalen
   useEffect(() => {
     if (!currentId) return;
     const s = getStatus(currentId);
     setLocalWatched(s.watched);
     setLocalWantToWatch(s.wishlist);
-  }, [currentId, stateVersion]);
+  }, [currentId, stateVersion, getStatus]);
 
   // --- helpers ---
   const fmtRuntime = (min?: number) =>
