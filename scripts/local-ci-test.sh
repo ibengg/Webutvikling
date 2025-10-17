@@ -23,9 +23,9 @@ export NODE_ENV=test
 # Function to check command status
 check_status() {
     if [ $? -eq 0 ]; then
-        echo -e "${GREEN}✅ $1 passed${NC}"
+        echo -e "${GREEN} $1 passed${NC}"
     else
-        echo -e "${RED}❌ $1 failed${NC}"
+        echo -e "${RED} $1 failed${NC}"
     fi
 }
 

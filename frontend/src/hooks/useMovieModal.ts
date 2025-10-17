@@ -22,7 +22,6 @@ export const useMovieModal = () => {
   const [selectedMovie, setSelectedMovie] = useState<string | null>(null);
   const { loadMovieDetails } = useMovieDetails();
 
-
   const loadMovie = useCallback(
     async (id: string): Promise<MovieDetailsType> => {
       const m = await loadMovieDetails(id);
@@ -84,11 +83,15 @@ export const useMovieModal = () => {
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const modalElement = document.querySelector(".movie-modal");
-      if (selectedMovie && modalElement && !modalElement.contains(event.target as Node)) {
+      if (
+        selectedMovie &&
+        modalElement &&
+        !modalElement.contains(event.target as Node)
+      ) {
         closeModal();
       }
     };
-  
+
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [selectedMovie, closeModal]);

@@ -29,7 +29,7 @@ test-results/
 vite-env.d.ts
 public/
 EOF
-echo -e "${GREEN}✅ Created frontend/.eslintignore${NC}"
+echo -e "${GREEN}Created frontend/.eslintignore${NC}"
 
 # Backend .eslintignore
 cat > backend/.eslintignore << EOF
@@ -40,7 +40,7 @@ test-results/
 *.config.js
 *.config.ts
 EOF
-echo -e "${GREEN}✅ Created backend/.eslintignore${NC}"
+echo -e "${GREEN}Created backend/.eslintignore${NC}"
 
 # Add coverage directories to .gitignore if not already there
 echo -e "\n${YELLOW}Updating .gitignore files...${NC}"
@@ -48,19 +48,19 @@ echo -e "\n${YELLOW}Updating .gitignore files...${NC}"
 # Frontend .gitignore
 if ! grep -q "coverage" frontend/.gitignore 2>/dev/null; then
     echo -e "\n# Test outputs\ncoverage/\ntest-results/\n*.lcov" >> frontend/.gitignore
-    echo -e "${GREEN}✅ Updated frontend/.gitignore${NC}"
+    echo -e "${GREEN}Updated frontend/.gitignore${NC}"
 fi
 
 # Backend .gitignore
 if ! grep -q "coverage" backend/.gitignore 2>/dev/null; then
     echo -e "\n# Test outputs\ncoverage/\ntest-results/\n*.lcov" >> backend/.gitignore
-    echo -e "${GREEN}✅ Updated backend/.gitignore${NC}"
+    echo -e "${GREEN}Updated backend/.gitignore${NC}"
 fi
 
 # Clean up coverage directories
 echo -e "\n${YELLOW}Cleaning up coverage directories...${NC}"
 rm -rf frontend/coverage backend/coverage
-echo -e "${GREEN}✅ Removed coverage directories${NC}"
+echo -e "${GREEN}Removed coverage directories${NC}"
 
 # Try to auto-fix linting issues
 echo -e "\n${YELLOW}Attempting to auto-fix linting issues...${NC}"

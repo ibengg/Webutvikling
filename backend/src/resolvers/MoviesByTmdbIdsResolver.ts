@@ -33,7 +33,9 @@ export class MoviesByTmdbIdsResolver {
   async moviesByTmdbIds(
     @Arg("ids", () => [Int]) ids: number[]
   ): Promise<MovieTMDB[]> {
-    const unique = Array.from(new Set(ids)).filter((n) => Number.isInteger(n) && n > 0);
+    const unique = Array.from(new Set(ids)).filter(
+      (n) => Number.isInteger(n) && n > 0
+    );
     if (unique.length === 0) return [];
 
     // Hent alle som finnes i DB
@@ -43,38 +45,37 @@ export class MoviesByTmdbIdsResolver {
 
     // Finn “svake” rader som må berikes
     const needsEnrich = rows.filter(
-        (r) =>
-            !r.posterPath ||
-            !r.year ||
-            r.title.startsWith("TMDb "),
-        );
-    
-        if (needsEnrich.length) {
-        const svc = new TMDBService();
-        for (const r of needsEnrich) {
-            try {
-            const m =
-                (await (svc as any).getMovieDetails?.(r.tmdbId)) ??
-                (await (svc as any).getDetails?.(r.tmdbId));
-            if (!m) continue;
-    
-            await prisma.movie.update({
-                where: { tmdbId: r.tmdbId },
-                data: {
-                title: m.title ?? r.title,
-                year: m.release_date ? new Date(m.release_date).getFullYear() : r.year,
-                posterPath: m.poster_path ?? r.posterPath,
-                },
-            });
-            } catch {
-            // ignorer – vi viser det vi har
-            }
+      (r) => !r.posterPath || !r.year || r.title.startsWith("TMDb ")
+    );
+
+    if (needsEnrich.length) {
+      const svc = new TMDBService();
+      for (const r of needsEnrich) {
+        try {
+          const m =
+            (await (svc as any).getMovieDetails?.(r.tmdbId)) ??
+            (await (svc as any).getDetails?.(r.tmdbId));
+          if (!m) continue;
+
+          await prisma.movie.update({
+            where: { tmdbId: r.tmdbId },
+            data: {
+              title: m.title ?? r.title,
+              year: m.release_date
+                ? new Date(m.release_date).getFullYear()
+                : r.year,
+              posterPath: m.poster_path ?? r.posterPath,
+            },
+          });
+        } catch {
+          // ignorer – vi viser det vi har
         }
+      }
     }
 
     // 3) Les igjen (så vi får nye verdier), og behold input-rekkefølgen
     const fresh = await prisma.movie.findMany({
-    where: { tmdbId: { in: unique } },
+      where: { tmdbId: { in: unique } },
     });
     const byId = new Map(fresh.map((r) => [r.tmdbId, r] as const));
 

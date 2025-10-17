@@ -13,12 +13,12 @@ export default function SimpleTest() {
   if (loading) return <div>Connecting to backend...</div>;
   if (error)
     return (
-      <div style={{ color: "red" }}>❌ Connection failed: {error.message}</div>
+      <div style={{ color: "red" }}>Connection failed: {error.message}</div>
     );
   if (data)
     return (
       <div style={{ color: "green" }}>
-        ✅ Connected! Backend says: {data.hello}
+        Connected! Backend says: {data.hello}
       </div>
     );
 

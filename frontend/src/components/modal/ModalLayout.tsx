@@ -25,8 +25,7 @@ export default function ModalLayout({
       prevFocus.current = (document.activeElement as HTMLElement) ?? null;
       try {
         dialog.showModal();
-      } catch {
-      }
+      } catch {}
       document.documentElement.style.overflow = "hidden";
     } else if (!open && dialog.open) {
       dialog.close();
@@ -48,7 +47,7 @@ export default function ModalLayout({
       onClose();
     }
   };
-  
+
   return (
     <dialog
       ref={dialogRef}
@@ -63,7 +62,7 @@ export default function ModalLayout({
           aria-label="Close dialog"
           className="modal-close"
         >
-          ×
+          x
         </button>
         <div className="modal-content">{children}</div>
       </div>

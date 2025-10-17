@@ -11,17 +11,17 @@ import { DebugAuth } from "./components/DebugAuth";
 function App() {
   return (
     <>
-        <Routes>
-          <Route path="/" element={<Layout />}>
-            <Route index element={<HomePage />} />
-            <Route path="login" element={<LoginForm />} />
-            <Route path="register" element={<RegisterForm />} />
-            <Route element={<ProtectedRoute />}>
-              <Route path="user" element={<ProfilePage />} />
-            </Route>
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<HomePage />} />
+          <Route path="login" element={<LoginForm />} />
+          <Route path="register" element={<RegisterForm />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="user" element={<ProfilePage />} />
           </Route>
-        </Routes>
-        <DebugAuth/>
+        </Route>
+      </Routes>
+      <DebugAuth />
     </>
   );
 }

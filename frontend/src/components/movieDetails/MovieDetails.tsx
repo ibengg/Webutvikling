@@ -30,7 +30,8 @@ export default function MovieDetails(props: MovieDetailsProps) {
   const [localWantToWatch, setLocalWantToWatch] = useState<boolean>(false);
 
   // Hent felles status/toggles fra context
-  const { getStatus, toggleWatched, toggleWishlist, stateVersion } = useUserMovieList();
+  const { getStatus, toggleWatched, toggleWishlist, stateVersion } =
+    useUserMovieList();
 
   const idToLoad = "movieId" in props ? props.movieId : undefined;
 
@@ -110,17 +111,17 @@ export default function MovieDetails(props: MovieDetailsProps) {
   const handleWatchedToggle = async () => {
     if (!currentId) return;
     const newValue = !localWatched;
-    setLocalWatched(newValue);                    // optimistic UI
-    await toggleWatched(currentId, newValue);     // context -> backend + persist
+    setLocalWatched(newValue); // optimistic UI
+    await toggleWatched(currentId, newValue); // context -> backend + persist
     props.onWatchedToggle?.(currentId, newValue); // legacy
   };
 
   const handleWantToWatchToggle = async () => {
     if (!currentId) return;
     const newValue = !localWantToWatch;
-    setLocalWantToWatch(newValue);                       // optimistic UI
-    await toggleWishlist(currentId, newValue);           // context -> backend + persist
-    props.onWantToWatchToggle?.(currentId, newValue);    // legacy
+    setLocalWantToWatch(newValue); // optimistic UI
+    await toggleWishlist(currentId, newValue); // context -> backend + persist
+    props.onWantToWatchToggle?.(currentId, newValue); // legacy
   };
 
   if (loading) {

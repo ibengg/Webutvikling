@@ -25,28 +25,28 @@ export class MovieResolver {
 
   @Query(() => MovieResponse, { description: "Get popular movies" })
   async popularMovies(
-    @Arg("page", () => Int, { nullable: true, defaultValue: 1 }) page: number,
+    @Arg("page", () => Int, { nullable: true, defaultValue: 1 }) page: number
   ): Promise<MovieResponse> {
     return this.movieService.getPopularMovies(page);
   }
 
   @Query(() => MovieResponse, { description: "Get top rated movies" })
   async topRatedMovies(
-    @Arg("page", () => Int, { nullable: true, defaultValue: 1 }) page: number,
+    @Arg("page", () => Int, { nullable: true, defaultValue: 1 }) page: number
   ): Promise<MovieResponse> {
     return this.movieService.getTopRatedMovies(page);
   }
 
   @Query(() => MovieResponse, { description: "Get now playing movies" })
   async nowPlayingMovies(
-    @Arg("page", () => Int, { nullable: true, defaultValue: 1 }) page: number,
+    @Arg("page", () => Int, { nullable: true, defaultValue: 1 }) page: number
   ): Promise<MovieResponse> {
     return this.movieService.getNowPlayingMovies(page);
   }
 
   @Query(() => MovieResponse, { description: "Get upcoming movies" })
   async upcomingMovies(
-    @Arg("page", () => Int, { nullable: true, defaultValue: 1 }) page: number,
+    @Arg("page", () => Int, { nullable: true, defaultValue: 1 }) page: number
   ): Promise<MovieResponse> {
     return this.movieService.getUpcomingMovies(page);
   }
@@ -55,7 +55,7 @@ export class MovieResolver {
   async searchMovies(
     @Arg("query", () => String) query: string,
     @Arg("page", () => Int, { nullable: true, defaultValue: 1 }) page: number,
-    @Arg("year", () => Int, { nullable: true }) year?: number,
+    @Arg("year", () => Int, { nullable: true }) year?: number
   ): Promise<MovieResponse> {
     return this.movieService.searchMovies({ query, page, year });
   }
@@ -68,7 +68,7 @@ export class MovieResolver {
   @Query(() => MovieResponse, { description: "Get movies by genre" })
   async moviesByGenre(
     @Arg("genreId", () => Int) genreId: number,
-    @Arg("page", () => Int, { nullable: true, defaultValue: 1 }) page: number,
+    @Arg("page", () => Int, { nullable: true, defaultValue: 1 }) page: number
   ): Promise<MovieResponse> {
     return this.movieService.getMoviesByGenre(genreId, page);
   }
@@ -82,7 +82,7 @@ export class MovieResolver {
     @Arg("voteAverageGte", () => Float, { nullable: true })
     voteAverageGte?: number,
     @Arg("voteAverageLte", () => Float, { nullable: true })
-    voteAverageLte?: number,
+    voteAverageLte?: number
   ): Promise<MovieResponse> {
     return this.movieService.discoverMovies({
       page,

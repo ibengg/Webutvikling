@@ -52,7 +52,7 @@ export const UserMovieListProvider: React.FC<{ children: React.ReactNode }> = ({
   // Bump hver gang ferske data lander
   React.useEffect(() => {
     if (data) bump();
-  }, [data]); 
+  }, [data]);
 
   // Helper: les nåværende items direkte fra Apollo-cache
   const readItems = React.useCallback((): MyListItem[] => {
@@ -88,7 +88,8 @@ export const UserMovieListProvider: React.FC<{ children: React.ReactNode }> = ({
   // Avledet getStatus — kun fra cache (server er sannheten)
   const getStatus = React.useCallback(
     (id: string): Status => {
-      if (!isAuthenticated || !userId) return { watched: false, wishlist: false };
+      if (!isAuthenticated || !userId)
+        return { watched: false, wishlist: false };
       const tmdbId = parseInt(id, 10);
       const items = readItems();
       const hit = items.find((i) => i.tmdbId === tmdbId);
@@ -216,7 +217,9 @@ export const UserMovieListProvider: React.FC<{ children: React.ReactNode }> = ({
 export function useUserMovieList(): UserMovieListContextType {
   const ctx = React.useContext(UserMovieListContext);
   if (!ctx) {
-    throw new Error("useUserMovieList must be used within UserMovieListProvider");
+    throw new Error(
+      "useUserMovieList must be used within UserMovieListProvider"
+    );
   }
   return ctx;
 }

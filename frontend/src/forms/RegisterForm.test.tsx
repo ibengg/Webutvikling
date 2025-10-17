@@ -34,14 +34,19 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (useAuth as Mock).mockReturnValue({ 
+    (useAuth as Mock).mockReturnValue({
       login: loginMock,
-      setUser: setUserMock 
+      setUser: setUserMock,
     });
     (useNavigate as Mock).mockReturnValue(navigateMock);
   });
 
-  const fillForm = (name: string, email: string, password: string, confirmPassword: string) => {
+  const fillForm = (
+    name: string,
+    email: string,
+    password: string,
+    confirmPassword: string
+  ) => {
     fireEvent.change(screen.getByLabelText(/^name$/i), {
       target: { value: name },
     });
@@ -72,13 +77,17 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
       expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/^password$/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/confirm password/i)).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /register/i })).toBeInTheDocument();
-      
+      expect(
+        screen.getByRole("button", { name: /register/i })
+      ).toBeInTheDocument();
+
       // Check password requirements are displayed
       expect(screen.getByText(/at least 8 characters/i)).toBeInTheDocument();
       expect(screen.getByText(/one uppercase letter/i)).toBeInTheDocument();
       expect(screen.getByText(/one lowercase letter/i)).toBeInTheDocument();
-      expect(screen.getByText(/one number or special character/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/one number or special character/i)
+      ).toBeInTheDocument();
     });
   });
 
@@ -368,7 +377,11 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
       // Second attempt - mock success
       (api.register as Mock).mockResolvedValue({
         token: "mock-jwt-token",
-        user: { id: "user-123", email: "newuser@example.com", name: "Test User" },
+        user: {
+          id: "user-123",
+          email: "newuser@example.com",
+          name: "Test User",
+        },
       });
 
       fillForm("Test User", "newuser@example.com", "Password1!", "Password1!");

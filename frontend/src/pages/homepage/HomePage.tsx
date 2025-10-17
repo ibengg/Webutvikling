@@ -45,7 +45,7 @@ const HomePage: React.FC = () => {
     movies: genreMovies,
     totalPages: genreTotalPages,
   } = useMoviesByGenre();
-  
+
   const { selectedMovie, openModal, closeModal, loadMovie } = useMovieModal();
 
   // “Typing”-loader for søkefelt
@@ -195,21 +195,28 @@ const HomePage: React.FC = () => {
       <div className="movie-grid">
         {movies.length > 0 ? (
           <>
-            <MovieCardsWithActions
-              items={movies}
-              onCardClick={openModal}
-            />
+            <MovieCardsWithActions items={movies} onCardClick={openModal} />
             {hasMore && (
               <div
                 ref={observerTarget}
-                style={{ gridColumn: "1 / -1", textAlign: "center", padding: "2rem" }}
+                style={{
+                  gridColumn: "1 / -1",
+                  textAlign: "center",
+                  padding: "2rem",
+                }}
               >
                 Loading more...
               </div>
             )}
           </>
         ) : (
-          <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "2rem" }}>
+          <div
+            style={{
+              gridColumn: "1 / -1",
+              textAlign: "center",
+              padding: "2rem",
+            }}
+          >
             {searchTerm ? "No movies found" : "Loading..."}
           </div>
         )}

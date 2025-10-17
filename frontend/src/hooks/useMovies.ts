@@ -9,7 +9,7 @@ import {
   MOVIES_BY_TMDB_IDS,
   ADD_TO_LIST,
   MOVE_TO_WATCHED,
-  REMOVE_FROM_LIST
+  REMOVE_FROM_LIST,
 } from "../graphql/queries";
 import React, { useCallback } from "react";
 
@@ -175,7 +175,7 @@ export function useMovieDetails() {
       }
       return null;
     },
-    [getDetails],
+    [getDetails]
   );
 
   return {
@@ -195,7 +195,8 @@ export function useUserMovieActions() {
       await addToList({ variables: { tmdbId, status: "WATCHED" } });
       await moveToWatched({ variables: { tmdbId } });
     },
-    addWishlist: (tmdbId: number) => addToList({ variables: { tmdbId, status: "WISHLIST" } }),
+    addWishlist: (tmdbId: number) =>
+      addToList({ variables: { tmdbId, status: "WISHLIST" } }),
     remove: (tmdbId: number) => removeFromList({ variables: { tmdbId } }),
   };
 }
@@ -214,7 +215,9 @@ export function useMoviesByIds() {
 
   const fetchByIds = useCallback(
     (ids: number[]) => {
-      const unique = Array.from(new Set(ids)).filter((n) => Number.isInteger(n) && n > 0);
+      const unique = Array.from(new Set(ids)).filter(
+        (n) => Number.isInteger(n) && n > 0
+      );
       if (unique.length === 0) return;
       exec({ variables: { ids: unique } });
     },

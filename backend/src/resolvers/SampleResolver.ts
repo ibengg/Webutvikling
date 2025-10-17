@@ -51,12 +51,12 @@ export class SampleResolver {
   @Mutation(() => SampleItem)
   addItem(
     @Arg("name", () => String) name: string,
-    @Arg("description", () => String) description: string,
+    @Arg("description", () => String) description: string
   ): SampleItem {
     const newItem = new SampleItem(
       String(this.items.length + 1),
       name,
-      description,
+      description
     );
     this.items.push(newItem);
     return newItem;
