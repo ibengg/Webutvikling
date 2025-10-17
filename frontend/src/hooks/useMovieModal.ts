@@ -56,7 +56,7 @@ export const useMovieModal = () => {
         ratingCount: m.ratingCount ?? 0,
       };
     },
-    [loadMovieDetails]
+    [loadMovieDetails],
   );
 
   const openModal = useCallback((id: string) => {

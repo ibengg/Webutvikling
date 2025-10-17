@@ -175,7 +175,7 @@ export function useMovieDetails() {
       }
       return null;
     },
-    [getDetails]
+    [getDetails],
   );
 
   return {
@@ -210,18 +210,18 @@ export function useMoviesByIds() {
     {
       fetchPolicy: "cache-and-network",
       nextFetchPolicy: "cache-first",
-    }
+    },
   );
 
   const fetchByIds = useCallback(
     (ids: number[]) => {
       const unique = Array.from(new Set(ids)).filter(
-        (n) => Number.isInteger(n) && n > 0
+        (n) => Number.isInteger(n) && n > 0,
       );
       if (unique.length === 0) return;
       exec({ variables: { ids: unique } });
     },
-    [exec]
+    [exec],
   );
   const movies = React.useMemo(() => data?.moviesByTmdbIds ?? [], [data]);
 

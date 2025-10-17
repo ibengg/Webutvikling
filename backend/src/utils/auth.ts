@@ -11,7 +11,7 @@ export interface AuthUser {
 }
 
 export async function getUserFromToken(
-  token: string | undefined
+  token: string | undefined,
 ): Promise<AuthUser | null> {
   if (!token) {
     console.info("[Auth] No token provided");

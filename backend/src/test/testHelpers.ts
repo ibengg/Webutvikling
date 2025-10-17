@@ -21,7 +21,7 @@ export async function executeGraphQLQuery(
   schema: GraphQLSchema,
   query: string,
   variables?: any,
-  context?: any
+  context?: any,
 ) {
   const result = await graphql({
     schema,
@@ -36,7 +36,7 @@ export async function executeGraphQLQuery(
 // Create mock context for authenticated requests
 export function createMockContext(
   userId?: string,
-  isAuthenticated: boolean = true
+  isAuthenticated: boolean = true,
 ) {
   return {
     userId: userId || "test-user-id",

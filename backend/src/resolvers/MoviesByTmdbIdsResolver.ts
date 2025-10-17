@@ -31,10 +31,10 @@ const mapRowToTMDB = (m: MovieRow): MovieTMDB => ({
 export class MoviesByTmdbIdsResolver {
   @Query(() => [MovieTMDB])
   async moviesByTmdbIds(
-    @Arg("ids", () => [Int]) ids: number[]
+    @Arg("ids", () => [Int]) ids: number[],
   ): Promise<MovieTMDB[]> {
     const unique = Array.from(new Set(ids)).filter(
-      (n) => Number.isInteger(n) && n > 0
+      (n) => Number.isInteger(n) && n > 0,
     );
     if (unique.length === 0) return [];
 
@@ -45,7 +45,7 @@ export class MoviesByTmdbIdsResolver {
 
     // Finn “svake” rader som må berikes
     const needsEnrich = rows.filter(
-      (r) => !r.posterPath || !r.year || r.title.startsWith("TMDb ")
+      (r) => !r.posterPath || !r.year || r.title.startsWith("TMDb "),
     );
 
     if (needsEnrich.length) {

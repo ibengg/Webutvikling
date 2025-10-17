@@ -40,20 +40,20 @@ const ProfilePage: React.FC = () => {
 
   const saved = useMemo<MyListItem[]>(
     () => items.filter((i) => i.status === "WISHLIST"),
-    [items]
+    [items],
   );
   const watched = useMemo<MyListItem[]>(
     () => items.filter((i) => i.status === "WATCHED"),
-    [items]
+    [items],
   );
   const rated = useMemo<MyListItem[]>(
     () => items.filter((i) => i.rating != null),
-    [items]
+    [items],
   );
 
   const tmdbIds = useMemo<number[]>(
     () => Array.from(new Set(items.map((i) => i.tmdbId))),
-    [items]
+    [items],
   );
 
   const { fetchByIds, movies, loading: moviesLoading } = useMoviesByIds();
@@ -74,7 +74,7 @@ const ProfilePage: React.FC = () => {
         const m = byId.get(i.tmdbId);
         return m ? toCard(m) : null;
       },
-    [byId]
+    [byId],
   );
 
   const currentCards = useMemo(() => {

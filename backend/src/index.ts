@@ -22,11 +22,11 @@ async function startServer() {
   console.info("Environment Configuration:");
   console.info(`  - NODE_ENV: ${process.env.NODE_ENV || "development"}`);
   console.info(
-    `  - TMDB API Key: ${process.env.TMDB_API_KEY ? "Set" : "Not set"}`
+    `  - TMDB API Key: ${process.env.TMDB_API_KEY ? "Set" : "Not set"}`,
   );
   console.info(`  - Port: ${process.env.PORT || 3001}`);
   console.info(
-    `  - JWT Secret: ${process.env.JWT_SECRET ? "Set" : "Using default (not secure!)"}`
+    `  - JWT Secret: ${process.env.JWT_SECRET ? "Set" : "Using default (not secure!)"}`,
   );
   console.info("");
 
@@ -35,7 +35,7 @@ async function startServer() {
     cors({
       origin: process.env.FRONTEND_URL || "http://localhost:5173",
       credentials: true,
-    })
+    }),
   );
 
   // Body parsing middleware
@@ -91,7 +91,7 @@ async function startServer() {
           try {
             const decoded = jwt.verify(
               token,
-              process.env.JWT_SECRET || "your-super-secret-jwt-key"
+              process.env.JWT_SECRET || "your-super-secret-jwt-key",
             ) as any;
 
             if (decoded.userId) {
@@ -114,7 +114,7 @@ async function startServer() {
           user,
         };
       },
-    })
+    }),
   );
 
   const PORT = process.env.PORT || 3001;

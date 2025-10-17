@@ -229,7 +229,7 @@ export class MockMovieService implements IMovieService {
   async getPopularMovies(page: number = 1): Promise<MovieResponse> {
     // Sort by popularity
     const sorted = [...this.mockMovies].sort(
-      (a, b) => b.popularity - a.popularity
+      (a, b) => b.popularity - a.popularity,
     );
     return this.paginateResults(sorted, page);
   }
@@ -237,7 +237,7 @@ export class MockMovieService implements IMovieService {
   async getTopRatedMovies(page: number = 1): Promise<MovieResponse> {
     // Sort by vote average
     const sorted = [...this.mockMovies].sort(
-      (a, b) => b.vote_average - a.vote_average
+      (a, b) => b.vote_average - a.vote_average,
     );
     return this.paginateResults(sorted, page);
   }
@@ -245,7 +245,7 @@ export class MockMovieService implements IMovieService {
   async getNowPlayingMovies(page: number = 1): Promise<MovieResponse> {
     // Filter for recent movies (2023-2024)
     const recent = this.mockMovies.filter(
-      (m) => new Date(m.release_date) >= new Date("2023-01-01")
+      (m) => new Date(m.release_date) >= new Date("2023-01-01"),
     );
     return this.paginateResults(recent, page);
   }
@@ -253,7 +253,7 @@ export class MockMovieService implements IMovieService {
   async getUpcomingMovies(page: number = 1): Promise<MovieResponse> {
     // For mock data, return movies from 2023-2024 as "upcoming"
     const upcoming = this.mockMovies.filter(
-      (m) => new Date(m.release_date) >= new Date("2023-01-01")
+      (m) => new Date(m.release_date) >= new Date("2023-01-01"),
     );
     return this.paginateResults(upcoming, page);
   }
@@ -264,12 +264,12 @@ export class MockMovieService implements IMovieService {
     let filtered = this.mockMovies.filter(
       (movie) =>
         movie.title.toLowerCase().includes(query.toLowerCase()) ||
-        movie.overview.toLowerCase().includes(query.toLowerCase())
+        movie.overview.toLowerCase().includes(query.toLowerCase()),
     );
 
     if (year) {
       filtered = filtered.filter(
-        (movie) => new Date(movie.release_date).getFullYear() === year
+        (movie) => new Date(movie.release_date).getFullYear() === year,
       );
     }
 
@@ -286,10 +286,10 @@ export class MockMovieService implements IMovieService {
 
   async getMoviesByGenre(
     genreId: number,
-    page: number = 1
+    page: number = 1,
   ): Promise<MovieResponse> {
     const filtered = this.mockMovies.filter((movie) =>
-      movie.genre_ids?.includes(genreId)
+      movie.genre_ids?.includes(genreId),
     );
     return this.paginateResults(filtered, page);
   }
@@ -305,19 +305,19 @@ export class MockMovieService implements IMovieService {
 
     if (params.year) {
       filtered = filtered.filter(
-        (m) => new Date(m.release_date).getFullYear() === params.year
+        (m) => new Date(m.release_date).getFullYear() === params.year,
       );
     }
 
     if (params.vote_average_gte) {
       filtered = filtered.filter(
-        (m) => m.vote_average >= params.vote_average_gte!
+        (m) => m.vote_average >= params.vote_average_gte!,
       );
     }
 
     if (params.vote_average_lte) {
       filtered = filtered.filter(
-        (m) => m.vote_average <= params.vote_average_lte!
+        (m) => m.vote_average <= params.vote_average_lte!,
       );
     }
 
@@ -340,14 +340,14 @@ export class MockMovieService implements IMovieService {
           filtered.sort(
             (a, b) =>
               new Date(b.release_date).getTime() -
-              new Date(a.release_date).getTime()
+              new Date(a.release_date).getTime(),
           );
           break;
         case "release_date.asc":
           filtered.sort(
             (a, b) =>
               new Date(a.release_date).getTime() -
-              new Date(b.release_date).getTime()
+              new Date(b.release_date).getTime(),
           );
           break;
       }
@@ -359,7 +359,7 @@ export class MockMovieService implements IMovieService {
   private paginateResults(
     movies: Movie[],
     page: number,
-    pageSize: number = 20
+    pageSize: number = 20,
   ): MovieResponse {
     const start = (page - 1) * pageSize;
     const end = start + pageSize;

@@ -62,8 +62,9 @@ export default function MovieDetails(props: MovieDetailsProps) {
           }
         }
       } catch (e) {
-        if (!cancelled) 
-        if (e instanceof Error) setError(e?.message || "Could not load movie");
+        if (!cancelled)
+          if (e instanceof Error)
+            setError(e?.message || "Could not load movie");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -77,7 +78,7 @@ export default function MovieDetails(props: MovieDetailsProps) {
 
   const movie = useMemo(
     () => ("movie" in props ? props.movie : data),
-    [props, data]
+    [props, data],
   );
 
   const currentId = movie?.id ?? idToLoad;

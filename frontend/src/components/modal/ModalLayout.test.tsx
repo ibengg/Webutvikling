@@ -13,12 +13,12 @@ describe("ModalLayout", () => {
   beforeEach(() => {
     mockOnClose.mockClear();
     HTMLDialogElement.prototype.showModal = vi.fn(function (
-      this: HTMLDialogElement
+      this: HTMLDialogElement,
     ) {
       this.open = true;
     });
     HTMLDialogElement.prototype.close = vi.fn(function (
-      this: HTMLDialogElement
+      this: HTMLDialogElement,
     ) {
       this.open = false;
     });
@@ -64,18 +64,18 @@ describe("ModalLayout", () => {
 
   it("applies aria-label when provided", () => {
     render(
-      <ModalLayout {...defaultProps} open={true} ariaLabel="Test modal" />
+      <ModalLayout {...defaultProps} open={true} ariaLabel="Test modal" />,
     );
     expect(screen.getByRole("dialog", { hidden: true })).toHaveAttribute(
       "aria-label",
-      "Test modal"
+      "Test modal",
     );
   });
 
   it("has expected CSS classes", () => {
     render(<ModalLayout {...defaultProps} open={true} />);
     expect(screen.getByRole("dialog", { hidden: true })).toHaveClass(
-      "modal-dialog"
+      "modal-dialog",
     );
     const panel = screen
       .getByRole("dialog", { hidden: true })

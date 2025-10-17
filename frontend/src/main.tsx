@@ -19,5 +19,5 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         </BrowserRouter>
       </AuthProvider>
     </ApolloProvider>
-  </React.StrictMode>
+  </React.StrictMode>,
 );

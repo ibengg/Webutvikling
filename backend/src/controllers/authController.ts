@@ -56,7 +56,7 @@ export const authController = {
           email: user.email,
         },
         JWT_SECRET,
-        { expiresIn: "7d" }
+        { expiresIn: "7d" },
       );
 
       console.info("Login successful for:", email);
@@ -141,7 +141,7 @@ export const authController = {
           email: newUser.email,
         },
         JWT_SECRET,
-        { expiresIn: "7d" }
+        { expiresIn: "7d" },
       );
 
       // Return success response

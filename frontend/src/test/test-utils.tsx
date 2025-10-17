@@ -45,7 +45,7 @@ export function customRender(
     ...renderOptions
   }: Omit<RenderOptions, "wrapper"> & {
     mocks?: readonly MockLink.MockedResponse<any, any>[];
-  } = {}
+  } = {},
 ) {
   return render(ui, {
     wrapper: ({ children }) => (

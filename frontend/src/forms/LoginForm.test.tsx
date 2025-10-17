@@ -45,7 +45,7 @@ describe("LoginForm - Backend Integration", () => {
     return render(
       <BrowserRouter>
         <LoginForm />
-      </BrowserRouter>
+      </BrowserRouter>,
     );
   };
 
@@ -70,7 +70,7 @@ describe("LoginForm - Backend Integration", () => {
   it("shows error when API returns invalid credentials", async () => {
     // Mock API to reject with error
     (api.login as Mock).mockRejectedValue(
-      new Error("Invalid email or password")
+      new Error("Invalid email or password"),
     );
 
     renderLoginForm();
@@ -80,7 +80,7 @@ describe("LoginForm - Backend Integration", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("error-message")).toHaveTextContent(
-        "Invalid email or password"
+        "Invalid email or password",
       );
     });
 
@@ -106,7 +106,7 @@ describe("LoginForm - Backend Integration", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("error-message")).toHaveTextContent(
-        "Invalid response from server"
+        "Invalid response from server",
       );
     });
 
@@ -156,9 +156,9 @@ describe("LoginForm - Backend Integration", () => {
                 token: "mock-jwt-token",
                 user: { id: "user-123", email: "test@example.com" },
               }),
-            100
-          )
-        )
+            100,
+          ),
+        ),
     );
 
     renderLoginForm();
@@ -169,7 +169,7 @@ describe("LoginForm - Backend Integration", () => {
 
     // Check loading state
     expect(
-      screen.getByRole("button", { name: /logging in/i })
+      screen.getByRole("button", { name: /logging in/i }),
     ).toBeInTheDocument();
     expect(submitButton).toBeDisabled();
 
@@ -180,7 +180,7 @@ describe("LoginForm - Backend Integration", () => {
     // Wait for login to complete
     await waitFor(() => {
       expect(
-        screen.getByRole("button", { name: /login/i })
+        screen.getByRole("button", { name: /login/i }),
       ).toBeInTheDocument();
     });
 
@@ -198,7 +198,7 @@ describe("LoginForm - Backend Integration", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("error-message")).toHaveTextContent(
-        "Network error"
+        "Network error",
       );
     });
 
@@ -217,7 +217,7 @@ describe("LoginForm - Backend Integration", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("error-message")).toHaveTextContent(
-        "Login failed"
+        "Login failed",
       );
     });
 
@@ -228,7 +228,7 @@ describe("LoginForm - Backend Integration", () => {
   it("clears error message when submitting form again", async () => {
     // First attempt - mock failure
     (api.login as Mock).mockRejectedValue(
-      new Error("Invalid email or password")
+      new Error("Invalid email or password"),
     );
 
     renderLoginForm();
@@ -267,9 +267,9 @@ describe("LoginForm - Backend Integration", () => {
                 token: "mock-jwt-token",
                 user: { id: "user-123", email: "test@example.com" },
               }),
-            500
-          )
-        )
+            500,
+          ),
+        ),
     );
 
     renderLoginForm();

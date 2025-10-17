@@ -45,7 +45,7 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
     name: string,
     email: string,
     password: string,
-    confirmPassword: string
+    confirmPassword: string,
   ) => {
     fireEvent.change(screen.getByLabelText(/^name$/i), {
       target: { value: name },
@@ -65,7 +65,7 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
     return render(
       <BrowserRouter>
         <RegisterForm />
-      </BrowserRouter>
+      </BrowserRouter>,
     );
   };
 
@@ -78,7 +78,7 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
       expect(screen.getByLabelText(/^password$/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/confirm password/i)).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: /register/i })
+        screen.getByRole("button", { name: /register/i }),
       ).toBeInTheDocument();
 
       // Check password requirements are displayed
@@ -86,7 +86,7 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
       expect(screen.getByText(/one uppercase letter/i)).toBeInTheDocument();
       expect(screen.getByText(/one lowercase letter/i)).toBeInTheDocument();
       expect(
-        screen.getByText(/one number or special character/i)
+        screen.getByText(/one number or special character/i),
       ).toBeInTheDocument();
     });
   });
@@ -101,7 +101,7 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
 
       await waitFor(() => {
         expect(screen.getByTestId("error-message")).toHaveTextContent(
-          "Password must be at least 8 characters long"
+          "Password must be at least 8 characters long",
         );
       });
 
@@ -119,7 +119,7 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
 
       await waitFor(() => {
         expect(screen.getByTestId("error-message")).toHaveTextContent(
-          "Password must contain at least one uppercase letter"
+          "Password must contain at least one uppercase letter",
         );
       });
 
@@ -136,7 +136,7 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
 
       await waitFor(() => {
         expect(screen.getByTestId("error-message")).toHaveTextContent(
-          "Password must contain at least one lowercase letter"
+          "Password must contain at least one lowercase letter",
         );
       });
 
@@ -153,7 +153,7 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
 
       await waitFor(() => {
         expect(screen.getByTestId("error-message")).toHaveTextContent(
-          "Password must contain at least one number or special character"
+          "Password must contain at least one number or special character",
         );
       });
 
@@ -170,7 +170,7 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
 
       await waitFor(() => {
         expect(screen.getByTestId("error-message")).toHaveTextContent(
-          "Passwords do not match"
+          "Passwords do not match",
         );
       });
 
@@ -262,7 +262,7 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
     it("shows error when email already exists", async () => {
       // Mock API to return email exists error
       (api.register as Mock).mockRejectedValue(
-        new Error("Email already exists")
+        new Error("Email already exists"),
       );
 
       renderRegisterForm();
@@ -272,7 +272,7 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
 
       await waitFor(() => {
         expect(screen.getByTestId("error-message")).toHaveTextContent(
-          "Email already exists"
+          "Email already exists",
         );
       });
 
@@ -296,7 +296,7 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
 
       await waitFor(() => {
         expect(screen.getByTestId("error-message")).toHaveTextContent(
-          "Registration failed"
+          "Registration failed",
         );
       });
 
@@ -307,7 +307,7 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
     it("handles network errors gracefully", async () => {
       // Mock network error
       (api.register as Mock).mockRejectedValue(
-        new Error("Network error: Unable to connect to server")
+        new Error("Network error: Unable to connect to server"),
       );
 
       renderRegisterForm();
@@ -317,7 +317,7 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
 
       await waitFor(() => {
         expect(screen.getByTestId("error-message")).toHaveTextContent(
-          "Network error: Unable to connect to server"
+          "Network error: Unable to connect to server",
         );
       });
 
@@ -336,7 +336,7 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
 
       await waitFor(() => {
         expect(screen.getByTestId("error-message")).toHaveTextContent(
-          "Password must be at least 8 characters long"
+          "Password must be at least 8 characters long",
         );
       });
 
@@ -361,7 +361,7 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
     it("clears API error when resubmitting", async () => {
       // First attempt - mock API failure
       (api.register as Mock).mockRejectedValue(
-        new Error("Email already exists")
+        new Error("Email already exists"),
       );
 
       renderRegisterForm();
@@ -370,7 +370,7 @@ describe("RegisterForm - Backend Integration & Password Validation", () => {
 
       await waitFor(() => {
         expect(screen.getByTestId("error-message")).toHaveTextContent(
-          "Email already exists"
+          "Email already exists",
         );
       });
 

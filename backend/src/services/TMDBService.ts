@@ -16,7 +16,7 @@ export class TMDBService implements IMovieService {
     if (!this.apiKey) {
       console.error("⚠️ TMDB_API_KEY is not set in environment variables");
       console.info(
-        "Using mock data fallback. Set TMDB_API_KEY in .env file for real data."
+        "Using mock data fallback. Set TMDB_API_KEY in .env file for real data.",
       );
     }
 
@@ -31,7 +31,7 @@ export class TMDBService implements IMovieService {
     // Add request logging
     this.api.interceptors.request.use((config) => {
       console.info(
-        `📡 TMDB API Request: ${config.method?.toUpperCase()} ${config.url}`
+        `📡 TMDB API Request: ${config.method?.toUpperCase()} ${config.url}`,
       );
       return config;
     });
@@ -48,7 +48,7 @@ export class TMDBService implements IMovieService {
           console.error(`❌ TMDB API Error: ${error.message}`);
         }
         throw error;
-      }
+      },
     );
   }
 
@@ -234,7 +234,7 @@ export class TMDBService implements IMovieService {
 
   async getMoviesByGenre(
     genreId: number,
-    page: number = 1
+    page: number = 1,
   ): Promise<MovieResponse> {
     // Use discover endpoint with genre filter
     return this.discoverMovies({

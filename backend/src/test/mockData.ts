@@ -68,7 +68,7 @@ export const mockRatings = [
 export const paginateMockData = <T>(
   data: T[],
   page: number = 1,
-  limit: number = 20
+  limit: number = 20,
 ) => {
   const start = (page - 1) * limit;
   const end = start + limit;

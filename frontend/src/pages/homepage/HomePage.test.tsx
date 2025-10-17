@@ -225,7 +225,7 @@ describe("HomePage", () => {
 
     observerCallback!(
       [{ isIntersecting: true } as IntersectionObserverEntry],
-      {} as IntersectionObserver
+      {} as IntersectionObserver,
     );
 
     vi.mocked(useMoviesHooks.usePopularMovies).mockReturnValue({

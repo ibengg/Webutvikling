@@ -49,7 +49,7 @@ export class AuthResolver {
   @Mutation(() => AuthResponse, { description: "User login" })
   async login(
     @Arg("email", () => String) email: string,
-    @Arg("password", () => String) password: string
+    @Arg("password", () => String) password: string,
   ): Promise<AuthResponse> {
     console.info("GraphQL Login attempt:", { email });
 
@@ -81,7 +81,7 @@ export class AuthResolver {
         email: user.email,
       },
       JWT_SECRET,
-      { expiresIn: "7d" }
+      { expiresIn: "7d" },
     );
 
     console.info("Login successful for:", email);
@@ -102,7 +102,7 @@ export class AuthResolver {
   async register(
     @Arg("email", () => String) email: string,
     @Arg("password", () => String) password: string,
-    @Arg("name", () => String, { nullable: true }) name?: string
+    @Arg("name", () => String, { nullable: true }) name?: string,
   ): Promise<AuthResponse> {
     console.info("GraphQL Registration attempt:", { email, name });
 
@@ -153,7 +153,7 @@ export class AuthResolver {
         email: newUser.email,
       },
       JWT_SECRET,
-      { expiresIn: "7d" }
+      { expiresIn: "7d" },
     );
 
     return {
@@ -197,7 +197,7 @@ export class AuthResolver {
 
   @Query(() => AuthResponse, { description: "Verify token and get user" })
   async verifyToken(
-    @Arg("token", () => String) token: string
+    @Arg("token", () => String) token: string,
   ): Promise<AuthResponse> {
     try {
       const decoded = jwt.verify(token, JWT_SECRET) as any;

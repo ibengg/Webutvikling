@@ -82,7 +82,7 @@ export const UserMovieListProvider: React.FC<{ children: React.ReactNode }> = ({
       });
       bump();
     },
-    [client]
+    [client],
   );
 
   // Avledet getStatus — kun fra cache (server er sannheten)
@@ -98,7 +98,7 @@ export const UserMovieListProvider: React.FC<{ children: React.ReactNode }> = ({
         wishlist: hit?.status === "WISHLIST",
       };
     },
-    [isAuthenticated, userId, readItems]
+    [isAuthenticated, userId, readItems],
   );
 
   // Mutasjoner
@@ -113,7 +113,7 @@ export const UserMovieListProvider: React.FC<{ children: React.ReactNode }> = ({
       const filtered = items.filter((i) => i.tmdbId !== entry.tmdbId);
       writeItems([...filtered, entry]);
     },
-    [readItems, writeItems]
+    [readItems, writeItems],
   );
 
   // Fjern i cache for tmdbId
@@ -122,7 +122,7 @@ export const UserMovieListProvider: React.FC<{ children: React.ReactNode }> = ({
       const items = readItems();
       writeItems(items.filter((i) => i.tmdbId !== tmdbId));
     },
-    [readItems, writeItems]
+    [readItems, writeItems],
   );
 
   const toggleWatched = async (id: string, on: boolean) => {
@@ -218,7 +218,7 @@ export function useUserMovieList(): UserMovieListContextType {
   const ctx = React.useContext(UserMovieListContext);
   if (!ctx) {
     throw new Error(
-      "useUserMovieList must be used within UserMovieListProvider"
+      "useUserMovieList must be used within UserMovieListProvider",
     );
   }
   return ctx;

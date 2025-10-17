@@ -36,7 +36,7 @@ describe("MovieResolver", () => {
       const result = (await executeGraphQLQuery(
         schema,
         queries.popularMovies(),
-        { page: 1 }
+        { page: 1 },
       )) as GraphQLQueryResult<PopularMoviesResponse>;
 
       expect(result.errors).toBeUndefined();
@@ -63,13 +63,13 @@ describe("MovieResolver", () => {
       const page1 = (await executeGraphQLQuery(
         schema,
         queries.popularMovies(),
-        { page: 1 }
+        { page: 1 },
       )) as GraphQLQueryResult<PopularMoviesResponse>;
 
       const page2 = (await executeGraphQLQuery(
         schema,
         queries.popularMovies(),
-        { page: 2 }
+        { page: 2 },
       )) as GraphQLQueryResult<PopularMoviesResponse>;
 
       expect(page1.data?.popularMovies.page).toBe(1);
@@ -87,7 +87,7 @@ describe("MovieResolver", () => {
       const result = (await executeGraphQLQuery(
         schema,
         queries.popularMovies(),
-        { page: 1 }
+        { page: 1 },
       )) as GraphQLQueryResult<PopularMoviesResponse>;
 
       const response = result.data?.popularMovies;
@@ -101,7 +101,7 @@ describe("MovieResolver", () => {
       const result = (await executeGraphQLQuery(
         schema,
         queries.topRatedMovies(),
-        { page: 1 }
+        { page: 1 },
       )) as GraphQLQueryResult<TopRatedMoviesResponse>;
 
       expect(result.errors).toBeUndefined();
@@ -117,7 +117,7 @@ describe("MovieResolver", () => {
       // Check that movies are sorted by vote_average
       for (let i = 0; i < response!.results.length - 1; i++) {
         expect(response!.results[i].vote_average).toBeGreaterThanOrEqual(
-          response!.results[i + 1].vote_average
+          response!.results[i + 1].vote_average,
         );
       }
     });
@@ -129,7 +129,7 @@ describe("MovieResolver", () => {
       const result = (await executeGraphQLQuery(
         schema,
         queries.searchMovies(),
-        { query: searchQuery, page: 1 }
+        { query: searchQuery, page: 1 },
       )) as GraphQLQueryResult<SearchMoviesResponse>;
 
       expect(result.errors).toBeUndefined();
@@ -145,7 +145,7 @@ describe("MovieResolver", () => {
       const result = (await executeGraphQLQuery(
         schema,
         queries.searchMovies(),
-        { query: searchQuery, page: 1 }
+        { query: searchQuery, page: 1 },
       )) as GraphQLQueryResult<SearchMoviesResponse>;
 
       expect(result.errors).toBeUndefined();
@@ -156,7 +156,7 @@ describe("MovieResolver", () => {
 
       // The Shawshank Redemption has "imprisoned" in overview
       const hasMatch = response!.results.some((movie: any) =>
-        movie.overview.toLowerCase().includes("imprisoned")
+        movie.overview.toLowerCase().includes("imprisoned"),
       );
       expect(hasMatch).toBe(true);
     });
@@ -166,7 +166,7 @@ describe("MovieResolver", () => {
       const result = (await executeGraphQLQuery(
         schema,
         queries.searchMovies(),
-        { query: "", page: 1, year }
+        { query: "", page: 1, year },
       )) as GraphQLQueryResult<SearchMoviesResponse>;
 
       expect(result.errors).toBeUndefined();
@@ -184,7 +184,7 @@ describe("MovieResolver", () => {
       const result = (await executeGraphQLQuery(
         schema,
         queries.searchMovies(),
-        { query: "NonExistentMovie12345" }
+        { query: "NonExistentMovie12345" },
       )) as GraphQLQueryResult<SearchMoviesResponse>;
 
       expect(result.errors).toBeUndefined();
@@ -199,17 +199,17 @@ describe("MovieResolver", () => {
       const upperResult = (await executeGraphQLQuery(
         schema,
         queries.searchMovies(),
-        { query: "GODFATHER" }
+        { query: "GODFATHER" },
       )) as GraphQLQueryResult<SearchMoviesResponse>;
 
       const lowerResult = (await executeGraphQLQuery(
         schema,
         queries.searchMovies(),
-        { query: "godfather" }
+        { query: "godfather" },
       )) as GraphQLQueryResult<SearchMoviesResponse>;
 
       expect(upperResult.data?.searchMovies.results.length).toBe(
-        lowerResult.data?.searchMovies.results.length
+        lowerResult.data?.searchMovies.results.length,
       );
     });
   });
@@ -220,7 +220,7 @@ describe("MovieResolver", () => {
       const result = (await executeGraphQLQuery(
         schema,
         queries.movieDetails(),
-        { id: movieId }
+        { id: movieId },
       )) as GraphQLQueryResult<MovieDetailsResponse>;
 
       expect(result.errors).toBeUndefined();
@@ -242,7 +242,7 @@ describe("MovieResolver", () => {
       const result = (await executeGraphQLQuery(
         schema,
         queries.movieDetails(),
-        { id: 99999 }
+        { id: 99999 },
       )) as GraphQLQueryResult<MovieDetailsResponse>;
 
       expect(result.errors).toBeDefined();
@@ -256,7 +256,7 @@ describe("MovieResolver", () => {
       const result = (await executeGraphQLQuery(
         schema,
         queries.moviesByGenre(),
-        { genreId, page: 1 }
+        { genreId, page: 1 },
       )) as GraphQLQueryResult<MoviesByGenreResponse>;
 
       expect(result.errors).toBeUndefined();
@@ -277,7 +277,7 @@ describe("MovieResolver", () => {
       const result = (await executeGraphQLQuery(
         schema,
         queries.moviesByGenre(),
-        { genreId, page: 1 }
+        { genreId, page: 1 },
       )) as GraphQLQueryResult<MoviesByGenreResponse>;
 
       const response = result.data?.moviesByGenre;
@@ -293,7 +293,7 @@ describe("MovieResolver", () => {
       const result = (await executeGraphQLQuery(
         schema,
         queries.moviesByGenre(),
-        { genreId: 99999, page: 1 }
+        { genreId: 99999, page: 1 },
       )) as GraphQLQueryResult<MoviesByGenreResponse>;
 
       expect(result.errors).toBeUndefined();
@@ -313,7 +313,7 @@ describe("MovieResolver", () => {
         {
           page: 1,
           voteAverageGte: minRating,
-        }
+        },
       )) as GraphQLQueryResult<DiscoverMoviesResponse>;
 
       expect(result.errors).toBeUndefined();
@@ -336,7 +336,7 @@ describe("MovieResolver", () => {
         {
           page: 1,
           sortBy: "release_date.desc",
-        }
+        },
       )) as GraphQLQueryResult<DiscoverMoviesResponse>;
 
       expect(result.errors).toBeUndefined();
@@ -363,7 +363,7 @@ describe("MovieResolver", () => {
         {
           page: 1,
           year: targetYear,
-        }
+        },
       )) as GraphQLQueryResult<DiscoverMoviesResponse>;
 
       expect(result.errors).toBeUndefined();
@@ -386,7 +386,7 @@ describe("MovieResolver", () => {
           page: 1,
           voteAverageGte: 8.0,
           sortBy: "vote_average.desc",
-        }
+        },
       )) as GraphQLQueryResult<DiscoverMoviesResponse>;
 
       expect(result.errors).toBeUndefined();
@@ -400,7 +400,7 @@ describe("MovieResolver", () => {
       // Should be sorted by rating
       for (let i = 0; i < response!.results.length - 1; i++) {
         expect(response!.results[i].vote_average).toBeGreaterThanOrEqual(
-          response!.results[i + 1].vote_average
+          response!.results[i + 1].vote_average,
         );
       }
     });
@@ -420,7 +420,7 @@ describe("MovieResolver", () => {
             }
           }
         }`,
-        { page: 1 }
+        { page: 1 },
       )) as GraphQLQueryResult<NowPlayingMoviesResponse>;
 
       expect(result.errors).toBeUndefined();
@@ -450,7 +450,7 @@ describe("MovieResolver", () => {
             }
           }
         }`,
-        { page: 1 }
+        { page: 1 },
       )) as GraphQLQueryResult<UpcomingMoviesResponse>;
 
       expect(result.errors).toBeUndefined();
@@ -470,7 +470,7 @@ describe("MovieResolver", () => {
       const result = (await executeGraphQLQuery(
         schema,
         queries.popularMovies(),
-        { page: 10 }
+        { page: 10 },
       )) as GraphQLQueryResult<PopularMoviesResponse>;
 
       expect(result.errors).toBeUndefined();
@@ -484,7 +484,7 @@ describe("MovieResolver", () => {
       const result = (await executeGraphQLQuery(
         schema,
         queries.popularMovies(),
-        { page: 1 }
+        { page: 1 },
       )) as GraphQLQueryResult<PopularMoviesResponse>;
 
       const movies = result.data?.popularMovies.results;

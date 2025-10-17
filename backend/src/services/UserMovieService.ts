@@ -20,7 +20,7 @@ export class UserMovieService {
 
   private async ensureMovie(
     tmdbId: number,
-    minimal?: { title?: string; year?: number; posterPath?: string | null }
+    minimal?: { title?: string; year?: number; posterPath?: string | null },
   ) {
     // Find if exists
     const found = await prisma.movie.findUnique({ where: { tmdbId } });
@@ -194,7 +194,7 @@ export class UserMovieService {
       review: string | null;
       watchedAt: Date | null;
       createdAt: Date;
-    }
+    },
   ): ListItem {
     return {
       tmdbId,
