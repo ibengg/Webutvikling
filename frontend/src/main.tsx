@@ -11,13 +11,13 @@ import { AuthProvider } from "./context/AuthProvider.tsx";
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ApolloProvider client={client}>
-      <AuthProvider>   
+      <AuthProvider>
         <BrowserRouter basename={import.meta.env.BASE_URL}>
           <UserMovieListProvider>
             <App />
           </UserMovieListProvider>
         </BrowserRouter>
-      </ AuthProvider> 
+      </AuthProvider>
     </ApolloProvider>
   </React.StrictMode>,
 );

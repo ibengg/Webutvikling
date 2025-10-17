@@ -9,7 +9,7 @@ import {
 import { UserMovieService, ListItem } from "../services/UserMovieService";
 
 // Update context type to match what we set in index.ts
-type CtxType = { 
+type CtxType = {
   req: { headers: Record<string, string | undefined> };
   user?: {
     id: string;
@@ -23,7 +23,9 @@ export class UserMovieResolver {
   private svc(ctx: CtxType) {
     // Check the authenticated user from JWT token
     if (!ctx.user) {
-      throw new Error("Authentication required. Please login to access your movie list.");
+      throw new Error(
+        "Authentication required. Please login to access your movie list.",
+      );
     }
     return new UserMovieService(ctx.user.id);
   }

@@ -55,7 +55,7 @@ describe("MovieDetails", () => {
 
       expect(screen.getByText("Test Movie")).toBeInTheDocument();
       expect(
-        screen.getByText("This is a test movie description")
+        screen.getByText("This is a test movie description"),
       ).toBeInTheDocument();
       expect(screen.getByText("Test Director")).toBeInTheDocument();
 
@@ -67,7 +67,7 @@ describe("MovieDetails", () => {
       expect(screen.getByText("Writer One, Writer Two")).toBeInTheDocument();
       expect(screen.getByText("Main cast")).toBeInTheDocument();
       expect(
-        screen.getByText("Actor One, Actor Two, Actor Three")
+        screen.getByText("Actor One, Actor Two, Actor Three"),
       ).toBeInTheDocument();
       expect(screen.getByText("Genres")).toBeInTheDocument();
       expect(screen.getByText("Action, Drama")).toBeInTheDocument();
@@ -87,7 +87,7 @@ describe("MovieDetails", () => {
   describe("Loading state with movieId", () => {
     it("shows loading skeleton initially", () => {
       const mockLoadMovie = vi.fn<(id: string) => Promise<MovieDetailsType>>(
-        () => new Promise(() => {})
+        () => new Promise(() => {}),
       );
 
       render(<MovieDetails movieId="12345" loadMovie={mockLoadMovie} />);
@@ -130,14 +130,14 @@ describe("MovieDetails", () => {
     it("toggles watched checkbox and calls handlers", async () => {
       const onWatchedToggle = vi.fn();
       render(
-        <MovieDetails movie={mockMovie} onWatchedToggle={onWatchedToggle} />
+        <MovieDetails movie={mockMovie} onWatchedToggle={onWatchedToggle} />,
       );
 
       const watchedCheckbox = screen.getByLabelText("Mark as watched");
       fireEvent.click(watchedCheckbox);
 
       await waitFor(() =>
-        expect(mockToggleWatched).toHaveBeenCalledWith("12345", true)
+        expect(mockToggleWatched).toHaveBeenCalledWith("12345", true),
       );
       expect(onWatchedToggle).toHaveBeenCalledWith("12345", true);
     });
@@ -148,14 +148,14 @@ describe("MovieDetails", () => {
         <MovieDetails
           movie={mockMovie}
           onWantToWatchToggle={onWantToWatchToggle}
-        />
+        />,
       );
 
       const watchlistCheckbox = screen.getByLabelText("Add to watchlist");
       fireEvent.click(watchlistCheckbox);
 
       await waitFor(() =>
-        expect(mockToggleWishlist).toHaveBeenCalledWith("12345", true)
+        expect(mockToggleWishlist).toHaveBeenCalledWith("12345", true),
       );
       expect(onWantToWatchToggle).toHaveBeenCalledWith("12345", true);
     });
@@ -163,7 +163,7 @@ describe("MovieDetails", () => {
 
   describe("Edge cases", () => {
     it("renders empty state when no movie is provided", async () => {
-      render(<MovieDetails movie={null as any} />);
+      render(<MovieDetails movie={null as never} />);
       await waitFor(() => {
         expect(screen.getByText("Ingen film funnet")).toBeInTheDocument();
         expect(screen.getByText(/Send inn/)).toBeInTheDocument();

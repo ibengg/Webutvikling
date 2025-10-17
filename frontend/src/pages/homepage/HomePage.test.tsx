@@ -20,17 +20,57 @@ mockIntersectionObserver.mockReturnValue({
 });
 window.IntersectionObserver = mockIntersectionObserver as any;
 
-const mockPopularMovies: (MoviePreview & { release_date: string; poster_path: string; vote_average: number })[] = [
-  { id: "1", title: "Popular Movie 1", year: 2023, release_date: "2023-01-15", poster_path: "/poster1.jpg", vote_average: 8.0 },
-  { id: "2", title: "Popular Movie 2", year: 2023, release_date: "2023-02-20", poster_path: "/poster2.jpg", vote_average: 7.5 },
+const mockPopularMovies: (MoviePreview & {
+  release_date: string;
+  poster_path: string;
+  vote_average: number;
+})[] = [
+  {
+    id: "1",
+    title: "Popular Movie 1",
+    year: 2023,
+    release_date: "2023-01-15",
+    poster_path: "/poster1.jpg",
+    vote_average: 8.0,
+  },
+  {
+    id: "2",
+    title: "Popular Movie 2",
+    year: 2023,
+    release_date: "2023-02-20",
+    poster_path: "/poster2.jpg",
+    vote_average: 7.5,
+  },
 ];
 
-const mockSearchResults: (MoviePreview & { release_date: string; poster_path: string; vote_average: number })[] = [
-  { id: "10", title: "Search Result 1", year: 2022, release_date: "2022-05-10", poster_path: "/search1.jpg", vote_average: 6.5 },
+const mockSearchResults: (MoviePreview & {
+  release_date: string;
+  poster_path: string;
+  vote_average: number;
+})[] = [
+  {
+    id: "10",
+    title: "Search Result 1",
+    year: 2022,
+    release_date: "2022-05-10",
+    poster_path: "/search1.jpg",
+    vote_average: 6.5,
+  },
 ];
 
-const mockGenreMovies: (MoviePreview & { release_date: string; poster_path: string; vote_average: number })[] = [
-  { id: "20", title: "Action Movie 1", year: 2021, release_date: "2021-07-20", poster_path: "/action1.jpg", vote_average: 7.8 },
+const mockGenreMovies: (MoviePreview & {
+  release_date: string;
+  poster_path: string;
+  vote_average: number;
+})[] = [
+  {
+    id: "20",
+    title: "Action Movie 1",
+    year: 2021,
+    release_date: "2021-07-20",
+    poster_path: "/action1.jpg",
+    vote_average: 7.8,
+  },
 ];
 
 describe("HomePage", () => {
@@ -122,12 +162,12 @@ describe("HomePage", () => {
     vi.useRealTimers();
 
     vi.mocked(useMoviesHooks.useMoviesByGenre).mockReturnValue({
-        fetchByGenre: mockFetchByGenre,
-        movies: mockGenreMovies,
-        loading: false,
-        totalPages: 1,
-        error: undefined,
-      });
+      fetchByGenre: mockFetchByGenre,
+      movies: mockGenreMovies,
+      loading: false,
+      totalPages: 1,
+      error: undefined,
+    });
 
     const { rerender } = render(<HomePage />);
     const dropdown = screen.getAllByRole("button", { name: /all genres/i })[0];
@@ -173,10 +213,20 @@ describe("HomePage", () => {
     const { rerender } = render(<HomePage />);
 
     const page2Movies = [
-        { id: "3", title: "Popular Movie 3", year: 2023, release_date: "2023-03-10", poster_path: "/poster3.jpg", vote_average: 7.0 },
-      ];
+      {
+        id: "3",
+        title: "Popular Movie 3",
+        year: 2023,
+        release_date: "2023-03-10",
+        poster_path: "/poster3.jpg",
+        vote_average: 7.0,
+      },
+    ];
 
-    observerCallback!([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+    observerCallback!(
+      [{ isIntersecting: true } as IntersectionObserverEntry],
+      {} as IntersectionObserver,
+    );
 
     vi.mocked(useMoviesHooks.usePopularMovies).mockReturnValue({
       movies: page2Movies,

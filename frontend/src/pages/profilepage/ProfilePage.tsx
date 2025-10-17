@@ -24,9 +24,6 @@ const ProfilePage: React.FC = () => {
   const { items } = useUserMovieList();
   const { selectedMovie, openModal, closeModal, loadMovie } = useMovieModal();
 
-  if (!isAuthenticated) return <Navigate to="/login" />;
-
-  // Real user data, with fallbacks
   const [username, setUsername] = useState(user?.name || "MovieFan");
   const [email, setEmail] = useState(user?.email || "");
   const [favoriteGenre, setFavoriteGenre] = useState("28");
@@ -34,67 +31,71 @@ const ProfilePage: React.FC = () => {
   const [emailError, setEmailError] = useState("");
   const [activeTab, setActiveTab] = useState<TabType>("saved");
 
-  // Update when user data changes (e.g., after login)
   useEffect(() => {
     if (user) {
-      setUsername(user.name || user.email?.split('@')[0] || "MovieFan");
+      setUsername(user.name || user.email?.split("@")[0] || "MovieFan");
       setEmail(user.email || "");
     }
   }, [user]);
 
-  // Categories from provider items
-  const saved   = useMemo<MyListItem[]>(() => items.filter(i => i.status === "WISHLIST"), [items]);
-  const watched = useMemo<MyListItem[]>(() => items.filter(i => i.status === "WATCHED"), [items]);
-  const rated   = useMemo<MyListItem[]>(() => items.filter(i => i.rating != null), [items]);
-
-  // Get TMDb IDs
-  const tmdbIds = useMemo<number[]>(
-    () => Array.from(new Set(items.map(i => i.tmdbId))),
-    [items]
+  const saved = useMemo<MyListItem[]>(
+    () => items.filter((i) => i.status === "WISHLIST"),
+    [items],
+  );
+  const watched = useMemo<MyListItem[]>(
+    () => items.filter((i) => i.status === "WATCHED"),
+    [items],
+  );
+  const rated = useMemo<MyListItem[]>(
+    () => items.filter((i) => i.rating != null),
+    [items],
   );
 
-  // Fetch movie data
+  const tmdbIds = useMemo<number[]>(
+    () => Array.from(new Set(items.map((i) => i.tmdbId))),
+    [items],
+  );
+
   const { fetchByIds, movies, loading: moviesLoading } = useMoviesByIds();
+
   useEffect(() => {
     if (tmdbIds.length) fetchByIds(tmdbIds);
   }, [tmdbIds, fetchByIds]);
 
-  // Index for lookup
   const byId = useMemo(() => {
     const map = new Map<number, Movie>();
     for (const m of movies) map.set(Number(m.id), m);
     return map;
   }, [movies]);
 
-  // itemToCard helper
-  const itemToCard = (i: MyListItem): MovieCardProps | null => {
-    const m = byId.get(i.tmdbId);
-    return m ? toCard(m) : null;
-  };
+  const itemToCard = useMemo(
+    () =>
+      (i: MyListItem): MovieCardProps | null => {
+        const m = byId.get(i.tmdbId);
+        return m ? toCard(m) : null;
+      },
+    [byId],
+  );
 
   const currentCards = useMemo(() => {
-    const src = activeTab === "saved" ? saved : activeTab === "watched" ? watched : rated;
+    const src =
+      activeTab === "saved" ? saved : activeTab === "watched" ? watched : rated;
     return src.map(itemToCard).filter(Boolean) as ReturnType<typeof toCard>[];
-  }, [activeTab, saved, watched, rated, byId]);
+  }, [activeTab, saved, watched, rated, itemToCard]);
 
   const validateEmail = (v: string) =>
     setEmailError(v && !v.includes("@") ? "Invalid email address" : "");
 
-  const handleSave = async () => { 
+  const handleSave = async () => {
     if (!emailError && username && email) {
-      // TODO: Add API call to update user profile in database
-      // Placeholder, we just close the form for now
       setIsEditing(false);
-      
-      // TODO:
-      // await api.updateProfile({ name: username, email, favoriteGenre });
+      // TODO: api.updateProfile({ name: username, email, favoriteGenre });
     }
   };
 
   const handleCancel = () => {
     setIsEditing(false);
-    // Reset to current user data
-    setUsername(user?.name || user?.email?.split('@')[0] || "MovieFan");
+    setUsername(user?.name || user?.email?.split("@")[0] || "MovieFan");
     setEmail(user?.email || "");
     setFavoriteGenre("28");
     setEmailError("");
@@ -102,13 +103,20 @@ const ProfilePage: React.FC = () => {
 
   const busy = moviesLoading;
 
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+
   return (
     <div className="profile-page">
       <div className="profile-hero">
         <div className="profile-hero-info">
           <h1>{username}</h1>
           <p>{email}</p>
-          <BasicButton onClick={() => setIsEditing(!isEditing)} variant="primary" size="small" className="edit-profile-btn">
+          <BasicButton
+            onClick={() => setIsEditing(!isEditing)}
+            variant="primary"
+            size="small"
+            className="edit-profile-btn"
+          >
             {isEditing ? "Cancel" : "Edit Profile"}
           </BasicButton>
         </div>
@@ -133,14 +141,31 @@ const ProfilePage: React.FC = () => {
         <div className="edit-profile-section">
           <h2>Edit Profile</h2>
           <div className="profile-form">
-            <InputField value={username} onChange={setUsername} label="Username" required />
-            <InputField value={email} onChange={setEmail} onBlur={validateEmail} type="email" label="E-mail" required error={emailError}/>
+            <InputField
+              value={username}
+              onChange={setUsername}
+              label="Username"
+              required
+            />
+            <InputField
+              value={email}
+              onChange={setEmail}
+              onBlur={validateEmail}
+              type="email"
+              label="E-mail"
+              required
+              error={emailError}
+            />
             <BasicDropdown
               options={[
-                { value: "28", label: "Action" }, { value: "12", label: "Adventure" },
-                { value: "16", label: "Animation" }, { value: "35", label: "Comedy" },
-                { value: "18", label: "Drama" }, { value: "27", label: "Horror" },
-                { value: "10749", label: "Romance" }, { value: "878", label: "Science Fiction" },
+                { value: "28", label: "Action" },
+                { value: "12", label: "Adventure" },
+                { value: "16", label: "Animation" },
+                { value: "35", label: "Comedy" },
+                { value: "18", label: "Drama" },
+                { value: "27", label: "Horror" },
+                { value: "10749", label: "Romance" },
+                { value: "878", label: "Science Fiction" },
               ]}
               value={favoriteGenre}
               onChange={setFavoriteGenre}
@@ -148,17 +173,40 @@ const ProfilePage: React.FC = () => {
               className="genre-dropdown"
             />
             <div className="profile-actions">
-              <BasicButton onClick={handleSave} variant="primary" size="medium">Save Changes</BasicButton>
-              <BasicButton onClick={handleCancel} variant="primary" size="medium">Cancel</BasicButton>
+              <BasicButton onClick={handleSave} variant="primary" size="medium">
+                Save Changes
+              </BasicButton>
+              <BasicButton
+                onClick={handleCancel}
+                variant="primary"
+                size="medium"
+              >
+                Cancel
+              </BasicButton>
             </div>
           </div>
         </div>
       )}
 
       <div className="tab-navigation">
-        <button className={`tab-button ${activeTab === "saved" ? "tab-button--active" : ""}`} onClick={() => setActiveTab("saved")}>Saved</button>
-        <button className={`tab-button ${activeTab === "watched" ? "tab-button--active" : ""}`} onClick={() => setActiveTab("watched")}>Watched</button>
-        <button className={`tab-button ${activeTab === "rated" ? "tab-button--active" : ""}`} onClick={() => setActiveTab("rated")}>Rated</button>
+        <button
+          className={`tab-button ${activeTab === "saved" ? "tab-button--active" : ""}`}
+          onClick={() => setActiveTab("saved")}
+        >
+          Saved
+        </button>
+        <button
+          className={`tab-button ${activeTab === "watched" ? "tab-button--active" : ""}`}
+          onClick={() => setActiveTab("watched")}
+        >
+          Watched
+        </button>
+        <button
+          className={`tab-button ${activeTab === "rated" ? "tab-button--active" : ""}`}
+          onClick={() => setActiveTab("rated")}
+        >
+          Rated
+        </button>
       </div>
 
       <div className="movies-section">
@@ -166,14 +214,21 @@ const ProfilePage: React.FC = () => {
           <p className="no-movies">Loading your movies…</p>
         ) : currentCards.length > 0 ? (
           <div className="movie-grid">
-            <MovieCardsWithActions items={currentCards} onCardClick={openModal} />
+            <MovieCardsWithActions
+              items={currentCards}
+              onCardClick={openModal}
+            />
           </div>
         ) : (
           <p className="no-movies">No movies in this category yet.</p>
         )}
       </div>
 
-      <ModalLayout open={!!selectedMovie} onClose={closeModal} ariaLabel="Movie Details">
+      <ModalLayout
+        open={!!selectedMovie}
+        onClose={closeModal}
+        ariaLabel="Movie Details"
+      >
         {selectedMovie && (
           <MovieDetails
             key={selectedMovie}

@@ -37,13 +37,12 @@ export class UserMovieService {
       m = null;
     }
 
-    const title =
-      m?.title ?? minimal?.title ?? `TMDb ${tmdbId}`;
+    const title = m?.title ?? minimal?.title ?? `TMDb ${tmdbId}`;
     const year =
       typeof m?.release_date === "string" && m.release_date
         ? new Date(m.release_date).getFullYear()
-        : minimal?.year ?? null;
-    const posterPath = (m?.poster_path ?? minimal?.posterPath) ?? null;
+        : (minimal?.year ?? null);
+    const posterPath = m?.poster_path ?? minimal?.posterPath ?? null;
 
     // Upsert ensures no race conditions if two requests hit simultaneously
     return prisma.movie.upsert({
@@ -56,8 +55,8 @@ export class UserMovieService {
   /** Add to list (WATCHED or WISHLIST) – upserts Movie automatically */
   async addToList(tmdbId: number, status: "WATCHED" | "WISHLIST") {
     // Verify user exists (throws if not)
-    const user = await prisma.user.findUnique({ 
-      where: { id: this.userId } 
+    const user = await prisma.user.findUnique({
+      where: { id: this.userId },
     });
     if (!user) {
       throw new Error("User not found");
@@ -81,8 +80,8 @@ export class UserMovieService {
   /** Mark as watched – creates Movie if needed, sets watchedAt */
   async moveToWatched(tmdbId: number, watchedAt?: string) {
     // Verify user exists
-    const user = await prisma.user.findUnique({ 
-      where: { id: this.userId } 
+    const user = await prisma.user.findUnique({
+      where: { id: this.userId },
     });
     if (!user) {
       throw new Error("User not found");
@@ -112,8 +111,8 @@ export class UserMovieService {
     if (rating < 0 || rating > 10) throw new Error("Rating must be 0–10");
 
     // Verify user exists
-    const user = await prisma.user.findUnique({ 
-      where: { id: this.userId } 
+    const user = await prisma.user.findUnique({
+      where: { id: this.userId },
     });
     if (!user) {
       throw new Error("User not found");
@@ -156,8 +155,8 @@ export class UserMovieService {
     cursor?: string;
   }) {
     // Verify user exists
-    const user = await prisma.user.findUnique({ 
-      where: { id: this.userId } 
+    const user = await prisma.user.findUnique({
+      where: { id: this.userId },
     });
     if (!user) {
       throw new Error("User not found");

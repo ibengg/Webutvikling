@@ -10,11 +10,11 @@ process.env.PORT = "4000";
 
 // Global setup
 beforeAll(() => {
-  console.info("🧪 Starting test suite...");
+  console.info("Starting test suite...");
 });
 
 afterAll(() => {
-  console.info("✅ Test suite completed");
+  console.info("Test suite completed");
 });
 
 // Reset mocks before each test

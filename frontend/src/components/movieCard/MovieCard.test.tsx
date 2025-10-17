@@ -25,7 +25,7 @@ describe("MovieCard", () => {
       const img = screen.getByRole("img", { name: "Inception" });
       expect(img).toHaveAttribute(
         "src",
-        "https://image.tmdb.org/t/p/w500inception-cover.jpg"
+        "https://image.tmdb.org/t/p/w500inception-cover.jpg",
       );
       expect(img).toHaveAttribute("alt", "Inception");
       expect(img).toHaveAttribute("loading", "lazy");
@@ -48,7 +48,7 @@ describe("MovieCard", () => {
       const heading = screen.getByRole("heading", { level: 3 });
       expect(heading).toHaveAttribute(
         "title",
-        "Interstellarrrrrrrrrrrrrrrrrrrrrrrrrrrrrr (2010)"
+        "Interstellarrrrrrrrrrrrrrrrrrrrrrrrrrrrrr (2010)",
       );
     });
   });
@@ -185,7 +185,7 @@ describe("MovieCard", () => {
       render(<MovieCard {...specialProps} />);
 
       expect(
-        screen.getByText("Mission: Impossible – Dead Reckoning Part One")
+        screen.getByText("Mission: Impossible – Dead Reckoning Part One"),
       ).toBeInTheDocument();
     });
   });
@@ -200,7 +200,7 @@ describe("MovieCard", () => {
           <button>Previous Element</button>
           <MovieCard {...defaultProps} onClick={handleClick} />
           <button>Next Element</button>
-        </div>
+        </div>,
       );
 
       const previousButton = screen.getByText("Previous Element");

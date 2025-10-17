@@ -62,11 +62,11 @@ const MovieCard: React.FC<MovieCardProps> = ({
   const handleKeyDown: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
     if (e.key === "ArrowRight") {
       e.preventDefault();
-      const next = (e.currentTarget.nextElementSibling as HTMLElement | null);
+      const next = e.currentTarget.nextElementSibling as HTMLElement | null;
       next?.focus();
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
-      const prev = (e.currentTarget.previousElementSibling as HTMLElement | null);
+      const prev = e.currentTarget.previousElementSibling as HTMLElement | null;
       prev?.focus();
     } else if ((e.key === "Enter" || e.key === " ") && onClick) {
       e.preventDefault();

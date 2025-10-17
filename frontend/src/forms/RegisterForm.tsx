@@ -54,16 +54,16 @@ const RegisterForm: React.FC = () => {
 
     try {
       // Call the registration API
-      const response = await api.register({ 
-        email, 
-        password, 
-        name 
+      const response = await api.register({
+        email,
+        password,
+        name,
       });
-      
+
       // Update auth context with token and user
       login(response.token, response.user.id);
       setUser(response.user);
-      
+
       // Navigate to user page
       navigate("/user");
     } catch (err) {
@@ -78,11 +78,14 @@ const RegisterForm: React.FC = () => {
       <h2 className="form-title">Register</h2>
       <form onSubmit={handleRegister} className="form">
         {error && (
-          <div style={{ color: 'red', marginBottom: '1rem' }} data-testid="error-message">
+          <div
+            style={{ color: "red", marginBottom: "1rem" }}
+            data-testid="error-message"
+          >
             {error}
           </div>
         )}
-        
+
         <label htmlFor="name" className="form-label">
           Name
         </label>
@@ -135,9 +138,9 @@ const RegisterForm: React.FC = () => {
           disabled={loading}
         />
 
-        <div style={{ fontSize: '0.9rem', color: '#666', marginTop: '0.5rem' }}>
+        <div style={{ fontSize: "0.9rem", color: "#666", marginTop: "0.5rem" }}>
           Password requirements:
-          <ul style={{ marginTop: '0.5rem', paddingLeft: '1.5rem' }}>
+          <ul style={{ marginTop: "0.5rem", paddingLeft: "1.5rem" }}>
             <li>At least 8 characters</li>
             <li>One uppercase letter (A-Z)</li>
             <li>One lowercase letter (a-z)</li>

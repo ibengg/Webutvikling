@@ -1,67 +1,65 @@
 // backend/src/controllers/authController.ts
-import { Request, Response } from 'express';
-import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
-import { prisma } from '../db/prisma';
+import { Request, Response } from "express";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import { prisma } from "../db/prisma";
 
-// JWT secret ( env variable later)
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-this';
+const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-this";
 
-console.log('🔐 Auth Controller Initialized');
-console.log('   Test user: test@example.com');
-console.log('   Test password: Test1234!');
+console.info("🔐 Auth Controller Initialized");
+console.info("   Test user: test@example.com");
+console.info("   Test password: Test1234!");
 
 export const authController = {
-  
   // Login endpoint
   async login(req: Request, res: Response) {
     try {
       const { email, password } = req.body;
 
-      console.log('Login attempt:', { email});
+      console.info("Login attempt:", { email });
 
       // Validate input
       if (!email || !password) {
         return res.status(400).json({
-          error: 'Email and password are required'
+          error: "Email and password are required",
         });
       }
 
       // Find user in mock database
       const user = await prisma.user.findUnique({
         where: {
-          email: email.toLowerCase()
-        }
+          email: email.toLowerCase(),
+        },
       });
-      
+
       if (!user) {
-        console.log('User not found:', email);
+        console.info("User not found:", email);
         return res.status(401).json({
-          error: 'Invalid email or password'
+          error: "Invalid email or password",
         });
       }
 
       // Verify password
       const isValidPassword = await bcrypt.compare(password, user.password);
-      console.log('Password verification:', { isValid: isValidPassword });
-      
+      console.info("Password verification:", { isValid: isValidPassword });
+
       if (!isValidPassword) {
         return res.status(401).json({
-          error: 'Invalid email or password'
+          error: "Invalid email or password",
         });
       }
 
       // Generate JWT token
       const token = jwt.sign(
-        { 
-          userId: user.id, 
-          email: user.email 
+        {
+          userId: user.id,
+          email: user.email,
         },
         JWT_SECRET,
-        { expiresIn: '7d' }
+        { expiresIn: "7d" },
       );
 
-      console.log('Login successful for:', email);
+      console.info("Login successful for:", email);
 
       // Return success response
       return res.json({
@@ -71,14 +69,13 @@ export const authController = {
           id: user.id,
           email: user.email,
           name: user.name,
-          createdAt: user.createdAt
-        }
+          createdAt: user.createdAt,
+        },
       });
-
     } catch (error) {
-      console.error('Login error:', error);
+      console.error("Login error:", error);
       return res.status(500).json({
-        error: 'Internal server error'
+        error: "Internal server error",
       });
     }
   },
@@ -88,12 +85,12 @@ export const authController = {
     try {
       const { email, password, name } = req.body;
 
-      console.log('Registration attempt:', { email, name });
+      console.info("Registration attempt:", { email, name });
 
       // Validate input
       if (!email || !password) {
         return res.status(400).json({
-          error: 'Email and password are required'
+          error: "Email and password are required",
         });
       }
 
@@ -101,22 +98,21 @@ export const authController = {
       const passwordValidation = validatePassword(password);
       if (passwordValidation !== null) {
         return res.status(400).json({
-          error: passwordValidation
+          error: passwordValidation,
         });
       }
-
 
       const normalizedEmail = email.toLowerCase();
 
       // Check if user already exists
       const existingUser = await prisma.user.findUnique({
-        where: {email: normalizedEmail}
-      })
+        where: { email: normalizedEmail },
+      });
 
       if (existingUser) {
-        console.log('User already exists:', email);
+        console.info("User already exists:", email);
         return res.status(409).json({
-          error: 'User with this email already exists'
+          error: "User with this email already exists",
         });
       }
 
@@ -128,20 +124,24 @@ export const authController = {
         data: {
           email: normalizedEmail,
           password: hashedPassword,
-          name: name || email.split('@')[0]
-        }
+          name: name || email.split("@")[0],
+        },
       });
 
-      console.log('New user registered:', { id: newUser.id, email: newUser.email, name: newUser.name });
+      console.info("New user registered:", {
+        id: newUser.id,
+        email: newUser.email,
+        name: newUser.name,
+      });
 
       // Generate JWT token
       const token = jwt.sign(
-        { 
-          userId: newUser.id, 
-          email: newUser.email 
+        {
+          userId: newUser.id,
+          email: newUser.email,
         },
         JWT_SECRET,
-        { expiresIn: '7d' }
+        { expiresIn: "7d" },
       );
 
       // Return success response
@@ -151,14 +151,13 @@ export const authController = {
         user: {
           id: newUser.id,
           email: newUser.email,
-          name: newUser.name
-        }
+          name: newUser.name,
+        },
       });
-
     } catch (error) {
-      console.error('Register error:', error);
+      console.error("Register error:", error);
       return res.status(500).json({
-        error: 'Internal server error'
+        error: "Internal server error",
       });
     }
   },
@@ -167,25 +166,25 @@ export const authController = {
   async verify(req: Request, res: Response) {
     try {
       const authHeader = req.headers.authorization;
-      
-      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+
+      if (!authHeader || !authHeader.startsWith("Bearer ")) {
         return res.status(401).json({
-          error: 'No token provided'
+          error: "No token provided",
         });
       }
 
       const token = authHeader.substring(7);
-      
+
       try {
         const decoded = jwt.verify(token, JWT_SECRET) as any;
 
         const user = await prisma.user.findUnique({
-          where: {id: decoded.userId}
-        })
-        
+          where: { id: decoded.userId },
+        });
+
         if (!user) {
           return res.status(401).json({
-            error: 'Invalid token - user not found'
+            error: "Invalid token - user not found",
           });
         }
 
@@ -195,19 +194,19 @@ export const authController = {
             id: user.id,
             email: user.email,
             name: user.name,
-            createdAt: user.createdAt
-          }
+            createdAt: user.createdAt,
+          },
         });
       } catch (error) {
+        console.error("error:", error);
         return res.status(401).json({
-          error: 'Invalid or expired token'
+          error: "Invalid or expired token",
         });
       }
-
     } catch (error) {
-      console.error('Verify error:', error);
+      console.error("Verify error:", error);
       return res.status(500).json({
-        error: 'Internal server error'
+        error: "Internal server error",
       });
     }
   },
@@ -215,51 +214,51 @@ export const authController = {
   async profile(req: Request, res: Response) {
     try {
       const authHeader = req.headers.authorization;
-      
-      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+
+      if (!authHeader || !authHeader.startsWith("Bearer ")) {
         return res.status(401).json({
-          error: 'No token provided'
+          error: "No token provided",
         });
       }
 
       const token = authHeader.substring(7);
       const decoded = jwt.verify(token, JWT_SECRET) as any;
-      
+
       // Get user with movie counts
       const user = await prisma.user.findUnique({
         where: { id: decoded.userId },
         include: {
           _count: {
             select: {
-              movies: true
-            }
+              movies: true,
+            },
           },
           movies: {
             take: 5,
-            orderBy: { createdAt: 'desc' },
+            orderBy: { createdAt: "desc" },
             include: {
-              movie: true
-            }
-          }
-        }
+              movie: true,
+            },
+          },
+        },
       });
-      
+
       if (!user) {
         return res.status(404).json({
-          error: 'User not found'
+          error: "User not found",
         });
       }
 
       // Count movies by status
       const movieStats = await prisma.userMovie.groupBy({
-        by: ['status'],
+        by: ["status"],
         where: { userId: user.id },
-        _count: true
+        _count: true,
       });
 
       const stats = {
-        watched: movieStats.find(s => s.status === 'WATCHED')?._count || 0,
-        wishlist: movieStats.find(s => s.status === 'WISHLIST')?._count || 0
+        watched: movieStats.find((s) => s.status === "WATCHED")?._count || 0,
+        wishlist: movieStats.find((s) => s.status === "WISHLIST")?._count || 0,
       };
 
       return res.json({
@@ -268,47 +267,45 @@ export const authController = {
           email: user.email,
           name: user.name,
           createdAt: user.createdAt,
-          totalMovies: user._count.movies
+          totalMovies: user._count.movies,
         },
         stats,
-        recentMovies: user.movies.map(um => ({
+        recentMovies: user.movies.map((um) => ({
           tmdbId: um.movie.tmdbId,
           title: um.movie.title,
           status: um.status,
-          addedAt: um.createdAt
-        }))
+          addedAt: um.createdAt,
+        })),
       });
-
     } catch (error) {
-      console.error('Profile error:', error);
-      
+      console.error("Profile error:", error);
+
       if (error instanceof jwt.JsonWebTokenError) {
         return res.status(401).json({
-          error: 'Invalid token'
+          error: "Invalid token",
         });
       }
-      
+
       return res.status(500).json({
-        error: 'Internal server error'
+        error: "Internal server error",
       });
     }
-  }
-  
+  },
 };
 
 // Password validation helper matches our frontend
 function validatePassword(password: string): string | null {
   if (password.length < 8) {
-    return 'Password must be at least 8 characters long';
+    return "Password must be at least 8 characters long";
   }
   if (!/[A-Z]/.test(password)) {
-    return 'Password must contain at least one uppercase letter';
+    return "Password must contain at least one uppercase letter";
   }
   if (!/[a-z]/.test(password)) {
-    return 'Password must contain at least one lowercase letter';
+    return "Password must contain at least one lowercase letter";
   }
   if (!/[\d!@#$%^&*(),.?":{}|<>]/.test(password)) {
-    return 'Password must contain at least one number or special character';
+    return "Password must contain at least one number or special character";
   }
   return null;
 }

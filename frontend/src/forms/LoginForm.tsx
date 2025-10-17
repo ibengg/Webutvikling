@@ -1,4 +1,4 @@
-// frontend/src/forms/LoginForm.tsx 
+// frontend/src/forms/LoginForm.tsx
 
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -26,12 +26,12 @@ const LoginForm: React.FC = () => {
 
       // Call GraphQL mutation for auth
       const response = await api.login({ email, password });
-      
+
       // Update auth context with token AND userId
       if (response.token && response.user) {
         login(response.token, response.user.id); // IMPORTANT: Pass user.id as second param
         setUser(response.user);
-        
+
         navigate("/user");
       } else {
         throw new Error("Invalid response from server");
@@ -48,11 +48,14 @@ const LoginForm: React.FC = () => {
       <h2 className="form-title">Login</h2>
       <form onSubmit={handleLogin} className="form">
         {error && (
-          <div style={{ color: 'red', marginBottom: '1rem' }} data-testid="error-message">
+          <div
+            style={{ color: "red", marginBottom: "1rem" }}
+            data-testid="error-message"
+          >
             {error}
           </div>
         )}
-        
+
         <label htmlFor="email" className="form-label">
           Email
         </label>
@@ -83,9 +86,12 @@ const LoginForm: React.FC = () => {
           {loading ? "Logging in..." : "Login"}
         </button>
       </form>
-      
+
       <p className="form-footer">
-        New user? <Link to="/register" className="form-link">Register here</Link>
+        New user?{" "}
+        <Link to="/register" className="form-link">
+          Register here
+        </Link>
       </p>
     </div>
   );

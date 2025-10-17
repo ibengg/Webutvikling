@@ -1,46 +1,46 @@
 // backend/prisma/seed.ts
 
-import { PrismaClient } from '@prisma/client';
-import bcrypt from 'bcryptjs';
+import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Starting seed...');
+  console.info("🌱 Starting seed...");
 
   // Create a test user
-  const testPassword = await bcrypt.hash('Test1234!', 10);
-  
+  const testPassword = await bcrypt.hash("Test1234!", 10);
+
   const testUser = await prisma.user.upsert({
-    where: { email: 'test@example.com' },
+    where: { email: "test@example.com" },
     update: {
       password: testPassword, // Update password if user exists
     },
     create: {
-      email: 'test@example.com',
+      email: "test@example.com",
       password: testPassword,
-      name: 'Test User',
+      name: "Test User",
     },
   });
 
-  console.log('Created test user:', testUser);
+  console.info("Created test user:", testUser);
 
   // Create another test user
-  const demoPassword = await bcrypt.hash('Demo1234!', 10);
-  
+  const demoPassword = await bcrypt.hash("Demo1234!", 10);
+
   const demoUser = await prisma.user.upsert({
-    where: { email: 'demo@example.com' },
+    where: { email: "demo@example.com" },
     update: {
       password: demoPassword, // Update password if user exists
     },
     create: {
-      email: 'demo@example.com',
+      email: "demo@example.com",
       password: demoPassword,
-      name: 'Demo User',
+      name: "Demo User",
     },
   });
 
-  console.log('Created demo user:', demoUser);
+  console.info("Created demo user:", demoUser);
 
   // Optionally, add some movies for the test user
   const movie1 = await prisma.movie.upsert({
@@ -48,9 +48,9 @@ async function main() {
     update: {},
     create: {
       tmdbId: 550,
-      title: 'Fight Club',
+      title: "Fight Club",
       year: 1999,
-      posterPath: '/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg',
+      posterPath: "/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg",
     },
   });
 
@@ -59,9 +59,9 @@ async function main() {
     update: {},
     create: {
       tmdbId: 155,
-      title: 'The Dark Knight',
+      title: "The Dark Knight",
       year: 2008,
-      posterPath: '/qJ2tW6WMUDux911r6m7haRef0WH.jpg',
+      posterPath: "/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
     },
   });
 
@@ -77,10 +77,10 @@ async function main() {
     create: {
       userId: testUser.id,
       movieId: movie1.id,
-      status: 'WATCHED',
+      status: "WATCHED",
       rating: 5,
-      review: 'Amazing movie!',
-      watchedAt: new Date('2024-01-15'),
+      review: "Amazing movie!",
+      watchedAt: new Date("2024-01-15"),
     },
   });
 
@@ -95,19 +95,19 @@ async function main() {
     create: {
       userId: testUser.id,
       movieId: movie2.id,
-      status: 'WISHLIST',
+      status: "WISHLIST",
     },
   });
 
-  console.log('✅ Seed completed!');
-  console.log('Test accounts:');
-  console.log('  Email: test@example.com, Password: Test1234!');
-  console.log('  Email: demo@example.com, Password: Demo1234!');
+  console.info("✅ Seed completed!");
+  console.info("Test accounts:");
+  console.info("  Email: test@example.com, Password: Test1234!");
+  console.info("  Email: demo@example.com, Password: Demo1234!");
 }
 
 main()
   .catch((e) => {
-    console.error('Seed error:', e);
+    console.error("Seed error:", e);
     process.exit(1);
   })
   .finally(async () => {
