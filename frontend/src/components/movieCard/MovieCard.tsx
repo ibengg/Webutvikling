@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import FallbackCover from "../fallbackCover/FallbackCover";
 import "./movieCard.css";
 
 export type MovieCardProps = {
@@ -12,9 +13,6 @@ export type MovieCardProps = {
   onWatchedToggle?: (id: string, watched: boolean) => void;
   onWantToWatchToggle?: (id: string, wantToWatch: boolean) => void;
 };
-
-const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
-const PLACEHOLDER = "https://via.placeholder.com/500x750?text=No+Image";
 
 const MovieCard: React.FC<MovieCardProps> = ({
   id,
@@ -35,11 +33,6 @@ const MovieCard: React.FC<MovieCardProps> = ({
     setLocalWatched(watched);
     setLocalWantToWatch(wantToWatch);
   }, [watched, wantToWatch]);
-
-  const resolveCover = (c?: string | null) => {
-    if (!c) return PLACEHOLDER;
-    return c.startsWith("http") ? c : `${TMDB_IMG}${c}`;
-  };
 
   const handleWatchedChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.stopPropagation();
@@ -88,11 +81,10 @@ const MovieCard: React.FC<MovieCardProps> = ({
         : {})}
     >
       <div className="movie-poster-wrapper">
-        <img
-          src={resolveCover(cover)}
-          alt={title}
+        <FallbackCover
+          src={cover ?? null}
+          alt={`${title} cover`}
           className="movie-poster"
-          loading="lazy"
         />
         <div
           className="movie-checkboxes"
