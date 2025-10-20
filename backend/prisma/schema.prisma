@@ -20,6 +20,22 @@ model User {
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
   movies    UserMovie[]
+
+  followers UserFollows[] @relation("Followers")
+  following UserFollows[] @relation("Following")
+}
+
+model UserFollows {
+  followerID  String
+  followingID String
+  createdAt   DateTime   @default(now())
+
+  follower    User     @relation("Followers", fields: [followerID], references: [id])
+  following   User     @relation("Following", fields: [followingID], references: [id])
+
+  @@id([followerID, followingID]) // Composite primary key
+  @@index([followingID])
+  @@index([followerID])
 }
 
 model Movie {
