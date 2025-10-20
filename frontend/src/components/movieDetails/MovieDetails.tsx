@@ -3,6 +3,7 @@ import "./movieDetails.css";
 import type { MovieDetails as MovieDetailsType } from "../../types/movie";
 import { EMPTY_MOVIE_DETAILS } from "../../types/movie";
 import { useUserMovieList } from "../../context/UserMovieListProvider";
+import FallbackCover from "../fallbackCover/FallbackCover";
 
 type MovieDetailsProps =
   | {
@@ -108,17 +109,17 @@ export default function MovieDetails(props: MovieDetailsProps) {
   const handleWatchedToggle = async () => {
     if (!currentId) return;
     const newValue = !localWatched;
-    setLocalWatched(newValue); // optimistic UI
-    await toggleWatched(currentId, newValue); // context -> backend + persist
-    props.onWatchedToggle?.(currentId, newValue); // legacy
+    setLocalWatched(newValue);
+    await toggleWatched(currentId, newValue);
+    props.onWatchedToggle?.(currentId, newValue);
   };
 
   const handleWantToWatchToggle = async () => {
     if (!currentId) return;
     const newValue = !localWantToWatch;
-    setLocalWantToWatch(newValue); // optimistic UI
-    await toggleWishlist(currentId, newValue); // context -> backend + persist
-    props.onWantToWatchToggle?.(currentId, newValue); // legacy
+    setLocalWantToWatch(newValue);
+    await toggleWishlist(currentId, newValue);
+    props.onWantToWatchToggle?.(currentId, newValue);
   };
 
   if (loading) {
@@ -181,17 +182,11 @@ export default function MovieDetails(props: MovieDetailsProps) {
     <article className="details-container">
       <div className="movie-header">
         <div className="movie-poster-wrapper">
-          {movie.cover ? (
-            <img
-              src={movie.cover}
-              alt={`${movie.title} cover`}
-              className="movie-poster"
-              loading="lazy"
-            />
-          ) : (
-            <div className="poster-fallback" aria-hidden />
-          )}
-
+          <FallbackCover
+            src={movie.cover ?? null}
+            alt={`${movie.title} cover`}
+            className="movie-poster"
+          />
           <div className="movie-checkboxes">
             <label className="movie-checkbox-label">
               <input
