@@ -1,7 +1,6 @@
-// src/resolvers/userResolver.ts
 import { Resolver, Query, Mutation, Arg } from "type-graphql";
 import { userController } from "../controllers/userController";
-import { User } from "../models/User"; // Assuming you have a User GraphQL model
+import { User } from "../models/User";
 
 @Resolver()
 export class UserResolver {

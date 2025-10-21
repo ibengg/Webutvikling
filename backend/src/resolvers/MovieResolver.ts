@@ -1,4 +1,3 @@
-// backend/src/resolvers/MovieResolver.ts
 import { Resolver, Query, Arg, Int, Float } from "type-graphql";
 import { MovieResponse, MovieDetails } from "../models/Movie";
 import { TMDBService } from "../services/TMDBService";

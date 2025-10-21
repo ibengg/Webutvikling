@@ -1,4 +1,3 @@
-// backend/src/resolvers/AuthResolver.ts
 import {
   Resolver,
   Mutation,

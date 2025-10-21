@@ -1,4 +1,3 @@
-// src/models/User.ts
 import { ObjectType, Field, ID } from "type-graphql";
 
 @ObjectType()

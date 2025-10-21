@@ -1,4 +1,3 @@
-// src/models/UserMovie.ts
 import { ObjectType, Field, Int, registerEnumType } from "type-graphql";
 
 export enum UserMovieStatusGQL {

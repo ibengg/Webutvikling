@@ -1,4 +1,3 @@
-// backend/src/controllers/authController.ts
 import { prisma } from "../db/prisma";
 
 export const userController = {

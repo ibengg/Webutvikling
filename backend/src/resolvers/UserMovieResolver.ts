@@ -1,5 +1,3 @@
-// backend/src/resolvers/UserMovieResolver.ts
-
 import { Resolver, Query, Mutation, Arg, Ctx, Int } from "type-graphql";
 import {
   UserMovieConnection,
