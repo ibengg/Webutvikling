@@ -1,5 +1,4 @@
-// backend/src/index.ts - Add AuthResolver to resolvers array
-
+// backend/src/index.ts
 import "reflect-metadata";
 import "dotenv/config";
 import express from "express";
@@ -10,7 +9,8 @@ import { SampleResolver } from "./resolvers/SampleResolver";
 import { MovieResolver } from "./resolvers/MovieResolver";
 import { UserMovieResolver } from "./resolvers/UserMovieResolver";
 import { MoviesByTmdbIdsResolver } from "./resolvers/MoviesByTmdbIdsResolver";
-import { AuthResolver } from "./resolvers/AuthResolver"; // ADD THIS
+import { AuthResolver } from "./resolvers/AuthResolver";
+import { UserResolver } from "./resolvers/UserResolver";
 import cors from "cors";
 import { json } from "body-parser";
 import jwt from "jsonwebtoken";
@@ -56,14 +56,15 @@ async function startServer() {
     });
   });
 
-  // Build GraphQL schema - ADD AuthResolver HERE
+  // Build GraphQL schema
   const schema = await buildSchema({
     resolvers: [
-      AuthResolver, // ADD THIS
+      AuthResolver,
       SampleResolver,
       MovieResolver,
       UserMovieResolver,
       MoviesByTmdbIdsResolver,
+      UserResolver
     ],
     validate: false,
   });

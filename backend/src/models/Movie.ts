@@ -1,4 +1,3 @@
-// src/models/Movie.ts
 import { ObjectType, Field, ID, Float, Int } from "type-graphql";
 
 @ObjectType()

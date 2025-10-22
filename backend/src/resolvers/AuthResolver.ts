@@ -1,5 +1,3 @@
-// backend/src/resolvers/AuthResolver.ts
-
 import {
   Resolver,
   Mutation,
@@ -8,30 +6,15 @@ import {
   Ctx,
   ObjectType,
   Field,
-  ID,
 } from "type-graphql";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { prisma } from "../db/prisma";
+import { User } from "../models/User";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-this";
 
 // Define GraphQL types for auth
-@ObjectType()
-class User {
-  @Field(() => ID)
-  id!: string;
-
-  @Field(() => String)
-  email!: string;
-
-  @Field(() => String, { nullable: true })
-  name?: string | null;
-
-  @Field(() => Date)
-  createdAt!: Date;
-}
-
 @ObjectType()
 class AuthResponse {
   @Field(() => Boolean)
