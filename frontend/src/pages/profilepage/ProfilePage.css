@@ -16,12 +16,12 @@
   border-radius: calc(var(--border-radius) * 2);
   padding: 1.7rem;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
   gap: 2rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   position: relative;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .profile-avatar {
@@ -34,14 +34,14 @@
 }
 
 .profile-hero-info h1 {
-  font-size: 1.5rem;
-  font-weight: bold;
+  font-size: 2rem;
+  font-weight: 700;
   color: var(--color-primary);
   margin-bottom: 0.5rem;
 }
 
 .profile-hero-info p {
-  font-size: 0.8rem;
+  font-size: 1rem;
   color: var(--color-text-secondary);
 }
 
@@ -87,20 +87,23 @@
 }
 
 .stats-container {
+  flex: 2;
   display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
+  justify-content: space-evenly;
+  align-items: center;
   gap: 1rem;
   min-width: 200px;
+  flex-wrap: nowrap;
 }
 
 .stat-card {
   background-color: var(--color-card-background);
-  border-radius: 12px;
-  padding: 1rem 1.5rem;
+  border-radius: calc(var(--border-radius) * 2);
+  padding: 1rem 1rem;
   text-align: center;
   border: 1px solid var(--color-primary);
   box-shadow: none;
+  width: 25%;
   min-width: 100px;
   flex: 0 1 auto;
 }
@@ -184,6 +187,11 @@
   padding: 4rem;
   background-color: var(--color-card-background);
   border-radius: 12px;
+}
+
+.profile-back {
+  width: 100%;
+  align-items: left;
 }
 
 @media (max-width: 768px) {
