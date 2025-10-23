@@ -1,4 +1,3 @@
-// backend/src/index.ts
 import "reflect-metadata";
 import "dotenv/config";
 import express from "express";
@@ -41,10 +40,7 @@ async function startServer() {
   // Body parsing middleware
   app.use(express.json());
 
-  // REST API Routes - REMOVE THIS SECTION
-  // app.use('/api/auth', authRoutes);
-
-  // Health check endpoint (keep this for monitoring)
+  // Health check endpoint
   app.get("/api/health", (_req, res) => {
     res.json({
       status: "ok",
@@ -128,8 +124,8 @@ async function startServer() {
     console.info("");
 
     if (!process.env.JWT_SECRET) {
-      console.warn("⚠️  WARNING: Using default JWT secret. For production:");
-      console.warn("   Add JWT_SECRET=your-secret-key to your .env file");
+      console.warn("WARNING: Using default JWT secret. For production:");
+      console.warn("Add JWT_SECRET=your-secret-key to your .env file");
     }
   });
 }
