@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import "../profilePage/ProfilePage.css";
 import { useParams, Navigate, useNavigate } from "react-router-dom";
-import { useQuery } from "@apollo/client/react";
+import { useMutation, useQuery } from "@apollo/client/react";
 
 import { useAuth } from "../../context/authContext";
 import { useUserMovieList } from "../../context/userMovieListContext";
@@ -15,8 +15,13 @@ import MovieCardsWithActions from "../../components/movieCard/MovieCardsWithActi
 import ModalLayout from "../../components/modal/ModalLayout";
 import MovieDetails from "../../components/movieDetails/MovieDetails";
 import BasicButton from "../../components/button/BasicButton";
+import FollowButton from "../../components/button/FollowButton";
 
-import { GET_USER_PROFILE, USER_LIST } from "../../graphql/userQueries";
+import { GET_USER_PROFILE, USER_LIST, FOLLOW_USER, UNFOLLOW_USER } from "../../graphql/userQueries";
+import {
+  patchProfileCache,
+  patchAllSearchUsers,
+} from "../../graphql/cacheUtils";
 
 // ---------- GraphQL result types ----------
 type GetUserProfileVars = { id: string };
@@ -62,9 +67,10 @@ type UserListRes = {
 type TabType = "saved" | "watched" | "rated";
 
 const UserProfile: React.FC = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user: me } = useAuth();
   const { userId } = useParams<{ userId: string }>();
   const navigate = useNavigate();
+  const viewingSelf = me?.id && userId ? me.id === userId : false;
 
   // Hent offentlig profilinfo
   const {
@@ -170,8 +176,6 @@ const UserProfile: React.FC = () => {
   const busy = profileLoading || listLoading || moviesLoading;
   const fatalError = profileError?.message || listError?.message;
 
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
-
   const displayName =
     profileData?.userProfile.user.name ||
     profileData?.userProfile.user.email?.split("@")[0] ||
@@ -186,8 +190,67 @@ const UserProfile: React.FC = () => {
 
   const followersCount = profileData?.userProfile.followersCount ?? 0;
   const followingCount = profileData?.userProfile.followingCount ?? 0;
+  const isFollowing = profileData?.userProfile.isFollowing ?? false
 
-  return (
+  // --- FOLLOW / UNFOLLOW mutasjoner ---
+  const [follow, { loading: followLoading }] = useMutation(FOLLOW_USER, {
+    optimisticResponse: () => ({
+      followUser: {
+        __typename: "UserSearchResult",
+        user: { __typename: "User", id: userId as string },
+        followersCount: (followersCount ?? 0) + 1,
+        isFollowing: true,
+      },
+    }),
+    update: (cache) => {
+      // Oppdater profil
+      patchProfileCache(cache, userId as string, {
+        followersCount: Math.max(0, (followersCount ?? 0) + 1),
+        isFollowing: true,
+      });
+      // Oppdater ALLE cachede søk
+      patchAllSearchUsers(cache, userId as string, {
+        followersCount: Math.max(0, (followersCount ?? 0) + 1),
+        isFollowing: true,
+      });
+    },
+  });
+  
+  const [unfollow, { loading: unfollowLoading }] = useMutation(UNFOLLOW_USER, {
+    optimisticResponse: () => ({
+      unfollowUser: {
+        __typename: "UserSearchResult",
+        user: { __typename: "User", id: userId as string },
+        followersCount: Math.max(0, (followersCount ?? 0) - 1),
+        isFollowing: false,
+      },
+    }),
+    update: (cache) => {
+      // Oppdater profil
+      patchProfileCache(cache, userId as string, {
+        followersCount: Math.max(0, (followersCount ?? 0) - 1),
+        isFollowing: false,
+      });
+      // Oppdater ALLE cachede søk
+      patchAllSearchUsers(cache, userId as string, {
+        followersCount: Math.max(0, (followersCount ?? 0) - 1),
+        isFollowing: false,
+      });
+    },
+  });
+
+  const handleToggleFollow = async (nextState: boolean) => {
+    if (!userId || viewingSelf) return;
+    if (nextState) {
+      await follow({ variables: { followingId: userId } });
+    } else {
+      await unfollow({ variables: { followingId: userId } });
+    }
+  };
+
+  return !isAuthenticated ? (
+    <Navigate to="/login" replace />
+  ) : (
     <div className="profile-page">
       <div className="profile-back">
         <BasicButton
@@ -203,6 +266,15 @@ const UserProfile: React.FC = () => {
         <div className="profile-hero-info">
           <h1>{displayName}</h1>
           <p>{email}</p>
+          {/* --- FOLLOW BUTTON nederst i profile-hero-info --- */}
+          <FollowButton
+            className="profile-follow-btn"
+            initialFollowState={isFollowing}
+            onToggle={handleToggleFollow}
+            disabled={
+              viewingSelf || profileLoading || followLoading || unfollowLoading
+            }
+          />
         </div>
 
         <div className="stats-container">
@@ -222,24 +294,26 @@ const UserProfile: React.FC = () => {
       </div>
 
       <div className="tab-navigation">
-        <button
-          className={`tab-button ${activeTab === "saved" ? "tab-button--active" : ""}`}
-          onClick={() => setActiveTab("saved")}
-        >
-          Saved ({savedCount})
-        </button>
-        <button
-          className={`tab-button ${activeTab === "watched" ? "tab-button--active" : ""}`}
-          onClick={() => setActiveTab("watched")}
-        >
-          Watched ({watchedCount})
-        </button>
-        <button
-          className={`tab-button ${activeTab === "rated" ? "tab-button--active" : ""}`}
-          onClick={() => setActiveTab("rated")}
-        >
-          Rated ({ratedCount})
-        </button>
+      <button
+        className={`tab-button ${activeTab === "saved" ? "tab-button--active" : ""}`}
+        onClick={() => setActiveTab("saved")}
+      >
+        Saved ({savedCount})
+      </button>
+
+      <button
+        className={`tab-button ${activeTab === "watched" ? "tab-button--active" : ""}`}
+        onClick={() => setActiveTab("watched")}
+      >
+        Watched ({watchedCount})
+      </button>
+
+      <button
+        className={`tab-button ${activeTab === "rated" ? "tab-button--active" : ""}`}
+        onClick={() => setActiveTab("rated")}
+      >
+        Rated ({ratedCount})
+      </button>
       </div>
 
       <div className="movies-section">

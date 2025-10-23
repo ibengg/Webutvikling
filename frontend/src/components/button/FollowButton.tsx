@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./FollowButton.css";
 
 export interface FollowButtonProps {
@@ -19,6 +19,10 @@ export const FollowButton: React.FC<FollowButtonProps> = ({
   disabled = false,
 }) => {
   const [isFollowing, setIsFollowing] = useState(initialFollowState);
+
+  useEffect(() => {
+    setIsFollowing(initialFollowState);
+  }, [initialFollowState]);
 
   const handleClick = () => {
     const newState = !isFollowing;
