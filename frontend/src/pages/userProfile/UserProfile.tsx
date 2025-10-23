@@ -17,7 +17,12 @@ import MovieDetails from "../../components/movieDetails/MovieDetails";
 import BasicButton from "../../components/button/BasicButton";
 import FollowButton from "../../components/button/FollowButton";
 
-import { GET_USER_PROFILE, USER_LIST, FOLLOW_USER, UNFOLLOW_USER } from "../../graphql/userQueries";
+import {
+  GET_USER_PROFILE,
+  USER_LIST,
+  FOLLOW_USER,
+  UNFOLLOW_USER,
+} from "../../graphql/userQueries";
 import {
   patchProfileCache,
   patchAllSearchUsers,
@@ -187,10 +192,9 @@ const UserProfile: React.FC = () => {
   const savedCount = saved.length;
   const ratedCount = rated.length;
 
-
   const followersCount = profileData?.userProfile.followersCount ?? 0;
   const followingCount = profileData?.userProfile.followingCount ?? 0;
-  const isFollowing = profileData?.userProfile.isFollowing ?? false
+  const isFollowing = profileData?.userProfile.isFollowing ?? false;
 
   // --- FOLLOW / UNFOLLOW mutasjoner ---
   const [follow, { loading: followLoading }] = useMutation(FOLLOW_USER, {
@@ -215,7 +219,7 @@ const UserProfile: React.FC = () => {
       });
     },
   });
-  
+
   const [unfollow, { loading: unfollowLoading }] = useMutation(UNFOLLOW_USER, {
     optimisticResponse: () => ({
       unfollowUser: {
@@ -294,26 +298,26 @@ const UserProfile: React.FC = () => {
       </div>
 
       <div className="tab-navigation">
-      <button
-        className={`tab-button ${activeTab === "saved" ? "tab-button--active" : ""}`}
-        onClick={() => setActiveTab("saved")}
-      >
-        Saved ({savedCount})
-      </button>
+        <button
+          className={`tab-button ${activeTab === "saved" ? "tab-button--active" : ""}`}
+          onClick={() => setActiveTab("saved")}
+        >
+          Saved ({savedCount})
+        </button>
 
-      <button
-        className={`tab-button ${activeTab === "watched" ? "tab-button--active" : ""}`}
-        onClick={() => setActiveTab("watched")}
-      >
-        Watched ({watchedCount})
-      </button>
+        <button
+          className={`tab-button ${activeTab === "watched" ? "tab-button--active" : ""}`}
+          onClick={() => setActiveTab("watched")}
+        >
+          Watched ({watchedCount})
+        </button>
 
-      <button
-        className={`tab-button ${activeTab === "rated" ? "tab-button--active" : ""}`}
-        onClick={() => setActiveTab("rated")}
-      >
-        Rated ({ratedCount})
-      </button>
+        <button
+          className={`tab-button ${activeTab === "rated" ? "tab-button--active" : ""}`}
+          onClick={() => setActiveTab("rated")}
+        >
+          Rated ({ratedCount})
+        </button>
       </div>
 
       <div className="movies-section">

@@ -6,9 +6,7 @@ import {
   UNFOLLOW_USER,
   SEARCH_USERS,
 } from "../../graphql/userQueries";
-import {
-  patchProfileCache,
-} from "../../graphql/cacheUtils";
+import { patchProfileCache } from "../../graphql/cacheUtils";
 import SearchField from "../../components/searchfield/SearchField";
 import UserResultCard from "../../components/userResultCard/UserResultCard";
 import { useNavigate } from "react-router-dom";
@@ -83,13 +81,13 @@ const FindUsers: React.FC = () => {
       update: (cache, { data }) => {
         const payload = data?.followUser;
         if (!payload) return;
-  
+
         // Oppdater nåværende søkeliste (din eksisterende logikk)
         patchCacheRow(cache, payload.user.id, {
           followersCount: payload.followersCount,
           isFollowing: payload.isFollowing,
         });
-  
+
         // Oppdater profil-cachen for samme bruker
         patchProfileCache(cache, payload.user.id, {
           followersCount: payload.followersCount,
@@ -98,7 +96,7 @@ const FindUsers: React.FC = () => {
       },
     },
   );
-  
+
   const [unfollow] = useMutation<UnfollowMutationData, UnfollowMutationVars>(
     UNFOLLOW_USER,
     {
@@ -118,13 +116,13 @@ const FindUsers: React.FC = () => {
       update: (cache, { data }) => {
         const payload = data?.unfollowUser;
         if (!payload) return;
-  
+
         // Oppdater nåværende søkeliste
         patchCacheRow(cache, payload.user.id, {
           followersCount: payload.followersCount,
           isFollowing: payload.isFollowing,
         });
-  
+
         // Oppdater profil-cachen for samme bruker
         patchProfileCache(cache, payload.user.id, {
           followersCount: payload.followersCount,

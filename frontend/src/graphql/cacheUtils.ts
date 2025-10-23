@@ -6,7 +6,12 @@ import { GET_USER_PROFILE, SEARCH_USERS } from "./userQueries";
 type GetUserProfileVars = { id: string };
 type UserProfileCache = {
   userProfile: {
-    user: { id: string; email?: string | null; name?: string | null; createdAt?: string };
+    user: {
+      id: string;
+      email?: string | null;
+      name?: string | null;
+      createdAt?: string;
+    };
     followersCount: number;
     followingCount: number;
     isFollowing: boolean;
@@ -48,7 +53,9 @@ export function patchProfileCache(
  * Finn alle cachede argument-kombinasjoner for searchUsers(...) i ROOT_QUERY.
  * Apollo lagrer felt-nøkler som: searchUsers({"query":"x","limit":20})
  */
-function findAllSearchUsersVariables(cache: ApolloCache): Array<Record<string, unknown>> {
+function findAllSearchUsersVariables(
+  cache: ApolloCache,
+): Array<Record<string, unknown>> {
   const extracted = cache.extract() as Record<string, unknown>;
   const root = extracted["ROOT_QUERY"] as Record<string, unknown> | undefined;
   if (!root) return [];
