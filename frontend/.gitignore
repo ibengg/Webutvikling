@@ -24,3 +24,8 @@ dist-ssr
 *.sw?
 /coverage
 /test-results
+playwright-report/
+e2e/screenshots/
+e2e/auth/
+*.png
+*.mp4
