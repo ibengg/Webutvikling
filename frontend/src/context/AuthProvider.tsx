@@ -1,5 +1,3 @@
-// frontend/src/context/AuthProvider.tsx
-
 import React, { createContext, useState, useContext, useEffect } from "react";
 
 interface User {
