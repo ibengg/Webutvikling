@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, Outlet } from "react-router-dom";
 import "../index.css";
-import { useAuth } from "../context/AuthProvider";
+import { useAuth } from "../context/authContext";
 
 const Layout: React.FC = () => {
   const { isAuthenticated, logout } = useAuth();

@@ -11,8 +11,8 @@ import InputField from "../../components/inputfield/InputField";
 import BasicButton from "../../components/button/BasicButton";
 import BasicDropdown from "../../components/dropdown/BasicDropdown";
 
-import { useAuth } from "../../context/AuthProvider";
-import { useUserMovieList } from "../../context/UserMovieListProvider";
+import { useAuth } from "../../context/authContext";
+import { useUserMovieList } from "../../context/userMovieListContext";
 import { useMovieModal } from "../../hooks/useMovieModal";
 import { useMoviesByIds, type Movie } from "../../hooks/useMovies";
 import { toCard } from "../../utils/mapToCard";

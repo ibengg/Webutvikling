@@ -1,5 +1,5 @@
-// frontend/src/pages/findUsers/FindUsers.tsx
 import React from "react";
+import { ApolloCache } from "@apollo/client";
 import { useMutation } from "@apollo/client/react";
 import {
   FOLLOW_USER,
@@ -23,6 +23,8 @@ type GqlUserSearchResult = {
   isFollowing: boolean;
 };
 
+type SearchUsersData = { searchUsers: GqlUserSearchResult[] };
+
 type FollowMutationData = { followUser: GqlUserSearchResult };
 type FollowMutationVars = { followingId: string };
 
@@ -34,28 +36,31 @@ const FindUsers: React.FC = () => {
   const { term, setTerm, results, apiLoading, visualLoading, searchNow } =
     useUserSearch("");
 
-  // Variablene som brukes i search-queryen (for cache-oppdatering)
   const queryVars = { query: term.trim(), limit: 20 };
 
-  // Hjelpefunksjon: patch én rad i SearchUsers-responsen i Apollo-cache
   const patchCacheRow = (
-    cache: any,
+    cache: ApolloCache,
     userId: string,
     patch: Partial<UserRow>,
   ) => {
-    cache.updateQuery(
+    cache.updateQuery<SearchUsersData>(
       { query: SEARCH_USERS, variables: queryVars },
-      (data: any) => {
+      (data: SearchUsersData | null | undefined) => {
         if (!data?.searchUsers) return data;
-        const updated = data.searchUsers.map((r: UserRow) =>
-          r.user.id === userId ? { ...r, ...patch } : r,
+        const updated = data.searchUsers.map((r: GqlUserSearchResult) =>
+          r.user.id === userId
+            ? {
+                ...r,
+                followersCount: patch.followersCount ?? r.followersCount,
+                isFollowing: patch.isFollowing ?? r.isFollowing,
+              }
+            : r,
         );
         return { ...data, searchUsers: updated };
       },
     );
   };
 
-  // FOLLOW
   const [follow] = useMutation<FollowMutationData, FollowMutationVars>(
     FOLLOW_USER,
     {
@@ -83,7 +88,6 @@ const FindUsers: React.FC = () => {
     },
   );
 
-  // UNFOLLOW
   const [unfollow] = useMutation<UnfollowMutationData, UnfollowMutationVars>(
     UNFOLLOW_USER,
     {
@@ -111,7 +115,6 @@ const FindUsers: React.FC = () => {
     },
   );
 
-  // Viktig: follow når newState === true, unfollow når false
   const handleToggleFollow = async (row: UserRow, newState: boolean) => {
     if (newState) {
       await follow({ variables: { followingId: row.user.id } });

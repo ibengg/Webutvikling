@@ -4,8 +4,8 @@ import "../profilePage/ProfilePage.css";
 import { useParams, Navigate, useNavigate } from "react-router-dom";
 import { useQuery } from "@apollo/client/react";
 
-import { useAuth } from "../../context/AuthProvider";
-import { useUserMovieList } from "../../context/UserMovieListProvider";
+import { useAuth } from "../../context/authContext";
+import { useUserMovieList } from "../../context/userMovieListContext";
 import { useMoviesByIds, type Movie } from "../../hooks/useMovies";
 import { useMovieModal } from "../../hooks/useMovieModal";
 

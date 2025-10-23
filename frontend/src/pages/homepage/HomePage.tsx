@@ -131,7 +131,7 @@ const HomePage: React.FC = () => {
 
     setHasMore(currentPage < totalPages);
   }, [
-    searchTerm,
+    debouncedSearchTerm,
     selectedGenre,
     searchResults,
     genreMovies,

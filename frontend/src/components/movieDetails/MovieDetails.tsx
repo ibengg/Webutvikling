@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import "./movieDetails.css";
 import type { MovieDetails as MovieDetailsType } from "../../types/movie";
 import { EMPTY_MOVIE_DETAILS } from "../../types/movie";
-import { useUserMovieList } from "../../context/UserMovieListProvider";
+import { useUserMovieList } from "../../context/userMovieListContext";
 import FallbackCover from "../fallbackCover/FallbackCover";
 
 type MovieDetailsProps =
