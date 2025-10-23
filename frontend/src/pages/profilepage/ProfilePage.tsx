@@ -50,7 +50,7 @@ const ProfilePage: React.FC = () => {
   const [emailError, setEmailError] = useState("");
   const [activeTab, setActiveTab] = useState<TabType>("saved");
 
-  // --- Hent followersCount for innlogget bruker ---
+  // --- Hent followers/following for innlogget bruker ---
   const {
     data: myProfileData,
     loading: myProfileLoading,
@@ -62,6 +62,7 @@ const ProfilePage: React.FC = () => {
   });
 
   const followersCount = myProfileData?.userProfile.followersCount ?? 0;
+  const followingCount = myProfileData?.userProfile.followingCount ?? 0;
 
   useEffect(() => {
     if (user) {
@@ -160,16 +161,10 @@ const ProfilePage: React.FC = () => {
             <div className="stat-label">Followers</div>
           </div>
           <div className="stat-card">
-            <div className="stat-number">{watched.length}</div>
-            <div className="stat-label">Movies Watched</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-number">{saved.length}</div>
-            <div className="stat-label">Movies Saved</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-number">{rated.length}</div>
-            <div className="stat-label">Movies Rated</div>
+            <div className="stat-number">
+              {myProfileError ? "!" : myProfileLoading ? "…" : followingCount}
+            </div>
+            <div className="stat-label">Following</div>
           </div>
         </div>
       </div>
@@ -230,19 +225,19 @@ const ProfilePage: React.FC = () => {
           className={`tab-button ${activeTab === "saved" ? "tab-button--active" : ""}`}
           onClick={() => setActiveTab("saved")}
         >
-          Saved
+          Saved ({saved.length})
         </button>
         <button
           className={`tab-button ${activeTab === "watched" ? "tab-button--active" : ""}`}
           onClick={() => setActiveTab("watched")}
         >
-          Watched
+          Watched ({watched.length})
         </button>
         <button
           className={`tab-button ${activeTab === "rated" ? "tab-button--active" : ""}`}
           onClick={() => setActiveTab("rated")}
         >
-          Rated
+          Rated ({rated.length})
         </button>
       </div>
 

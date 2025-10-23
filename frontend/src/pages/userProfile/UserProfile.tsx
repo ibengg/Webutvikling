@@ -1,4 +1,3 @@
-// frontend/src/pages/userprofile/UserProfile.tsx
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import "../profilePage/ProfilePage.css";
 import { useParams, Navigate, useNavigate } from "react-router-dom";
@@ -184,6 +183,10 @@ const UserProfile: React.FC = () => {
   const savedCount = saved.length;
   const ratedCount = rated.length;
 
+
+  const followersCount = profileData?.userProfile.followersCount ?? 0;
+  const followingCount = profileData?.userProfile.followingCount ?? 0;
+
   return (
     <div className="profile-page">
       <div className="profile-back">
@@ -205,23 +208,15 @@ const UserProfile: React.FC = () => {
         <div className="stats-container">
           <div className="stat-card">
             <div className="stat-number">
-              {profileLoading
-                ? "…"
-                : (profileData?.userProfile.followersCount ?? 0)}
+              {profileLoading ? "…" : followersCount}
             </div>
             <div className="stat-label">Followers</div>
           </div>
           <div className="stat-card">
-            <div className="stat-number">{watchedCount}</div>
-            <div className="stat-label">Movies Watched</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-number">{savedCount}</div>
-            <div className="stat-label">Movies Saved</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-number">{ratedCount}</div>
-            <div className="stat-label">Movies Rated</div>
+            <div className="stat-number">
+              {profileLoading ? "…" : followingCount}
+            </div>
+            <div className="stat-label">Following</div>
           </div>
         </div>
       </div>
@@ -231,19 +226,19 @@ const UserProfile: React.FC = () => {
           className={`tab-button ${activeTab === "saved" ? "tab-button--active" : ""}`}
           onClick={() => setActiveTab("saved")}
         >
-          Saved
+          Saved ({savedCount})
         </button>
         <button
           className={`tab-button ${activeTab === "watched" ? "tab-button--active" : ""}`}
           onClick={() => setActiveTab("watched")}
         >
-          Watched
+          Watched ({watchedCount})
         </button>
         <button
           className={`tab-button ${activeTab === "rated" ? "tab-button--active" : ""}`}
           onClick={() => setActiveTab("rated")}
         >
-          Rated
+          Rated ({ratedCount})
         </button>
       </div>
 

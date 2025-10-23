@@ -19,7 +19,7 @@
   align-items: stretch;
   justify-content: space-between;
   gap: 2rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--box-shadow-medium);
   position: relative;
   flex-wrap: nowrap;
 }
@@ -89,7 +89,7 @@
 .stats-container {
   flex: 2;
   display: flex;
-  justify-content: space-evenly;
+  justify-content: flex-end;
   align-items: center;
   gap: 1rem;
   min-width: 200px;
