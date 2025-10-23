@@ -19,6 +19,7 @@ const Layout: React.FC = () => {
             </Link>
             {isAuthenticated ? (
               <>
+                <Link to="users" className="navbar-link">Find Users</Link>
                 <Link to="user" className="navbar-link">
                   Profile
                 </Link>
