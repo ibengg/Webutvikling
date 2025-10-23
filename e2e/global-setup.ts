@@ -17,17 +17,17 @@ async function getPrismaClient() {
 }
 
 async function globalSetup(config: FullConfig) {
-  console.log('🚀 Starting E2E global setup...');
+  console.log('Starting E2E global setup...');
   
   const prisma = await getPrismaClient();
   
   try {
     // 1. Setup test database
-    console.log('📦 Setting up test database...');
+    console.log('Setting up test database...');
     await setupTestDatabase(prisma);
     
     // 2. Run migrations (from backend directory)
-    console.log('🔄 Running database migrations...');
+    console.log('Running database migrations...');
     const backendPath = path.join(process.cwd(), 'backend');
     execSync('npx prisma migrate deploy', {
       cwd: backendPath,
@@ -38,18 +38,18 @@ async function globalSetup(config: FullConfig) {
     });
     
     // 3. Seed test data
-    console.log('🌱 Seeding test data...');
+    console.log('Seeding test data...');
     await seedTestData(prisma);
     
     // 4. Store auth state if needed
     if (process.env.SETUP_AUTH) {
-      console.log('🔐 Setting up authentication...');
+      console.log('Setting up authentication...');
       await setupAuthState(config);
     }
     
-    console.log('✅ E2E global setup completed!');
+    console.log('E2E global setup completed!');
   } catch (error) {
-    console.error('❌ Global setup failed:', error);
+    console.error('Global setup failed:', error);
     throw error;
   } finally {
     await prisma.$disconnect();
@@ -243,7 +243,7 @@ async function seedTestData(prisma: any) {
     },
   });
 
-  console.log('✅ Test data seeded successfully');
+  console.log('Test data seeded successfully');
 }
 
 async function setupAuthState(config: FullConfig) {
@@ -264,37 +264,6 @@ async function setupAuthState(config: FullConfig) {
       // Try alternative URL patterns
       return page.waitForURL('**/', { timeout: 10000 });
     });
-    
-    // Save storage state
-    await page.context().storageState({ 
-      path: path.join(__dirname, 'auth', 'user.json') 
-    });
-    
-    console.log('✅ Authentication state saved');
-  } catch (error) {
-    console.error('Failed to setup auth state:', error);
-  } finally {
-    await browser.close();
-  }
-}
-
-export default globalSetup;
-
-async function setupAuthState(config: FullConfig) {
-  const browser = await chromium.launch();
-  const page = await browser.newPage();
-  
-  try {
-    // Navigate to login page
-    await page.goto(`${config.projects[0].use.baseURL}/login`);
-    
-    // Perform login
-    await page.fill('[data-testid="email-input"]', 'test@example.com');
-    await page.fill('[data-testid="password-input"]', 'testpassword123');
-    await page.click('[data-testid="login-button"]');
-    
-    // Wait for successful login
-    await page.waitForURL('**/dashboard', { timeout: 10000 });
     
     // Save storage state
     await page.context().storageState({ 
