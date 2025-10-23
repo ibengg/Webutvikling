@@ -12,26 +12,126 @@ type SeedMovie = {
 
 // Et lite utvalg populære TMDb-filmer
 const MOVIES: SeedMovie[] = [
-  { tmdbId: 550, title: "Fight Club", year: 1999, posterPath: "/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg" },
-  { tmdbId: 155, title: "The Dark Knight", year: 2008, posterPath: "/qJ2tW6WMUDux911r6m7haRef0WH.jpg" },
-  { tmdbId: 680, title: "Pulp Fiction", year: 1994, posterPath: "/dM2w364MScsjFf8pfMbaWUcWrR.jpg" },
-  { tmdbId: 603, title: "The Matrix", year: 1999, posterPath: "/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg" },
-  { tmdbId: 278, title: "The Shawshank Redemption", year: 1994, posterPath: "/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg" },
-  { tmdbId: 238, title: "The Godfather", year: 1972, posterPath: "/3bhkrj58Vtu7enYsRolD1fZdja1.jpg" },
-  { tmdbId: 120, title: "The Lord of the Rings: The Fellowship of the Ring", year: 2001, posterPath: "/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg" },
-  { tmdbId: 121, title: "The Lord of the Rings: The Two Towers", year: 2002, posterPath: "/rrGlNlzFTrXFNGXsD7NNlxq4BPb.jpg" },
-  { tmdbId: 122, title: "The Lord of the Rings: The Return of the King", year: 2003, posterPath: "/rCzpDGLbOoPwLjy3OAm5NUPOTrC.jpg" },
-  { tmdbId: 1891, title: "The Empire Strikes Back", year: 1980, posterPath: "/2l05cFWJacyIsTpsqSgH0wQXe4V.jpg" },
-  { tmdbId: 11, title: "Star Wars", year: 1977, posterPath: "/6FfCtAuVAW8XJjZ7eWeLibRLWTw.jpg" },
-  { tmdbId: 603692, title: "John Wick: Chapter 4", year: 2023, posterPath: "/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg" },
-  { tmdbId: 315162, title: "Puss in Boots: The Last Wish", year: 2022, posterPath: "/kuf6dutpsT0vSVehic3EZIqkOBt.jpg" },
-  { tmdbId: 27205, title: "Inception", year: 2010, posterPath: "/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg" },
-  { tmdbId: 157336, title: "Interstellar", year: 2014, posterPath: "/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg" },
-  { tmdbId: 299534, title: "Avengers: Endgame", year: 2019, posterPath: "/or06FN3Dka5tukK1e9sl16pB3iy.jpg" },
-  { tmdbId: 497, title: "The Green Mile", year: 1999, posterPath: "/velWPhVMQeQKcxggNEU8YmIo52R.jpg" },
-  { tmdbId: 424, title: "Schindler's List", year: 1993, posterPath: "/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg" },
-  { tmdbId: 424694, title: "Bohemian Rhapsody", year: 2018, posterPath: "/lHu1wtNaczFPGFDTrjCSzeLPTKN.jpg" },
-  { tmdbId: 829280, title: "Wonka", year: 2023, posterPath: "/qhb1qOilapbapxWQn9jtRCMwXJF.jpg" },
+  {
+    tmdbId: 550,
+    title: "Fight Club",
+    year: 1999,
+    posterPath: "/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg",
+  },
+  {
+    tmdbId: 155,
+    title: "The Dark Knight",
+    year: 2008,
+    posterPath: "/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+  },
+  {
+    tmdbId: 680,
+    title: "Pulp Fiction",
+    year: 1994,
+    posterPath: "/dM2w364MScsjFf8pfMbaWUcWrR.jpg",
+  },
+  {
+    tmdbId: 603,
+    title: "The Matrix",
+    year: 1999,
+    posterPath: "/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",
+  },
+  {
+    tmdbId: 278,
+    title: "The Shawshank Redemption",
+    year: 1994,
+    posterPath: "/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg",
+  },
+  {
+    tmdbId: 238,
+    title: "The Godfather",
+    year: 1972,
+    posterPath: "/3bhkrj58Vtu7enYsRolD1fZdja1.jpg",
+  },
+  {
+    tmdbId: 120,
+    title: "The Lord of the Rings: The Fellowship of the Ring",
+    year: 2001,
+    posterPath: "/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg",
+  },
+  {
+    tmdbId: 121,
+    title: "The Lord of the Rings: The Two Towers",
+    year: 2002,
+    posterPath: "/rrGlNlzFTrXFNGXsD7NNlxq4BPb.jpg",
+  },
+  {
+    tmdbId: 122,
+    title: "The Lord of the Rings: The Return of the King",
+    year: 2003,
+    posterPath: "/rCzpDGLbOoPwLjy3OAm5NUPOTrC.jpg",
+  },
+  {
+    tmdbId: 1891,
+    title: "The Empire Strikes Back",
+    year: 1980,
+    posterPath: "/2l05cFWJacyIsTpsqSgH0wQXe4V.jpg",
+  },
+  {
+    tmdbId: 11,
+    title: "Star Wars",
+    year: 1977,
+    posterPath: "/6FfCtAuVAW8XJjZ7eWeLibRLWTw.jpg",
+  },
+  {
+    tmdbId: 603692,
+    title: "John Wick: Chapter 4",
+    year: 2023,
+    posterPath: "/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg",
+  },
+  {
+    tmdbId: 315162,
+    title: "Puss in Boots: The Last Wish",
+    year: 2022,
+    posterPath: "/kuf6dutpsT0vSVehic3EZIqkOBt.jpg",
+  },
+  {
+    tmdbId: 27205,
+    title: "Inception",
+    year: 2010,
+    posterPath: "/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg",
+  },
+  {
+    tmdbId: 157336,
+    title: "Interstellar",
+    year: 2014,
+    posterPath: "/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+  },
+  {
+    tmdbId: 299534,
+    title: "Avengers: Endgame",
+    year: 2019,
+    posterPath: "/or06FN3Dka5tukK1e9sl16pB3iy.jpg",
+  },
+  {
+    tmdbId: 497,
+    title: "The Green Mile",
+    year: 1999,
+    posterPath: "/velWPhVMQeQKcxggNEU8YmIo52R.jpg",
+  },
+  {
+    tmdbId: 424,
+    title: "Schindler's List",
+    year: 1993,
+    posterPath: "/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg",
+  },
+  {
+    tmdbId: 424694,
+    title: "Bohemian Rhapsody",
+    year: 2018,
+    posterPath: "/lHu1wtNaczFPGFDTrjCSzeLPTKN.jpg",
+  },
+  {
+    tmdbId: 829280,
+    title: "Wonka",
+    year: 2023,
+    posterPath: "/qhb1qOilapbapxWQn9jtRCMwXJF.jpg",
+  },
 ];
 
 function randInt(min: number, max: number): number {
@@ -60,7 +160,9 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-async function ensureMovies(): Promise<Map<number, { id: string; tmdbId: number }>> {
+async function ensureMovies(): Promise<
+  Map<number, { id: string; tmdbId: number }>
+> {
   const map = new Map<number, { id: string; tmdbId: number }>();
   for (const m of MOVIES) {
     const rec = await prisma.movie.upsert({
@@ -78,7 +180,14 @@ async function ensureMovies(): Promise<Map<number, { id: string; tmdbId: number 
   return map;
 }
 
-async function upsertUserMovie(userId: string, movieId: string, status: UserMovieStatus, rating?: number | null, watchedAt?: Date | null, review?: string | null) {
+async function upsertUserMovie(
+  userId: string,
+  movieId: string,
+  status: UserMovieStatus,
+  rating?: number | null,
+  watchedAt?: Date | null,
+  review?: string | null,
+) {
   await prisma.userMovie.upsert({
     where: { userId_movieId: { userId, movieId } },
     update: {
@@ -98,7 +207,10 @@ async function upsertUserMovie(userId: string, movieId: string, status: UserMovi
   });
 }
 
-async function seedUserWithRandomLists(userId: string, movieMap: Map<number, { id: string; tmdbId: number }>) {
+async function seedUserWithRandomLists(
+  userId: string,
+  movieMap: Map<number, { id: string; tmdbId: number }>,
+) {
   // Plukk 6–12 tilfeldige filmer totalt
   const total = randInt(6, 12);
   const picks = sampleUnique(Array.from(movieMap.values()), total);
@@ -166,7 +278,10 @@ async function main() {
     },
   });
 
-  console.info("👤 Base users:", { testUser: testUser.email, demoUser: demoUser.email });
+  console.info("👤 Base users:", {
+    testUser: testUser.email,
+    demoUser: demoUser.email,
+  });
 
   // Sørg for at filmene finnes i Movie-tabellen
   const movieMap = await ensureMovies();
@@ -175,16 +290,44 @@ async function main() {
   const fightClub = movieMap.get(550)!;
   const darkKnight = movieMap.get(155)!;
 
-  await upsertUserMovie(testUser.id, fightClub.id, "WATCHED", 9, new Date("2024-01-15"), "Amazing movie!");
-  await upsertUserMovie(testUser.id, darkKnight.id, "WISHLIST", null, null, null);
+  await upsertUserMovie(
+    testUser.id,
+    fightClub.id,
+    "WATCHED",
+    9,
+    new Date("2024-01-15"),
+    "Amazing movie!",
+  );
+  await upsertUserMovie(
+    testUser.id,
+    darkKnight.id,
+    "WISHLIST",
+    null,
+    null,
+    null,
+  );
 
   // Gi demoUser også noe innhold
   const demoPicks = sampleUnique(Array.from(movieMap.values()), 5);
   for (let i = 0; i < demoPicks.length; i++) {
     if (i < 3) {
-      await upsertUserMovie(demoUser.id, demoPicks[i].id, "WATCHED", randInt(7, 10), new Date(Date.now() - randInt(10, 500) * 86400000), null);
+      await upsertUserMovie(
+        demoUser.id,
+        demoPicks[i].id,
+        "WATCHED",
+        randInt(7, 10),
+        new Date(Date.now() - randInt(10, 500) * 86400000),
+        null,
+      );
     } else {
-      await upsertUserMovie(demoUser.id, demoPicks[i].id, "WISHLIST", null, null, null);
+      await upsertUserMovie(
+        demoUser.id,
+        demoPicks[i].id,
+        "WISHLIST",
+        null,
+        null,
+        null,
+      );
     }
   }
 
@@ -194,10 +337,26 @@ async function main() {
   const basePassword = await bcrypt.hash("User1234!", 10);
 
   const fakeNames = [
-    "Alice","Bob","Charlie","Diana","Ethan","Fiona",
-    "George","Hannah","Isaac","Julia","Kevin","Laura",
-    "Michael","Nina","Oscar","Paula","Quentin","Rachel",
-    "Simon","Tina",
+    "Alice",
+    "Bob",
+    "Charlie",
+    "Diana",
+    "Ethan",
+    "Fiona",
+    "George",
+    "Hannah",
+    "Isaac",
+    "Julia",
+    "Kevin",
+    "Laura",
+    "Michael",
+    "Nina",
+    "Oscar",
+    "Paula",
+    "Quentin",
+    "Rachel",
+    "Simon",
+    "Tina",
   ];
 
   const createdUsers: { id: string; email: string; name: string | null }[] = [];
@@ -224,7 +383,11 @@ async function main() {
   }
 
   // Follow-seeding for alle brukere (inkl. base-brukere)
-  const allUserIds = [testUser.id, demoUser.id, ...createdUsers.map((u) => u.id)];
+  const allUserIds = [
+    testUser.id,
+    demoUser.id,
+    ...createdUsers.map((u) => u.id),
+  ];
   console.info("🔗 Seeding follow relationships...");
   await seedFollowsForUsers(allUserIds);
 
@@ -232,7 +395,9 @@ async function main() {
   console.info("Test accounts:");
   console.info("  Email: test@example.com, Password: Test1234!");
   console.info("  Email: demo@example.com, Password: Demo1234!");
-  console.info("  Extra users: alice0@example.com → tina19@example.com, Password: User1234!");
+  console.info(
+    "  Extra users: alice0@example.com → tina19@example.com, Password: User1234!",
+  );
 }
 
 main()

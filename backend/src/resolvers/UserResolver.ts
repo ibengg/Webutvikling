@@ -120,7 +120,9 @@ export class UserResolver {
   }
 
   @Query(() => [User])
-  async getFollowers(@Arg("userId", () => String) userId: string): Promise<User[]> {
+  async getFollowers(
+    @Arg("userId", () => String) userId: string,
+  ): Promise<User[]> {
     const results = await prisma.userFollows.findMany({
       where: { followingID: userId },
       include: { follower: true },
@@ -129,7 +131,9 @@ export class UserResolver {
   }
 
   @Query(() => [User])
-  async getFollowing(@Arg("userId", () => String) userId: string): Promise<User[]> {
+  async getFollowing(
+    @Arg("userId", () => String) userId: string,
+  ): Promise<User[]> {
     const results = await prisma.userFollows.findMany({
       where: { followerID: userId },
       include: { following: true },
@@ -174,7 +178,6 @@ export class UserResolver {
     };
   }
 
-
   @Mutation(() => UserSearchResult)
   async unfollowUser(
     @Ctx() ctx: CtxType,
@@ -213,20 +216,21 @@ export class UserResolver {
   @Query(() => UserMovieConnection)
   async userList(
     @Arg("userId", () => String) userId: string,
-    @Arg("status", () => UserMovieStatusGQL, { nullable: true }) status?: UserMovieStatusGQL,
+    @Arg("status", () => UserMovieStatusGQL, { nullable: true })
+    status?: UserMovieStatusGQL,
     @Arg("limit", () => Int, { defaultValue: 50 }) limit?: number,
     @Arg("cursor", () => String, { nullable: true }) cursor?: string,
   ): Promise<UserMovieConnection> {
     const take = Math.min(limit ?? 50, 200);
-  
+
     const where: any = { userId };
     if (status) {
       // Prisma forventer PrismaUserMovieStatus, GraphQL gir UserMovieStatusGQL (samme stringverdier)
       where.status = status as unknown as PrismaUserMovieStatus;
     }
-  
+
     const cursorObj = cursor ? { id: cursor } : undefined;
-  
+
     const rows = await prisma.userMovie.findMany({
       where,
       take: take + 1,
@@ -236,13 +240,13 @@ export class UserResolver {
         movie: { select: { tmdbId: true } },
       },
     });
-  
+
     let nextCursor: string | null = null;
     if (rows.length > take) {
       const next = rows.pop()!;
       nextCursor = next.id;
     }
-  
+
     const items: UserMovieItem[] = rows.map((r) => ({
       tmdbId: r.movie.tmdbId,
       status: r.status as unknown as UserMovieStatusGQL, // cast tilbake til GQL-enum
@@ -251,7 +255,7 @@ export class UserResolver {
       watchedAt: r.watchedAt ? r.watchedAt.toISOString() : null,
       createdAt: r.createdAt.toISOString(),
     }));
-  
+
     return { items, nextCursor };
   }
 }

@@ -1,79 +1,78 @@
 .find-users {
-    text-align: center;
-    padding: 2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    align-items: center;
-    min-height: 100vh;
-    background-color: var(--color-background);
-  }
-  
-  .find-users h1 {
-    font-size: 2rem;
-    color: var(--color-primary);
-    margin-bottom: 0.5rem;
-  }
-  
-  .find-users__search {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    width: 100%;
-    max-width: 600px;
-    margin: 0 auto;
-  }
-  
-  .find-users .search-field {
-    flex: 2;
-  }
-  
-  .find-users__search-btn {
-    height: 3rem;
-  }
-  
-  .find-users__list {
-    width: 100%;
-    max-width: 800px;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  
-  .find-users__card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--color-card-background);
-    border: 1px solid var(--color-primary);
-    border-radius: 12px;
-    padding: 0.9rem 1.1rem;
-    gap: 1rem;
-    cursor: pointer;
-  }
-  
-  .find-users__card-main {
-    flex: 1;
-    text-align: left;
-  }
-  
-  .find-users__name {
-    font-weight: 600;
-  }
-  
-  .find-users__email {
-    font-size: 12px;
-    color: var(--color-text-secondary);
-  }
-  
-  .find-users__card-meta {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-  
-  .find-users__followers {
-    font-size: 12px;
-    color: var(--color-text-secondary);
-  }
-  
+  text-align: center;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: center;
+  min-height: 100vh;
+  background-color: var(--color-background);
+}
+
+.find-users h1 {
+  font-size: 2rem;
+  color: var(--color-primary);
+  margin-bottom: 0.5rem;
+}
+
+.find-users__search {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.find-users .search-field {
+  flex: 2;
+}
+
+.find-users__search-btn {
+  height: 3rem;
+}
+
+.find-users__list {
+  width: 100%;
+  max-width: 800px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.find-users__card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--color-card-background);
+  border: 1px solid var(--color-primary);
+  border-radius: 12px;
+  padding: 0.9rem 1.1rem;
+  gap: 1rem;
+  cursor: pointer;
+}
+
+.find-users__card-main {
+  flex: 1;
+  text-align: left;
+}
+
+.find-users__name {
+  font-weight: 600;
+}
+
+.find-users__email {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.find-users__card-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.find-users__followers {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}

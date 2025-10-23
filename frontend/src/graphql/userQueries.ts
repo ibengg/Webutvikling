@@ -34,7 +34,9 @@ export const GET_USER_PROFILE = gql`
 export const FOLLOW_USER = gql`
   mutation FollowUser($followingId: String!) {
     followUser(followingId: $followingId) {
-      user { id }
+      user {
+        id
+      }
       followersCount
       isFollowing
     }
@@ -44,7 +46,9 @@ export const FOLLOW_USER = gql`
 export const UNFOLLOW_USER = gql`
   mutation UnfollowUser($followingId: String!) {
     unfollowUser(followingId: $followingId) {
-      user { id }
+      user {
+        id
+      }
       followersCount
       isFollowing
     }
@@ -53,7 +57,12 @@ export const UNFOLLOW_USER = gql`
 
 // En annen brukers filmliste
 export const USER_LIST = gql`
-  query UserList($userId: String!, $status: UserMovieStatus, $limit: Int, $cursor: String) {
+  query UserList(
+    $userId: String!
+    $status: UserMovieStatus
+    $limit: Int
+    $cursor: String
+  ) {
     userList(userId: $userId, status: $status, limit: $limit, cursor: $cursor) {
       items {
         tmdbId

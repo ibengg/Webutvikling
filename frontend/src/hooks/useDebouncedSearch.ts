@@ -14,7 +14,7 @@ export function useDebouncedSearch<T extends string>(
   value: T,
   apiLoading: boolean,
   debounceMs = 300,
-  minSpinnerMs = 500
+  minSpinnerMs = 500,
 ) {
   const [debouncedValue, setDebouncedValue] = useState(value);
   const [visualLoading, setVisualLoading] = useState(false);

@@ -91,7 +91,10 @@ const UserProfile: React.FC = () => {
 
   // Hent TMDb-detaljer for målbrukerens filmer for fine kort
   const targetTmdbIds = useMemo<number[]>(
-    () => Array.from(new Set((listData?.userList.items ?? []).map((i) => i.tmdbId))),
+    () =>
+      Array.from(
+        new Set((listData?.userList.items ?? []).map((i) => i.tmdbId)),
+      ),
     [listData],
   );
 
@@ -117,11 +120,13 @@ const UserProfile: React.FC = () => {
 
   // Filtrer målbrukerens filmer til fanene
   const saved = useMemo(
-    () => (listData?.userList.items ?? []).filter((i) => i.status === "WISHLIST"),
+    () =>
+      (listData?.userList.items ?? []).filter((i) => i.status === "WISHLIST"),
     [listData],
   );
   const watched = useMemo(
-    () => (listData?.userList.items ?? []).filter((i) => i.status === "WATCHED"),
+    () =>
+      (listData?.userList.items ?? []).filter((i) => i.status === "WATCHED"),
     [listData],
   );
   const rated = useMemo(
@@ -198,12 +203,14 @@ const UserProfile: React.FC = () => {
         </div>
 
         <div className="stats-container">
-        <div className="stat-card">
-          <div className="stat-number">
-            {profileLoading ? "…" : (profileData?.userProfile.followersCount ?? 0)}
+          <div className="stat-card">
+            <div className="stat-number">
+              {profileLoading
+                ? "…"
+                : (profileData?.userProfile.followersCount ?? 0)}
+            </div>
+            <div className="stat-label">Followers</div>
           </div>
-          <div className="stat-label">Followers</div>
-        </div>
           <div className="stat-card">
             <div className="stat-number">{watchedCount}</div>
             <div className="stat-label">Movies Watched</div>

@@ -22,8 +22,8 @@ export function useUserSearch(initial = "") {
   const { debouncedValue, visualLoading } = useDebouncedSearch(
     term,
     apiLoading,
-    300,  // debounce
-    500   // min spinner
+    300, // debounce
+    500, // min spinner
   );
 
   // Kjør søk når debouncedValue endres
@@ -46,8 +46,8 @@ export function useUserSearch(initial = "") {
     term,
     setTerm,
     results,
-    apiLoading,     // ren nettverks-loading
-    visualLoading,  // smooth spinner for input-komponenten
+    apiLoading, // ren nettverks-loading
+    visualLoading, // smooth spinner for input-komponenten
     searchNow,
   };
 }

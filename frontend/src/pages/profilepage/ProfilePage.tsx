@@ -24,7 +24,12 @@ import { GET_USER_PROFILE } from "../../graphql/userQueries";
 type GetUserProfileVars = { id: string };
 type GetUserProfileRes = {
   userProfile: {
-    user: { id: string; email: string | null; name: string | null; createdAt: string };
+    user: {
+      id: string;
+      email: string | null;
+      name: string | null;
+      createdAt: string;
+    };
     followersCount: number;
     followingCount: number;
     isFollowing: boolean;
@@ -149,15 +154,11 @@ const ProfilePage: React.FC = () => {
 
         <div className="stats-container">
           <div className="stat-card">
-              <div className="stat-number">
-                {myProfileError
-                  ? "!"
-                  : myProfileLoading
-                  ? "…"
-                  : followersCount}
-              </div>
-              <div className="stat-label">Followers</div>
+            <div className="stat-number">
+              {myProfileError ? "!" : myProfileLoading ? "…" : followersCount}
             </div>
+            <div className="stat-label">Followers</div>
+          </div>
           <div className="stat-card">
             <div className="stat-number">{watched.length}</div>
             <div className="stat-label">Movies Watched</div>

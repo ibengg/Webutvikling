@@ -68,7 +68,7 @@ VITE_GRAPHQL_ENDPOINT="http://localhost:3001/graphql"
 
 ## Step 3: Run the Project
 
-*Before completing this step, ensure that you have followed the [Database Connection Tutorial](db_setup.md).*
+_Before completing this step, ensure that you have followed the [Database Connection Tutorial](db_setup.md)._
 
 1. Open a new terminal, and run the project:
 
