@@ -14,6 +14,7 @@ import {
 } from "../../hooks/useMovies";
 import { useMovieModal } from "../../hooks/useMovieModal";
 import "./HomePage.css";
+import UserRating from "../../components/userRating/UserRating";
 
 const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
 
@@ -48,7 +49,6 @@ const HomePage: React.FC = () => {
 
   const { selectedMovie, openModal, closeModal, loadMovie } = useMovieModal();
 
-  // “Typing”-loader for søkefelt
   useEffect(() => {
     if (searchLoading) {
       setVisualLoading(true);
@@ -67,7 +67,6 @@ const HomePage: React.FC = () => {
     return () => clearTimeout(timeoutId);
   }, [searchTerm, currentPage, search]);
 
-  // Hent per sjanger
   useEffect(() => {
     if (!selectedGenre) return;
     const genreId = parseInt(selectedGenre, 10);
@@ -76,14 +75,12 @@ const HomePage: React.FC = () => {
     }
   }, [selectedGenre, currentPage, fetchByGenre]);
 
-  // Reset paginering ved nytt søk/filtrering
   useEffect(() => {
     setCurrentPage(1);
     setMovies([]);
     setHasMore(true);
   }, [searchTerm, selectedGenre]);
 
-  // Bygg MovieCardProps når data endrer seg
   useEffect(() => {
     let newMovies: MovieCardProps[] = [];
     let totalPages = 0;
@@ -143,7 +140,6 @@ const HomePage: React.FC = () => {
     popularTotalPages,
   ]);
 
-  // Infinite scroll
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -156,7 +152,7 @@ const HomePage: React.FC = () => {
           setCurrentPage((prev) => prev + 1);
         }
       },
-      { threshold: 0.1 },
+      { threshold: 0.1 }
     );
 
     const currentTarget = observerTarget.current;
@@ -228,11 +224,22 @@ const HomePage: React.FC = () => {
         ariaLabel="Movie Details"
       >
         {selectedMovie && (
-          <MovieDetails
-            key={selectedMovie}
-            movieId={selectedMovie}
-            loadMovie={loadMovie}
-          />
+          <>
+            <MovieDetails
+              key={selectedMovie}
+              movieId={selectedMovie}
+              loadMovie={loadMovie}
+            />
+            <UserRating
+              movieId={selectedMovie}
+              initialRating={0}
+              initialReview=""
+              onSubmit={(rating, review) =>
+                console.log("Submit", selectedMovie, rating, review)
+              }
+              onDelete={() => console.log("Delete rating for", selectedMovie)}
+            />
+          </>
         )}
       </ModalLayout>
     </div>

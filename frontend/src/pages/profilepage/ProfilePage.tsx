@@ -16,6 +16,7 @@ import { useUserMovieList } from "../../context/UserMovieListProvider";
 import { useMoviesByIds, type Movie } from "../../hooks/useMovies";
 import { toCard } from "../../utils/mapToCard";
 import type { MyListItem } from "../../types/userMovie";
+import UserRating from "../../components/userRating/UserRating";
 
 type TabType = "saved" | "watched" | "rated";
 
@@ -230,11 +231,22 @@ const ProfilePage: React.FC = () => {
         ariaLabel="Movie Details"
       >
         {selectedMovie && (
-          <MovieDetails
-            key={selectedMovie}
-            movieId={selectedMovie}
-            loadMovie={loadMovie}
-          />
+          <>
+            <MovieDetails
+              key={selectedMovie}
+              movieId={selectedMovie}
+              loadMovie={loadMovie}
+            />
+            <UserRating
+              movieId={selectedMovie}
+              initialRating={0}
+              initialReview=""
+              onSubmit={(rating, review) =>
+                console.log("Submit", selectedMovie, rating, review)
+              }
+              onDelete={() => console.log("Delete rating for", selectedMovie)}
+            />
+          </>
         )}
       </ModalLayout>
     </div>
