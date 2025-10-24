@@ -22,7 +22,7 @@ export class UserMovieResolver {
     // Check the authenticated user from JWT token
     if (!ctx.user) {
       throw new Error(
-        "Authentication required. Please login to access your movie list.",
+        "Authentication required. Please login to access your movie list."
       );
     }
     return new UserMovieService(ctx.user.id);
@@ -49,7 +49,7 @@ export class UserMovieResolver {
     status?: UserMovieStatusGQL,
     @Arg("limit", () => Int, { nullable: true, defaultValue: 20 })
     limit?: number,
-    @Arg("cursor", () => String, { nullable: true }) cursor?: string,
+    @Arg("cursor", () => String, { nullable: true }) cursor?: string
   ): Promise<UserMovieConnection> {
     const res = await this.svc(ctx).myList({
       status: status as "WATCHED" | "WISHLIST" | undefined,
@@ -66,11 +66,11 @@ export class UserMovieResolver {
   async addToList(
     @Ctx() ctx: CtxType,
     @Arg("tmdbId", () => Int) tmdbId: number,
-    @Arg("status", () => UserMovieStatusGQL) status: UserMovieStatusGQL,
+    @Arg("status", () => UserMovieStatusGQL) status: UserMovieStatusGQL
   ): Promise<UserMovieItem> {
     const item = await this.svc(ctx).addToList(
       tmdbId,
-      status as "WATCHED" | "WISHLIST",
+      status as "WATCHED" | "WISHLIST"
     );
     return this.toGqlItem(item);
   }
@@ -79,7 +79,7 @@ export class UserMovieResolver {
   async moveToWatched(
     @Ctx() ctx: CtxType,
     @Arg("tmdbId", () => Int) tmdbId: number,
-    @Arg("watchedAt", () => String, { nullable: true }) watchedAt?: string,
+    @Arg("watchedAt", () => String, { nullable: true }) watchedAt?: string
   ): Promise<UserMovieItem> {
     const item = await this.svc(ctx).moveToWatched(tmdbId, watchedAt);
     return this.toGqlItem(item);
@@ -89,16 +89,35 @@ export class UserMovieResolver {
   async setRating(
     @Ctx() ctx: CtxType,
     @Arg("tmdbId", () => Int) tmdbId: number,
-    @Arg("rating", () => Int) rating: number,
+    @Arg("rating", () => Int) rating: number
   ): Promise<UserMovieItem> {
     const item = await this.svc(ctx).setRating(tmdbId, rating);
+    return this.toGqlItem(item);
+  }
+
+  @Mutation(() => UserMovieItem)
+  async setReview(
+    @Ctx() ctx: CtxType,
+    @Arg("tmdbId", () => Int) tmdbId: number,
+    @Arg("review", () => String) review: string
+  ): Promise<UserMovieItem> {
+    const item = await this.svc(ctx).setReview(tmdbId, review);
+    return this.toGqlItem(item);
+  }
+
+  @Mutation(() => UserMovieItem)
+  async clearRating(
+    @Ctx() ctx: CtxType,
+    @Arg("tmdbId", () => Int) tmdbId: number
+  ): Promise<UserMovieItem> {
+    const item = await this.svc(ctx).setRatingAndReview(tmdbId, null, null);
     return this.toGqlItem(item);
   }
 
   @Mutation(() => Boolean)
   async removeFromList(
     @Ctx() ctx: CtxType,
-    @Arg("tmdbId", () => Int) tmdbId: number,
+    @Arg("tmdbId", () => Int) tmdbId: number
   ): Promise<boolean> {
     return this.svc(ctx).removeFromList(tmdbId);
   }
