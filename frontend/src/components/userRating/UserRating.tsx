@@ -24,7 +24,14 @@ export default function UserRating({
   onSubmit,
   onDelete,
 }: UserRatingProps) {
-  const { updateRating, updateReview, getStatus, toggleWatched, items } = useUserMovieList();
+  const {
+    updateRating,
+    updateReview,
+    getStatus,
+    toggleWatched,
+    clearRating,
+    items,
+  } = useUserMovieList();
   const [rating, setRating] = useState<number>(initialRating);
   const [review, setReview] = useState<string>(initialReview);
   const [isEditing, setIsEditing] = useState(false);
@@ -32,7 +39,7 @@ export default function UserRating({
 
   const status = getStatus(movieId);
   const tmdbId = parseInt(movieId, 10);
-  const existingItem = items.find(i => i.tmdbId === tmdbId);
+  const existingItem = items.find((i) => i.tmdbId === tmdbId);
 
   useEffect(() => {
     if (existingItem) {
@@ -52,7 +59,7 @@ export default function UserRating({
     try {
       if (!status.watched) {
         await toggleWatched(movieId, true);
-        await new Promise(resolve => setTimeout(resolve, 300));
+        await new Promise((resolve) => setTimeout(resolve, 300));
       }
 
       if (rating > 0) {
@@ -85,16 +92,12 @@ export default function UserRating({
 
   const handleDelete = async () => {
     try {
+      if (existingItem?.rating || existingItem?.review) {
+        await clearRating(movieId);
+      }
+
       setRating(0);
       setReview("");
-      
-      if (existingItem?.rating) {
-        await updateRating(movieId, 0);
-      }
-      if (existingItem?.review) {
-        await updateReview(movieId, "");
-      }
-      
       setHasSubmitted(false);
       setIsEditing(true);
       onDelete?.();
@@ -107,7 +110,7 @@ export default function UserRating({
     return (
       <section className="user-rating user-rating--view-mode">
         <h3>Your rating & review</h3>
-        
+
         {rating > 0 && (
           <div className="user-rating__display">
             <StarRating
@@ -139,7 +142,11 @@ export default function UserRating({
 
   return (
     <section className="user-rating user-rating--edit-mode">
-      <h3>{hasSubmitted ? "Edit your rating & review" : "Rate & review this movie"}</h3>
+      <h3>
+        {hasSubmitted
+          ? "Edit your rating & review"
+          : "Rate & review this movie"}
+      </h3>
 
       <StarRating
         rating={rating}
