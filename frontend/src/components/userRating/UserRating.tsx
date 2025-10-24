@@ -4,11 +4,10 @@ import ReviewForm from "../reviewForm/ReviewForm";
 import BasicButton from "../button/BasicButton";
 import "./UserRating.css";
 import { useUserMovieList } from "../../context/UserMovieListProvider";
+import { useAuth } from "../../context/AuthProvider";
 
 interface UserRatingProps {
   movieId: string;
-  initialRating?: number;
-  initialReview?: string;
   maxStars?: number;
   maxReviewLength?: number;
   onSubmit?: (rating: number, review: string) => void;
@@ -17,80 +16,67 @@ interface UserRatingProps {
 
 export default function UserRating({
   movieId,
-  initialRating = 0,
-  initialReview = "",
   maxStars = 10,
   maxReviewLength = 200,
   onSubmit,
   onDelete,
 }: UserRatingProps) {
+  const { isAuthenticated } = useAuth();
   const {
+    items,
     updateRating,
     updateReview,
-    getStatus,
     toggleWatched,
     clearRating,
-    items,
+    getStatus,
   } = useUserMovieList();
-  const [rating, setRating] = useState<number>(initialRating);
-  const [review, setReview] = useState<string>(initialReview);
-  const [isEditing, setIsEditing] = useState(false);
-  const [hasSubmitted, setHasSubmitted] = useState(false);
 
-  const status = getStatus(movieId);
   const tmdbId = parseInt(movieId, 10);
+
   const existingItem = items.find((i) => i.tmdbId === tmdbId);
 
+  const [rating, setRating] = useState<number>(existingItem?.rating ?? 0);
+  const [review, setReview] = useState<string>(existingItem?.review ?? "");
+  const [isEditing, setIsEditing] = useState(!existingItem);
+  const [hasSubmitted, setHasSubmitted] = useState(
+    !!existingItem?.rating || !!existingItem?.review
+  );
+
+  const status = getStatus(movieId);
+
   useEffect(() => {
-    if (existingItem) {
-      setRating(existingItem.rating ?? 0);
-      setReview(existingItem.review ?? "");
-      setHasSubmitted((existingItem.rating ?? 0) > 0 || !!existingItem.review);
-    }
+    setRating(existingItem?.rating ?? 0);
+    setReview(existingItem?.review ?? "");
+    setHasSubmitted(!!existingItem?.rating || !!existingItem?.review);
+    setIsEditing(!existingItem);
   }, [existingItem]);
 
-  useEffect(() => {
-    setIsEditing(!hasSubmitted);
-  }, [hasSubmitted]);
-
-  const handleRatingChange = (newRating: number) => setRating(newRating);
-
   const handleSubmit = async () => {
+    if (!isAuthenticated) {
+      alert("You must be logged in to rate and review movies.");
+      return;
+    }
+
     try {
       if (!status.watched) {
         await toggleWatched(movieId, true);
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        await new Promise((r) => setTimeout(r, 300));
       }
 
-      if (rating > 0) {
-        await updateRating(movieId, rating);
-      }
-      if (review.trim()) {
-        await updateReview(movieId, review);
-      }
+      if (rating > 0) await updateRating(movieId, rating);
+      if (review.trim()) await updateReview(movieId, review);
 
       setHasSubmitted(true);
       setIsEditing(false);
       onSubmit?.(rating, review);
-    } catch (error) {
-      console.error("Error submitting rating:", error);
-      alert("Failed to submit rating. Please try again.");
+    } catch (err) {
+      console.error("Failed to submit rating/review", err);
     }
-  };
-
-  const handleEdit = () => {
-    setIsEditing(true);
-  };
-
-  const handleCancel = () => {
-    if (existingItem) {
-      setRating(existingItem.rating ?? 0);
-      setReview(existingItem.review ?? "");
-    }
-    setIsEditing(false);
   };
 
   const handleDelete = async () => {
+    if (!isAuthenticated) return;
+
     try {
       if (existingItem?.rating || existingItem?.review) {
         await clearRating(movieId);
@@ -101,33 +87,40 @@ export default function UserRating({
       setHasSubmitted(false);
       setIsEditing(true);
       onDelete?.();
-    } catch (error) {
-      console.error("Error deleting rating:", error);
+    } catch (err) {
+      console.error("Failed to delete rating/review", err);
     }
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <section className="user-rating">
+        <p>You must log in to rate and review movies.</p>
+      </section>
+    );
+  }
+
+  const handleEdit = () => setIsEditing(true);
+  const handleCancel = () => {
+    setRating(existingItem?.rating ?? 0);
+    setReview(existingItem?.review ?? "");
+    setIsEditing(false);
   };
 
   if (hasSubmitted && !isEditing) {
     return (
       <section className="user-rating user-rating--view-mode">
         <h3>Your rating & review</h3>
-
         {rating > 0 && (
           <div className="user-rating__display">
-            <StarRating
-              rating={rating}
-              onRatingChange={() => {}}
-              maxStars={maxStars}
-              readonly={true}
-            />
+            <StarRating rating={rating} maxStars={maxStars} readonly />
           </div>
         )}
-
         {review && (
           <div className="user-rating__review-display">
             <p>{review}</p>
           </div>
         )}
-
         <div className="user-rating__buttons">
           <BasicButton onClick={handleEdit} variant="primary">
             Edit
@@ -147,20 +140,16 @@ export default function UserRating({
           ? "Edit your rating & review"
           : "Rate & review this movie"}
       </h3>
-
       <StarRating
         rating={rating}
-        onRatingChange={handleRatingChange}
+        onRatingChange={setRating}
         maxStars={maxStars}
       />
-
       <ReviewForm
         review={review}
         onReviewChange={setReview}
         maxLength={maxReviewLength}
-        placeholder="Write your review..."
       />
-
       <div className="user-rating__buttons">
         <BasicButton
           onClick={handleSubmit}
