@@ -13,6 +13,10 @@
   margin-top: 8px;
 }
 
+textarea {
+  font-family: inherit; /* Inherit the font-family from the parent */
+}
+
 .review-form__textarea::placeholder {
   font-family: var(--font-family);
   font-size: 14px;
