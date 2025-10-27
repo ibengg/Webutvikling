@@ -17,6 +17,7 @@ import { useMovieModal } from "../../hooks/useMovieModal";
 import { useMoviesByIds, type Movie } from "../../hooks/useMovies";
 import { toCard } from "../../utils/mapToCard";
 import type { MyListItem } from "../../types/userMovie";
+import UserRating from "../../components/userRating/UserRating";
 import { useQuery } from "@apollo/client/react";
 import { GET_USER_PROFILE } from "../../graphql/userQueries";
 
@@ -73,20 +74,20 @@ const ProfilePage: React.FC = () => {
 
   const saved = useMemo<MyListItem[]>(
     () => items.filter((i) => i.status === "WISHLIST"),
-    [items],
+    [items]
   );
   const watched = useMemo<MyListItem[]>(
     () => items.filter((i) => i.status === "WATCHED"),
-    [items],
+    [items]
   );
   const rated = useMemo<MyListItem[]>(
     () => items.filter((i) => i.rating != null),
-    [items],
+    [items]
   );
 
   const tmdbIds = useMemo<number[]>(
     () => Array.from(new Set(items.map((i) => i.tmdbId))),
-    [items],
+    [items]
   );
 
   const { fetchByIds, movies, loading: moviesLoading } = useMoviesByIds();
@@ -107,7 +108,7 @@ const ProfilePage: React.FC = () => {
         const m = byId.get(i.tmdbId);
         return m ? toCard(m) : null;
       },
-    [byId],
+    [byId]
   );
 
   const currentCards = useMemo(() => {
@@ -262,11 +263,22 @@ const ProfilePage: React.FC = () => {
         ariaLabel="Movie Details"
       >
         {selectedMovie && (
-          <MovieDetails
-            key={selectedMovie}
-            movieId={selectedMovie}
-            loadMovie={loadMovie}
-          />
+          <>
+            <MovieDetails
+              key={selectedMovie}
+              movieId={selectedMovie}
+              loadMovie={loadMovie}
+            />
+            <UserRating
+              movieId={selectedMovie}
+              initialRating={0}
+              initialReview=""
+              onSubmit={(rating, review) =>
+                console.log("Submit", selectedMovie, rating, review)
+              }
+              onDelete={() => console.log("Delete rating for", selectedMovie)}
+            />
+          </>
         )}
       </ModalLayout>
     </div>

@@ -7,6 +7,9 @@ export type UserMovieListContextValue = {
   getStatus: (id: string) => Status;
   toggleWatched: (id: string, on: boolean) => Promise<void>;
   toggleWishlist: (id: string, on: boolean) => Promise<void>;
+  updateRating: (id: string, rating: number) => Promise<void>;
+  updateReview: (id: string, review: string) => Promise<void>;
+  clearRating: (id: string) => Promise<void>;
   stateVersion: number;
   items: MyListItem[];
 };
@@ -24,7 +27,7 @@ export function useUserMovieList(): UserMovieListContextValue {
   const ctx = useContext(UserMovieListContext);
   if (!ctx)
     throw new Error(
-      "useUserMovieList must be used within UserMovieListProvider",
+      "useUserMovieList must be used within UserMovieListProvider"
     );
   return ctx;
 }

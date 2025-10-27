@@ -15,6 +15,7 @@ import { useMovieModal } from "../../hooks/useMovieModal";
 import { useDebouncedSearch } from "../../hooks/useDebouncedSearch";
 import { useInfiniteScroll } from "../../hooks/useInfiniteScroll";
 import "./HomePage.css";
+import UserRating from "../../components/userRating/UserRating";
 
 const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
 
@@ -203,11 +204,22 @@ const HomePage: React.FC = () => {
         ariaLabel="Movie Details"
       >
         {selectedMovie && (
-          <MovieDetails
-            key={selectedMovie}
-            movieId={selectedMovie}
-            loadMovie={loadMovie}
-          />
+          <>
+            <MovieDetails
+              key={selectedMovie}
+              movieId={selectedMovie}
+              loadMovie={loadMovie}
+            />
+            <UserRating
+              movieId={selectedMovie}
+              initialRating={0}
+              initialReview=""
+              onSubmit={(rating, review) =>
+                console.log("Submit", selectedMovie, rating, review)
+              }
+              onDelete={() => console.log("Delete rating for", selectedMovie)}
+            />
+          </>
         )}
       </ModalLayout>
     </div>

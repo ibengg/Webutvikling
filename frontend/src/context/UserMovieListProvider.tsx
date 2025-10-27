@@ -5,6 +5,9 @@ import {
   ADD_TO_LIST,
   MOVE_TO_WATCHED,
   REMOVE_FROM_LIST,
+  SET_RATING,
+  SET_REVIEW,
+  CLEAR_RATING,
 } from "../graphql/queries";
 import {
   UserMovieListContext,
@@ -18,6 +21,9 @@ import type { MyListData, MyListItem } from "../types/userMovie";
 type AddToListResp = { addToList: MyListItem };
 type MoveToWatchedResp = { moveToWatched: MyListItem };
 type RemoveFromListResp = { removeFromList: boolean };
+type SetRatingResp = { setRating: MyListItem };
+type SetReviewResp = { setReview: MyListItem };
+type ClearRatingResp = { clearRating: MyListItem };
 
 export default function UserMovieListProvider({
   children,
@@ -62,7 +68,7 @@ export default function UserMovieListProvider({
       });
       bump();
     },
-    [client],
+    [client]
   );
 
   const getStatus = React.useCallback(
@@ -77,12 +83,27 @@ export default function UserMovieListProvider({
         wishlist: hit?.status === "WISHLIST",
       };
     },
-    [isAuthenticated, userId, readItems],
+    [isAuthenticated, userId, readItems]
   );
 
   const [addToList] = useMutation<AddToListResp>(ADD_TO_LIST);
   const [moveToWatched] = useMutation<MoveToWatchedResp>(MOVE_TO_WATCHED);
   const [removeFromList] = useMutation<RemoveFromListResp>(REMOVE_FROM_LIST);
+
+  const [setRating] = useMutation<
+    SetRatingResp,
+    { tmdbId: number; rating: number }
+  >(SET_RATING);
+
+  const [setReview] = useMutation<
+    SetReviewResp,
+    { tmdbId: number; review: string }
+  >(SET_REVIEW);
+
+  const [clearRatingMutation] = useMutation<
+    ClearRatingResp,
+    { tmdbId: number }
+  >(CLEAR_RATING);
 
   const upsertItem = React.useCallback(
     (entry: MyListItem) => {
@@ -90,7 +111,7 @@ export default function UserMovieListProvider({
       const filtered = items.filter((i) => i.tmdbId !== entry.tmdbId);
       writeItems([...filtered, entry]);
     },
-    [readItems, writeItems],
+    [readItems, writeItems]
   );
 
   const removeItem = React.useCallback(
@@ -98,7 +119,7 @@ export default function UserMovieListProvider({
       const items = readItems();
       writeItems(items.filter((i) => i.tmdbId !== tmdbId));
     },
-    [readItems, writeItems],
+    [readItems, writeItems]
   );
 
   const toggleWatched = async (id: string, on: boolean) => {
@@ -165,12 +186,109 @@ export default function UserMovieListProvider({
     }
   };
 
+  const updateRating = async (id: string, rating: number) => {
+    if (!isAuthenticated || !userId) return;
+    const tmdbId = parseInt(id, 10);
+
+    const items = readItems();
+    const existing = items.find((i) => i.tmdbId === tmdbId);
+
+    if (!existing) {
+      console.error("Movie not in list, cannot rate");
+      return;
+    }
+
+    const optimistic: MyListItem = {
+      ...existing,
+      rating,
+    };
+
+    try {
+      await setRating({
+        variables: { tmdbId, rating },
+        optimisticResponse: { setRating: optimistic },
+        update: (_, { data }) => {
+          if (!data?.setRating) return;
+          upsertItem(data.setRating);
+        },
+      });
+    } catch (error) {
+      console.error("Failed to update rating:", error);
+    }
+  };
+
+  const updateReview = async (id: string, review: string) => {
+    if (!isAuthenticated || !userId) return;
+    const tmdbId = parseInt(id, 10);
+
+    const items = readItems();
+    const existing = items.find((i) => i.tmdbId === tmdbId);
+
+    if (!existing) {
+      console.error("Movie not in list, cannot review");
+      return;
+    }
+
+    const optimistic: MyListItem = {
+      ...existing,
+      review,
+    };
+
+    try {
+      await setReview({
+        variables: { tmdbId, review },
+        optimisticResponse: { setReview: optimistic },
+        update: (_, { data }) => {
+          if (!data?.setReview) return;
+          upsertItem(data.setReview);
+        },
+      });
+    } catch (error) {
+      console.error("Failed to update review:", error);
+    }
+  };
+
+  const clearRating = async (id: string) => {
+    if (!isAuthenticated || !userId) return;
+    const tmdbId = parseInt(id, 10);
+
+    const items = readItems();
+    const existing = items.find((i) => i.tmdbId === tmdbId);
+
+    if (!existing) {
+      console.error("Movie not in list, cannot clear rating");
+      return;
+    }
+
+    const optimistic: MyListItem = {
+      ...existing,
+      rating: null,
+      review: null, // Delete review as well when cleared
+    };
+
+    try {
+      await clearRatingMutation({
+        variables: { tmdbId },
+        optimisticResponse: { clearRating: optimistic },
+        update: (_, { data }) => {
+          if (!data?.clearRating) return;
+          upsertItem(data.clearRating);
+        },
+      });
+    } catch (error) {
+      console.error("Failed to clear rating:", error);
+    }
+  };
+
   const items = readItems();
 
   const value: UserMovieListContextValue = {
     getStatus,
     toggleWatched,
     toggleWishlist,
+    updateRating,
+    updateReview,
+    clearRating,
     stateVersion: version,
     items,
   };

@@ -181,3 +181,41 @@ export const MY_LIST = gql`
     }
   }
 `;
+export const SET_RATING = gql`
+  mutation SetRating($tmdbId: Int!, $rating: Int!) {
+    setRating(tmdbId: $tmdbId, rating: $rating) {
+      tmdbId
+      rating
+      review
+      status
+      watchedAt
+      createdAt
+    }
+  }
+`;
+
+export const SET_REVIEW = gql`
+  mutation SetReview($tmdbId: Int!, $review: String!) {
+    setReview(tmdbId: $tmdbId, review: $review) {
+      tmdbId
+      rating
+      review
+      status
+      watchedAt
+      createdAt
+    }
+  }
+`;
+
+export const CLEAR_RATING = gql`
+  mutation ClearRating($tmdbId: Int!) {
+    clearRating(tmdbId: $tmdbId) {
+      tmdbId
+      rating
+      review
+      status
+      watchedAt
+      createdAt
+    }
+  }
+`;
