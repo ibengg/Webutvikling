@@ -5,8 +5,8 @@ import App from "./App.tsx";
 import client from "./apollo-client";
 import "./index.css";
 import { BrowserRouter } from "react-router-dom";
-import { UserMovieListProvider } from "./context/UserMovieListProvider.tsx";
-import { AuthProvider } from "./context/AuthProvider.tsx";
+import UserMovieListProvider from "./context/UserMovieListProvider";
+import AuthProvider from "./context/AuthProvider";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

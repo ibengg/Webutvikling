@@ -1,7 +1,8 @@
-// frontend/src/pages/profilePage/ProfilePage.tsx
 import React, { useEffect, useMemo, useState } from "react";
 import "../../index.css";
 import "./ProfilePage.css";
+import { Navigate } from "react-router-dom";
+
 import { type MovieCardProps } from "../../components/movieCard/MovieCard";
 import MovieCardsWithActions from "../../components/movieCard/MovieCardsWithActions";
 import ModalLayout from "../../components/modal/ModalLayout";
@@ -9,14 +10,32 @@ import MovieDetails from "../../components/movieDetails/MovieDetails";
 import InputField from "../../components/inputfield/InputField";
 import BasicButton from "../../components/button/BasicButton";
 import BasicDropdown from "../../components/dropdown/BasicDropdown";
-import { useAuth } from "../../context/AuthProvider";
-import { Navigate } from "react-router-dom";
+
+import { useAuth } from "../../context/authContext";
+import { useUserMovieList } from "../../context/userMovieListContext";
 import { useMovieModal } from "../../hooks/useMovieModal";
-import { useUserMovieList } from "../../context/UserMovieListProvider";
 import { useMoviesByIds, type Movie } from "../../hooks/useMovies";
 import { toCard } from "../../utils/mapToCard";
 import type { MyListItem } from "../../types/userMovie";
 import UserRating from "../../components/userRating/UserRating";
+import { useQuery } from "@apollo/client/react";
+import { GET_USER_PROFILE } from "../../graphql/userQueries";
+
+// --- GraphQL types ---
+type GetUserProfileVars = { id: string };
+type GetUserProfileRes = {
+  userProfile: {
+    user: {
+      id: string;
+      email: string | null;
+      name: string | null;
+      createdAt: string;
+    };
+    followersCount: number;
+    followingCount: number;
+    isFollowing: boolean;
+  };
+};
 
 type TabType = "saved" | "watched" | "rated";
 
@@ -32,29 +51,43 @@ const ProfilePage: React.FC = () => {
   const [emailError, setEmailError] = useState("");
   const [activeTab, setActiveTab] = useState<TabType>("saved");
 
+  // --- Fetch followers/following for the logged-in user ---
+  const {
+    data: myProfileData,
+    loading: myProfileLoading,
+    error: myProfileError,
+  } = useQuery<GetUserProfileRes, GetUserProfileVars>(GET_USER_PROFILE, {
+    variables: { id: user?.id as string },
+    skip: !user?.id,
+    fetchPolicy: "cache-first",
+  });
+
+  const followersCount = myProfileData?.userProfile.followersCount ?? 0;
+  const followingCount = myProfileData?.userProfile.followingCount ?? 0;
+
   useEffect(() => {
     if (user) {
-      setUsername(user.name || user.email?.split("@")[0] || "MovieFan");
+      setUsername(user.name || user.email?.split("@")[0] || "Unknown");
       setEmail(user.email || "");
     }
   }, [user]);
 
   const saved = useMemo<MyListItem[]>(
     () => items.filter((i) => i.status === "WISHLIST"),
-    [items],
+    [items]
   );
   const watched = useMemo<MyListItem[]>(
     () => items.filter((i) => i.status === "WATCHED"),
-    [items],
+    [items]
   );
   const rated = useMemo<MyListItem[]>(
     () => items.filter((i) => i.rating != null),
-    [items],
+    [items]
   );
 
   const tmdbIds = useMemo<number[]>(
     () => Array.from(new Set(items.map((i) => i.tmdbId))),
-    [items],
+    [items]
   );
 
   const { fetchByIds, movies, loading: moviesLoading } = useMoviesByIds();
@@ -75,7 +108,7 @@ const ProfilePage: React.FC = () => {
         const m = byId.get(i.tmdbId);
         return m ? toCard(m) : null;
       },
-    [byId],
+    [byId]
   );
 
   const currentCards = useMemo(() => {
@@ -90,13 +123,12 @@ const ProfilePage: React.FC = () => {
   const handleSave = async () => {
     if (!emailError && username && email) {
       setIsEditing(false);
-      // TODO: api.updateProfile({ name: username, email, favoriteGenre });
     }
   };
 
   const handleCancel = () => {
     setIsEditing(false);
-    setUsername(user?.name || user?.email?.split("@")[0] || "MovieFan");
+    setUsername(user?.name || user?.email?.split("@")[0] || "Unknown");
     setEmail(user?.email || "");
     setFavoriteGenre("28");
     setEmailError("");
@@ -124,16 +156,16 @@ const ProfilePage: React.FC = () => {
 
         <div className="stats-container">
           <div className="stat-card">
-            <div className="stat-number">{watched.length}</div>
-            <div className="stat-label">Movies Watched</div>
+            <div className="stat-number">
+              {myProfileError ? "!" : myProfileLoading ? "…" : followersCount}
+            </div>
+            <div className="stat-label">Followers</div>
           </div>
           <div className="stat-card">
-            <div className="stat-number">{saved.length}</div>
-            <div className="stat-label">Movies Saved</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-number">{rated.length}</div>
-            <div className="stat-label">Movies Rated</div>
+            <div className="stat-number">
+              {myProfileError ? "!" : myProfileLoading ? "…" : followingCount}
+            </div>
+            <div className="stat-label">Following</div>
           </div>
         </div>
       </div>
@@ -194,19 +226,19 @@ const ProfilePage: React.FC = () => {
           className={`tab-button ${activeTab === "saved" ? "tab-button--active" : ""}`}
           onClick={() => setActiveTab("saved")}
         >
-          Saved
+          Saved ({saved.length})
         </button>
         <button
           className={`tab-button ${activeTab === "watched" ? "tab-button--active" : ""}`}
           onClick={() => setActiveTab("watched")}
         >
-          Watched
+          Watched ({watched.length})
         </button>
         <button
           className={`tab-button ${activeTab === "rated" ? "tab-button--active" : ""}`}
           onClick={() => setActiveTab("rated")}
         >
-          Rated
+          Rated ({rated.length})
         </button>
       </div>
 

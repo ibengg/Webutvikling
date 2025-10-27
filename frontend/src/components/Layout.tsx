@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, Outlet } from "react-router-dom";
 import "../index.css";
-import { useAuth } from "../context/AuthProvider";
+import { useAuth } from "../context/authContext";
 
 const Layout: React.FC = () => {
   const { isAuthenticated, logout } = useAuth();
@@ -19,6 +19,9 @@ const Layout: React.FC = () => {
             </Link>
             {isAuthenticated ? (
               <>
+                <Link to="users" className="navbar-link">
+                  Find Users
+                </Link>
                 <Link to="user" className="navbar-link">
                   Profile
                 </Link>
