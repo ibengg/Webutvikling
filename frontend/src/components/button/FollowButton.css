@@ -1,0 +1,92 @@
+.follow-button {
+  font-family: var(--font-family);
+  font-weight: 500;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.95rem;
+  color: var(--color-text);
+  background: var(--bg-tertiary);
+  box-shadow: var(--box-shadow-light);
+}
+
+/* --- FOLLOW (default) --- */
+.follow-button--follow {
+  background: linear-gradient(
+    135deg,
+    var(--color-secondary) 0%,
+    var(--color-primary-dark) 100%
+  );
+  border: 1px solid var(--color-primary);
+  color: var(--color-text);
+  box-shadow: var(--box-shadow-medium);
+}
+
+.follow-button--follow:hover:not(:disabled) {
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-secondary) 100%
+  );
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(168, 85, 247, 0.3);
+}
+
+.follow-button--follow:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: var(--box-shadow-light);
+}
+
+/* --- FOLLOWING (active) --- */
+.follow-button--following {
+  background: linear-gradient(
+    135deg,
+    rgba(16, 185, 129, 0.1) 0%,
+    rgba(16, 185, 129, 0.2) 100%
+  );
+  border: 1px solid var(--accent-success);
+  color: var(--accent-success);
+  box-shadow: var(--box-shadow-light);
+}
+
+.follow-button--following:hover:not(:disabled) {
+  background: linear-gradient(
+    135deg,
+    rgba(16, 185, 129, 0.2) 0%,
+    rgba(16, 185, 129, 0.35) 100%
+  );
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(16, 185, 129, 0.25);
+}
+
+.follow-button--following:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: var(--box-shadow-light);
+}
+
+/* --- Disabled state --- */
+.follow-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none;
+}
+
+/* --- Focus state for accessibility --- */
+.follow-button:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 2px;
+}
+
+/* --- Animation --- */
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+  }
+}

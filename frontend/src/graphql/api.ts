@@ -26,31 +26,36 @@ interface AuthResponse {
   };
 }
 
+type GraphQLErrorLike = {
+  graphQLErrors?: Array<{ message?: string }>;
+  message?: string;
+};
+
+function extractMessage(err: unknown, fallback: string): string {
+  if (typeof err === "object" && err !== null) {
+    const e = err as GraphQLErrorLike;
+    const g = e.graphQLErrors?.[0]?.message;
+    if (typeof g === "string" && g) return g;
+    if (typeof e.message === "string" && e.message) return e.message;
+  }
+  return fallback;
+}
+
 export const api = {
   async login(data: LoginData): Promise<AuthResponse> {
-    console.log("Attempting GraphQL login for:", data.email);
-
     try {
       const result = await client.mutate<{ login: AuthResponse }, LoginData>({
         mutation: LOGIN_MUTATION,
         variables: data,
       });
-
       if (!result.data) throw new Error("No data returned from login mutation");
-
-      console.log("Login successful:", result.data.login);
       return result.data.login;
-    } catch (error: any) {
-      console.error("Login failed:", error);
-      const message =
-        error.graphQLErrors?.[0]?.message || error.message || "Login failed";
-      throw new Error(message);
+    } catch (error: unknown) {
+      throw new Error(extractMessage(error, "Login failed"));
     }
   },
 
   async register(data: RegisterData): Promise<AuthResponse> {
-    console.log("Attempting GraphQL registration for:", data.email);
-
     try {
       const result = await client.mutate<
         { register: AuthResponse },
@@ -59,19 +64,11 @@ export const api = {
         mutation: REGISTER_MUTATION,
         variables: data,
       });
-
       if (!result.data)
         throw new Error("No data returned from register mutation");
-
-      console.log("Registration successful:", result.data.register);
       return result.data.register;
-    } catch (error: any) {
-      console.error("Registration failed:", error);
-      const message =
-        error.graphQLErrors?.[0]?.message ||
-        error.message ||
-        "Registration failed";
-      throw new Error(message);
+    } catch (error: unknown) {
+      throw new Error(extractMessage(error, "Registration failed"));
     }
   },
 
@@ -85,17 +82,11 @@ export const api = {
         variables: { token },
         fetchPolicy: "network-only",
       });
-
       if (!result.data)
         throw new Error("No data returned from verifyToken query");
-
       return result.data.verifyToken;
-    } catch (error: any) {
-      const message =
-        error.graphQLErrors?.[0]?.message ||
-        error.message ||
-        "Token verification failed";
-      throw new Error(message);
+    } catch (error: unknown) {
+      throw new Error(extractMessage(error, "Token verification failed"));
     }
   },
 };

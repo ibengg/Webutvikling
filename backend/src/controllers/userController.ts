@@ -25,18 +25,18 @@ export const userController = {
       throw new Error("You cannot follow yourself.");
     }
 
-      // Check if the follow relationship already exists
+    // Check if the follow relationship already exists
     const existingFollow = await prisma.userFollows.findUnique({
-        where: {
+      where: {
         followerID_followingID: {
-            followerID: followerId,
-            followingID: followingId,
+          followerID: followerId,
+          followingID: followingId,
         },
-        },
+      },
     });
 
     if (existingFollow) {
-        throw new Error("You are already following this user.");
+      throw new Error("You are already following this user.");
     }
 
     // Create a follow relationship
@@ -53,12 +53,12 @@ export const userController = {
   async unfollowUser(followerId: string, followingId: string) {
     // Delete a follow relationship, using the composite PK
     await prisma.userFollows.delete({
-        where: {
-            followerID_followingID: {
-              followerID: followerId,
-              followingID: followingId,
-            },
-          },
+      where: {
+        followerID_followingID: {
+          followerID: followerId,
+          followingID: followingId,
+        },
+      },
     });
 
     return true;

@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   width: 100%;
-  background: white;
+  background: var(--color-card-background-light);
   border: 1px solid #2d4f2b;
   border-radius: var(--border-radius);
   box-shadow: var(--box-shadow-medium);
