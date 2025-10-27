@@ -1,47 +1,27 @@
-// frontend/src/context/AuthProvider.tsx
+import React, { useState, useEffect } from "react";
+import { AuthContext, type AuthUser } from "./authContext";
 
-import React, { createContext, useState, useContext, useEffect } from "react";
+type User = { id: string; email: string; name: string };
 
-interface User {
-  id: string;
-  email: string;
-  name: string;
-}
-
-type AuthContextType = {
-  isAuthenticated: boolean;
-  token: string | null;
-  userId: string | null;
-  user: User | null;
-  login: (token: string, userId?: string) => void;
-  setUser: (user: User) => void;
-  logout: () => void;
-};
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
+export default function AuthProvider({
   children,
-}) => {
+}: {
+  children: React.ReactNode;
+}) {
   const [token, setToken] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [user, setUserState] = useState<User | null>(null);
 
   useEffect(() => {
-    // Hydrate from localStorage on mount
     const storedToken = localStorage.getItem("token");
     const storedUserId = localStorage.getItem("userId");
     const storedUser = localStorage.getItem("user");
 
-    if (storedToken) {
-      setToken(storedToken);
-    }
-    if (storedUserId) {
-      setUserId(storedUserId);
-    }
+    if (storedToken) setToken(storedToken);
+    if (storedUserId) setUserId(storedUserId);
     if (storedUser) {
       try {
-        setUserState(JSON.parse(storedUser));
+        setUserState(JSON.parse(storedUser) as User);
       } catch (e) {
         console.error("Failed to parse stored user:", e);
       }
@@ -51,29 +31,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const login = (newToken: string, newUserId?: string) => {
     setToken(newToken);
     localStorage.setItem("token", newToken);
-
     if (newUserId) {
       setUserId(newUserId);
       localStorage.setItem("userId", newUserId);
     }
   };
 
-  const setUser = (newUser: User) => {
-    setUserState(newUser);
-    localStorage.setItem("user", JSON.stringify(newUser));
+  const setUser = (newUser: AuthUser) => {
+    setUserState(newUser as User | null);
+    if (newUser) {
+      localStorage.setItem("user", JSON.stringify(newUser));
+    } else {
+      localStorage.removeItem("user");
+    }
   };
 
   const logout = () => {
-    // Clear any user-specific data
     const prevUser = localStorage.getItem("userId");
-    if (prevUser) {
-      localStorage.removeItem(`um:list:${prevUser}:v1`);
-    }
-
-    // Clear anonymous data
+    if (prevUser) localStorage.removeItem(`um:list:${prevUser}:v1`);
     localStorage.removeItem("um:list:anonymous:v1");
 
-    // Clear auth data
     setToken(null);
     setUserId(null);
     setUserState(null);
@@ -82,27 +59,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     localStorage.removeItem("user");
   };
 
-  return (
-    <AuthContext.Provider
-      value={{
-        isAuthenticated: !!token,
-        token,
-        userId,
-        user,
-        login,
-        setUser,
-        logout,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
-};
+  const value = {
+    isAuthenticated: !!token,
+    token,
+    userId,
+    user: (user as AuthUser) ?? null,
+    login,
+    setUser,
+    logout,
+  };
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
-};
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}

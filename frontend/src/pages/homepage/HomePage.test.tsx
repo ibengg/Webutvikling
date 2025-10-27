@@ -4,11 +4,11 @@ import HomePage from "./HomePage";
 import type { MoviePreview } from "../../types/movie";
 import * as useMoviesHooks from "../../hooks/useMovies";
 import * as useMovieModalHook from "../../hooks/useMovieModal";
-import * as UserMovieListProvider from "../../context/UserMovieListProvider";
+import * as userListCtx from "../../context/userMovieListContext";
 
 vi.mock("../../hooks/useMovies");
 vi.mock("../../hooks/useMovieModal");
-vi.mock("../../context/UserMovieListProvider", () => ({
+vi.mock("../../context/userMovieListContext", () => ({
   useUserMovieList: vi.fn(),
 }));
 
@@ -84,7 +84,7 @@ describe("HomePage", () => {
     vi.clearAllMocks();
     vi.useFakeTimers();
 
-    vi.mocked(UserMovieListProvider.useUserMovieList).mockReturnValue({
+    +vi.mocked(userListCtx.useUserMovieList).mockReturnValue({
       getStatus: vi.fn().mockReturnValue({ watched: false, wishlist: false }),
       toggleWatched: vi.fn(),
       toggleWishlist: vi.fn(),

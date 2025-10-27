@@ -3,11 +3,13 @@ import StarRating from "../starRating/StarRating";
 import ReviewForm from "../reviewForm/ReviewForm";
 import BasicButton from "../button/BasicButton";
 import "./UserRating.css";
-import { useUserMovieList } from "../../context/UserMovieListProvider";
-import { useAuth } from "../../context/AuthProvider";
+import { useUserMovieList } from "../../context/userMovieListContext";
+import { useAuth } from "../../context/authContext";
 
 interface UserRatingProps {
   movieId: string;
+  initialRating?: number;
+  initialReview?: string;
   maxStars?: number;
   maxReviewLength?: number;
   onSubmit?: (rating: number, review: string) => void;
@@ -16,6 +18,8 @@ interface UserRatingProps {
 
 export default function UserRating({
   movieId,
+  initialRating,
+  initialReview,
   maxStars = 5,
   maxReviewLength = 200,
   onSubmit,
@@ -35,8 +39,12 @@ export default function UserRating({
 
   const existingItem = items.find((i) => i.tmdbId === tmdbId);
 
-  const [rating, setRating] = useState<number>(existingItem?.rating ?? 0);
-  const [review, setReview] = useState<string>(existingItem?.review ?? "");
+  const [rating, setRating] = useState<number>(
+    existingItem?.rating ?? initialRating ?? 0
+  );
+  const [review, setReview] = useState<string>(
+    existingItem?.review ?? initialReview ?? ""
+  );
   const [isEditing, setIsEditing] = useState(!existingItem);
   const [hasSubmitted, setHasSubmitted] = useState(
     !!existingItem?.rating || !!existingItem?.review
@@ -45,8 +53,8 @@ export default function UserRating({
   const status = getStatus(movieId);
 
   useEffect(() => {
-    setRating(existingItem?.rating ?? 0);
-    setReview(existingItem?.review ?? "");
+    setRating(existingItem?.rating ?? initialRating ?? 0);
+    setReview(existingItem?.review ?? initialReview ?? "");
     setHasSubmitted(!!existingItem?.rating || !!existingItem?.review);
     setIsEditing(!existingItem);
   }, [existingItem]);

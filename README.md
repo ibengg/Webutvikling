@@ -1,6 +1,7 @@
 # Project 2
 
 ## Link to VM:
+
 - http://it2810-04.idi.ntnu.no/project2/
 
 ## Project Description
