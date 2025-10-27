@@ -11,6 +11,7 @@
   color: var(--color-text);
   display: flex;
   margin-top: 8px;
+  font-family: var(--font-family);
 }
 
 .review-form__textarea-wrapper {
@@ -34,7 +35,7 @@
 }
 
 .review-form__textarea:focus:not(.review-form__textarea--limit) {
-  outline: none;                
+  outline: none;
   border-color: var(--color-primary);
 }
 
