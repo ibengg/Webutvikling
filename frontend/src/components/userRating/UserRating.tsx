@@ -16,7 +16,7 @@ interface UserRatingProps {
 
 export default function UserRating({
   movieId,
-  maxStars = 10,
+  maxStars = 5,
   maxReviewLength = 200,
   onSubmit,
   onDelete,
