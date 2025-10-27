@@ -50,7 +50,7 @@ const ProfilePage: React.FC = () => {
   const [emailError, setEmailError] = useState("");
   const [activeTab, setActiveTab] = useState<TabType>("saved");
 
-  // --- Hent followers/following for innlogget bruker ---
+  // --- Fetch followers/following for the logged-in user ---
   const {
     data: myProfileData,
     loading: myProfileLoading,

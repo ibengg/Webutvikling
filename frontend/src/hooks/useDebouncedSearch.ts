@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Gir deg:
- * - debouncedValue: verdi som “fyrer” etter delay (for søk)
- * - visualLoading: spinner som føles smooth (viser litt lenger enn API-loading)
+ * Provides:
+ * - debouncedValue: value that "fires" after a delay (for search)
+ * - visualLoading: a spinner that feels smooth (shows slightly longer than API loading)
  *
- * @param value input (søketekst)
- * @param apiLoading loading-status fra nettverkskall (GraphQL, fetch, etc.)
- * @param debounceMs ventetid før vi “fyrer” søket
- * @param minSpinnerMs minimum hvor lenge vi viser spinner (føles bedre)
+ * @param value input (search text)
+ * @param apiLoading loading status from network calls (GraphQL, fetch, etc.)
+ * @param debounceMs delay before triggering the search
+ * @param minSpinnerMs minimum duration to display the spinner (for smoother UX)
  */
 export function useDebouncedSearch<T extends string>(
   value: T,
@@ -21,7 +21,7 @@ export function useDebouncedSearch<T extends string>(
   const hideTimer = useRef<number | null>(null);
   const debounceTimer = useRef<number | null>(null);
 
-  // Debounce: oppdater debouncedValue etter debounceMs
+  // Debounce: update debouncedValue after debounceMs
   useEffect(() => {
     if (debounceTimer.current) window.clearTimeout(debounceTimer.current);
     debounceTimer.current = window.setTimeout(() => {
@@ -33,7 +33,7 @@ export function useDebouncedSearch<T extends string>(
     };
   }, [value, debounceMs]);
 
-  // Smooth spinner basert på API-loading
+  // Smooth spinner behavior based on API loading state
   useEffect(() => {
     if (apiLoading) {
       setVisualLoading(true);

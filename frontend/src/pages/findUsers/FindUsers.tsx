@@ -14,7 +14,7 @@ import "../../index.css";
 import "./FindUsers.css";
 import { useUserSearch, type UserRow } from "../../hooks/useUserSearch";
 
-// --- Typer for mutation-resultater og variabler ---
+// --- Types for mutation results and variables ---
 type GqlUserLite = { __typename?: "User"; id: string };
 
 type GqlUserSearchResult = {
@@ -82,13 +82,13 @@ const FindUsers: React.FC = () => {
         const payload = data?.followUser;
         if (!payload) return;
 
-        // Oppdater nåværende søkeliste (din eksisterende logikk)
+        // Update the current search list (existing logic)
         patchCacheRow(cache, payload.user.id, {
           followersCount: payload.followersCount,
           isFollowing: payload.isFollowing,
         });
 
-        // Oppdater profil-cachen for samme bruker
+        // Update the profile cache for the same user
         patchProfileCache(cache, payload.user.id, {
           followersCount: payload.followersCount,
           isFollowing: payload.isFollowing,
@@ -117,13 +117,13 @@ const FindUsers: React.FC = () => {
         const payload = data?.unfollowUser;
         if (!payload) return;
 
-        // Oppdater nåværende søkeliste
+        // Update the current search list
         patchCacheRow(cache, payload.user.id, {
           followersCount: payload.followersCount,
           isFollowing: payload.isFollowing,
         });
 
-        // Oppdater profil-cachen for samme bruker
+        // Update the profile cache for the same user
         patchProfileCache(cache, payload.user.id, {
           followersCount: payload.followersCount,
           isFollowing: payload.isFollowing,

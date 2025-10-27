@@ -1,4 +1,3 @@
-// frontend/src/graphql/cacheUtils.ts
 import type { ApolloCache, OperationVariables } from "@apollo/client";
 import { GET_USER_PROFILE, SEARCH_USERS } from "./userQueries";
 
@@ -28,7 +27,7 @@ type UserSearchRow = {
 type SearchUsersRes = { searchUsers: UserSearchRow[] };
 
 // -----------------------
-// Oppdater userProfile(id: X) i cache.
+// Update userProfile(id: X) in cache.
 // -----------------------
 export function patchProfileCache(
   cache: ApolloCache,
@@ -50,8 +49,8 @@ export function patchProfileCache(
 }
 
 /**
- * Finn alle cachede argument-kombinasjoner for searchUsers(...) i ROOT_QUERY.
- * Apollo lagrer felt-nøkler som: searchUsers({"query":"x","limit":20})
+ * Find all cached argument combinations for searchUsers(...) in ROOT_QUERY.
+ * Apollo stores field keys like: searchUsers({"query":"x","limit":20})
  */
 function findAllSearchUsersVariables(
   cache: ApolloCache,
@@ -75,15 +74,15 @@ function findAllSearchUsersVariables(
         varsList.push(parsed as Record<string, unknown>);
       }
     } catch {
-      // ignorér ugyldige/ukjente nøkler
+      // ignore invalid/unknown keys
     }
   }
   return varsList;
 }
 
 /**
- * Patch ALLE cachede SEARCH_USERS-resultater (uansett søketerm/limit)
- * slik at rader for angitt bruker reflekterer ny state.
+ * Patch ALL cached SEARCH_USERS results (regardless of search term/limit)
+ * so that rows for the specified user reflect the new state.
  */
 export function patchAllSearchUsers(
   cache: ApolloCache,

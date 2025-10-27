@@ -77,7 +77,7 @@ const UserProfile: React.FC = () => {
   const navigate = useNavigate();
   const viewingSelf = me?.id && userId ? me.id === userId : false;
 
-  // Hent offentlig profilinfo
+  // Fetch public profileinfo
   const {
     data: profileData,
     loading: profileLoading,
@@ -88,7 +88,7 @@ const UserProfile: React.FC = () => {
     fetchPolicy: "cache-first",
   });
 
-  // Hent målbrukerens filmer
+  // Fetch the movies of the target user
   const {
     data: listData,
     loading: listLoading,
@@ -99,7 +99,7 @@ const UserProfile: React.FC = () => {
     fetchPolicy: "cache-first",
   });
 
-  // Hent TMDb-detaljer for målbrukerens filmer for fine kort
+  // Fetch TMDb details for the target user’s movies for nicer cards
   const targetTmdbIds = useMemo<number[]>(
     () =>
       Array.from(
@@ -119,7 +119,7 @@ const UserProfile: React.FC = () => {
     return map;
   }, [movies]);
 
-  // Din (innloggede) liste — brukes KUN til å sette checkbox-tilstand
+  // Your (logged-in) list — used ONLY to set the checkbox state
   const { items: myItems } = useUserMovieList();
 
   const myByTmdb = useMemo(() => {
@@ -128,7 +128,7 @@ const UserProfile: React.FC = () => {
     return map;
   }, [myItems]);
 
-  // Filtrer målbrukerens filmer til fanene
+  // Filter the target user’s movies into tabs
   const saved = useMemo(
     () =>
       (listData?.userList.items ?? []).filter((i) => i.status === "WISHLIST"),
@@ -144,7 +144,7 @@ const UserProfile: React.FC = () => {
     [listData],
   );
 
-  // Map målbrukerens item -> MovieCardProps (checkbox følger MIN liste, og alt er låst)
+  // Map the target user’s item -> MovieCardProps (checkbox follows MY list, and all actions are locked)
   const toReadonlyCard = useCallback(
     (i: UserListItem): MovieCardProps | null => {
       const m = byId.get(i.tmdbId);
@@ -157,11 +157,11 @@ const UserProfile: React.FC = () => {
 
       return {
         ...base,
-        // Tilpass feltnavn til dine faktiske kort-props hvis de heter noe annet:
-        // @ts-expect-error - prosjektspesifikke props
+        // Adjust field names to match your actual card props if they differ:
+        // @ts-expect-error - prosjectspesific props
         isWishlisted,
         isWatched,
-        readOnly: true, // lås avkrysningsbokser/knapper
+        readOnly: true, // Lock checkboxes/buttons
       };
     },
     [byId, myByTmdb],
@@ -196,7 +196,7 @@ const UserProfile: React.FC = () => {
   const followingCount = profileData?.userProfile.followingCount ?? 0;
   const isFollowing = profileData?.userProfile.isFollowing ?? false;
 
-  // --- FOLLOW / UNFOLLOW mutasjoner ---
+  // --- FOLLOW / UNFOLLOW mutations ---
   const [follow, { loading: followLoading }] = useMutation(FOLLOW_USER, {
     optimisticResponse: () => ({
       followUser: {
@@ -207,12 +207,12 @@ const UserProfile: React.FC = () => {
       },
     }),
     update: (cache) => {
-      // Oppdater profil
+      // Update profile
       patchProfileCache(cache, userId as string, {
         followersCount: Math.max(0, (followersCount ?? 0) + 1),
         isFollowing: true,
       });
-      // Oppdater ALLE cachede søk
+      // Update EVERY cachede searches
       patchAllSearchUsers(cache, userId as string, {
         followersCount: Math.max(0, (followersCount ?? 0) + 1),
         isFollowing: true,
@@ -230,12 +230,12 @@ const UserProfile: React.FC = () => {
       },
     }),
     update: (cache) => {
-      // Oppdater profil
+      // Update profile
       patchProfileCache(cache, userId as string, {
         followersCount: Math.max(0, (followersCount ?? 0) - 1),
         isFollowing: false,
       });
-      // Oppdater ALLE cachede søk
+      // Update EVERY cachede search
       patchAllSearchUsers(cache, userId as string, {
         followersCount: Math.max(0, (followersCount ?? 0) - 1),
         isFollowing: false,
@@ -270,7 +270,6 @@ const UserProfile: React.FC = () => {
         <div className="profile-hero-info">
           <h1>{displayName}</h1>
           <p>{email}</p>
-          {/* --- FOLLOW BUTTON nederst i profile-hero-info --- */}
           <FollowButton
             className="profile-follow-btn"
             initialFollowState={isFollowing}
@@ -330,8 +329,8 @@ const UserProfile: React.FC = () => {
             <MovieCardsWithActions
               items={currentCards}
               onCardClick={(id) => openModal(id)}
-              // Viktig: lås handlinger på andres profil
-              // @ts-expect-error - tilpass til dine faktiske props
+              // Important: Lock actions on other users’ profiles
+              // @ts-expect-error - adjust to match your actual props
               readOnly
               disableAllActions
             />

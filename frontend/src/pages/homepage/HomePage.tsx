@@ -1,4 +1,3 @@
-// frontend/src/pages/homepage/HomePage.tsx
 import React, { useState, useEffect } from "react";
 import "../../index.css";
 import { type MovieCardProps } from "../../components/movieCard/MovieCard";
@@ -47,7 +46,7 @@ const HomePage: React.FC = () => {
 
   const { selectedMovie, openModal, closeModal, loadMovie } = useMovieModal();
 
-  // Debounced søk
+  // Debounced search
   const { debouncedValue: debouncedSearchTerm, visualLoading } =
     useDebouncedSearch(searchTerm, searchLoading, 300, 500);
 
@@ -60,13 +59,13 @@ const HomePage: React.FC = () => {
     threshold: 0.1,
   });
 
-  // Kjør filmsøk når debounced verdi endres
+  // Trigger movie search when debounced value changes
   useEffect(() => {
     if (!debouncedSearchTerm) return;
     search(debouncedSearchTerm, currentPage);
   }, [debouncedSearchTerm, currentPage, search]);
 
-  // Hent per sjanger
+  // Fetch by genre
   useEffect(() => {
     if (!selectedGenre) return;
     const genreId = parseInt(selectedGenre, 10);
@@ -75,14 +74,14 @@ const HomePage: React.FC = () => {
     }
   }, [selectedGenre, currentPage, fetchByGenre]);
 
-  // Reset paginering ved nytt søk/filtrering
+  // Reset pagination when a new search/filter is applied
   useEffect(() => {
     setCurrentPage(1);
     setMovies([]);
     setHasMore(true);
   }, [debouncedSearchTerm, selectedGenre]);
 
-  // Bygg MovieCardProps når data endrer seg
+  // Build MovieCardProps when data changes
   useEffect(() => {
     let newMovies: MovieCardProps[] = [];
     let totalPages = 0;
