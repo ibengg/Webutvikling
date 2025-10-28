@@ -32,7 +32,15 @@ test.describe('Movies End-to-End Flow', () => {
     test('should handle empty results gracefully', async () => {
       // Search for something that won't return results
       await page.fill('[data-testid="search-input"]', 'xyzabc123impossible');
+      await page.press('[data-testid="search-input"]', 'Enter');
+
+      // Wait for the movie cards to disappear
+      await page.waitForFunction(() => {
+        return document.querySelectorAll('[data-testid="movie-poster-wrapper"]').length === 0;
+      });
+
       const movieCards = await page.locator('[data-testid="movie-poster-wrapper"]').count();
+      console.log('Movie card count:', movieCards);
       expect(movieCards).toBeLessThan(1);
     });
 
