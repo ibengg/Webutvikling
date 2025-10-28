@@ -204,7 +204,7 @@ const HomePage: React.FC = () => {
         ariaLabel="Movie Details"
       >
         {selectedMovie && (
-          <>
+          <div className="movie-modal">
             <MovieDetails
               key={selectedMovie}
               movieId={selectedMovie}
@@ -219,7 +219,7 @@ const HomePage: React.FC = () => {
               }
               onDelete={() => console.log("Delete rating for", selectedMovie)}
             />
-          </>
+          </div>
         )}
       </ModalLayout>
     </div>
