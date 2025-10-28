@@ -1,0 +1,56 @@
+{
+    "name": "movie-app-e2e-tests",
+    "version": "1.0.0",
+    "description": "End-to-end tests for Movie Application",
+    "scripts": {
+      "test:e2e": "playwright test",
+      "test:e2e:ui": "playwright test --ui",
+      "test:e2e:debug": "playwright test --debug",
+      "test:e2e:headed": "playwright test --headed",
+      "test:e2e:report": "playwright show-report",
+      "test:e2e:codegen": "playwright codegen http://localhost:5173",
+      "test:e2e:ci": "cross-env CI=true playwright test",
+      "test:e2e:specific": "playwright test -g",
+      "test:e2e:chrome": "playwright test --project=chromium",
+      "test:e2e:firefox": "playwright test --project=firefox",
+      "test:e2e:webkit": "playwright test --project=webkit",
+      "test:e2e:mobile": "playwright test --project=mobile",
+      "test:e2e:movies": "playwright test e2e/movies.e2e.spec.ts",
+      "test:e2e:auth": "playwright test e2e/auth.e2e.spec.ts",
+      "test:e2e:user": "playwright test e2e/user-movies.e2e.spec.ts",
+      "test:e2e:perf": "playwright test e2e/performance.e2e.spec.ts",
+      "test:e2e:watch": "playwright test --watch",
+      "test:e2e:update-snapshots": "playwright test --update-snapshots",
+      "test:e2e:trace": "playwright test --trace on",
+      "test:all": "npm run test:unit && npm run test:e2e",
+      "dev:backend": "ts-node-dev --respawn --transpile-only backend/src/index.ts",
+      "dev:frontend": "vite",
+      "dev:test": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+      "db:test:create": "createdb movie_test",
+      "db:test:drop": "dropdb movie_test --if-exists",
+      "db:test:reset": "npm run db:test:drop && npm run db:test:create && DATABASE_URL=$TEST_DATABASE_URL npx prisma migrate deploy",
+      "db:test:migrate": "DATABASE_URL=$TEST_DATABASE_URL npx prisma migrate deploy",
+      "db:test:seed": "DATABASE_URL=$TEST_DATABASE_URL npx prisma db seed",
+      "db:test:studio": "DATABASE_URL=$TEST_DATABASE_URL npx prisma studio",
+      "setup:e2e": "chmod +x setup-e2e.sh && ./setup-e2e.sh",
+      "clean:e2e": "rm -rf test-results playwright-report e2e/screenshots e2e/auth"
+    },
+    "devDependencies": {
+      "@playwright/test": "^1.40.0",
+      "@types/node": "^20.0.0",
+      "cross-env": "^7.0.3",
+      "dotenv": "^16.3.1",
+      "concurrently": "^8.2.0",
+      "ts-node-dev": "^2.0.0",
+      "typescript": "^5.0.0",
+      "@faker-js/faker": "^8.3.1"
+    },
+    "dependencies": {
+      "@prisma/client": "^5.0.0",
+      "bcrypt": "^5.1.0"
+    },
+    "engines": {
+      "node": ">=18.0.0"
+    }
+  }
+  

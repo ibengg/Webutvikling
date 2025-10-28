@@ -89,6 +89,7 @@ const SearchField = ({
           ref={inputRef}
           type="text"
           className="search-field__input"
+          data-testid="search-input"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}

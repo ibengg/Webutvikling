@@ -70,6 +70,7 @@ const MovieCard: React.FC<MovieCardProps> = ({
   return (
     <div
       className="movie-card"
+      data-testid="movie-card"
       aria-label={`${title} (${year})`}
       tabIndex={0}
       {...(onClick
@@ -80,11 +81,14 @@ const MovieCard: React.FC<MovieCardProps> = ({
           }
         : {})}
     >
-      <div className="movie-poster-wrapper">
+      <div className="movie-poster-wrapper" 
+      data-testid="movie-poster-wrapper"
+      >
         <FallbackCover
           src={cover ?? null}
           alt={`${title} cover`}
           className="movie-poster"
+          data-testid="movie-poster"
         />
         <div
           className="movie-checkboxes"
@@ -98,6 +102,7 @@ const MovieCard: React.FC<MovieCardProps> = ({
               checked={localWatched}
               onChange={handleWatchedChange}
               className="movie-checkbox"
+              data-testid="movie-checkbox"
               aria-label="Mark as watched"
             />
             <span className="checkbox-icon watched-icon" title="Watched">
@@ -113,6 +118,7 @@ const MovieCard: React.FC<MovieCardProps> = ({
               checked={localWantToWatch}
               onChange={handleWantToWatchChange}
               className="movie-checkbox"
+              data-testid="movie-checkbox"
               aria-label="Add to watchlist"
             />
             <span
@@ -124,9 +130,11 @@ const MovieCard: React.FC<MovieCardProps> = ({
           </label>
         </div>
       </div>
-      <h3 className="movie-info" title={`${title} (${year})`}>
-        <span className="movie-title">{title}</span>
-        <span className="movie-year">({year})</span>
+      <h3 className="movie-info" data-testid="movie-info" title={`${title} (${year})`}>
+        <span className="movie-title"
+              data-testid="movie-title"
+        >{title}</span>
+        <span className="movie-year" data-testid="movie-year" >({year})</span>
       </h3>
     </div>
   );

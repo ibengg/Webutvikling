@@ -14,7 +14,7 @@ export class TMDBService implements IMovieService {
     this.apiKey = process.env.TMDB_API_KEY || "";
 
     if (!this.apiKey) {
-      console.error("⚠️ TMDB_API_KEY is not set in environment variables");
+      console.error("TMDB_API_KEY is not set in environment variables");
       console.info(
         "Using mock data fallback. Set TMDB_API_KEY in .env file for real data.",
       );
@@ -31,7 +31,7 @@ export class TMDBService implements IMovieService {
     // Add request logging
     this.api.interceptors.request.use((config) => {
       console.info(
-        `📡 TMDB API Request: ${config.method?.toUpperCase()} ${config.url}`,
+        `TMDB API Request: ${config.method?.toUpperCase()} ${config.url}`,
       );
       return config;
     });
@@ -41,11 +41,11 @@ export class TMDBService implements IMovieService {
       (response) => response,
       (error) => {
         if (error.response?.status === 401) {
-          console.error("❌ TMDB API: Invalid API key");
+          console.error("TMDB API: Invalid API key");
         } else if (error.response?.status === 429) {
-          console.error("❌ TMDB API: Rate limit exceeded");
+          console.error("TMDB API: Rate limit exceeded");
         } else {
-          console.error(`❌ TMDB API Error: ${error.message}`);
+          console.error(`TMDB API Error: ${error.message}`);
         }
         throw error;
       },
