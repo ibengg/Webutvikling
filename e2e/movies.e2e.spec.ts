@@ -125,19 +125,28 @@ test.describe('Movies End-to-End Flow', () => {
       // Select Action first
       await page.click('.basic-dropdown__trigger');
       await page.click('.basic-dropdown__option:has-text("Action")');
-      await page.waitForTimeout(500);
+      
+      // Wait for filtered results for "Action"
+      await page.waitForResponse(resp =>
+        resp.url().includes('/graphql') &&
+        (resp.request().postData()?.includes('moviesByGenre') ?? false)
+      );
+      await page.waitForSelector('.movie-card'); 
       
       // Change to Comedy
       await page.click('.basic-dropdown__trigger');
       await page.click('.basic-dropdown__option:has-text("Comedy")');
       
-      // Wait for new results
+      // Wait for filtered results for "Comedy"
       await page.waitForResponse(resp =>
-        resp.url().includes('/graphql')
+        resp.url().includes('/graphql') &&
+        (resp.request().postData()?.includes('moviesByGenre') ?? false)
       );
+      await page.waitForSelector('.movie-card'); 
       
       // Verify filtered results
       const movieCount = await page.locator('.movie-card').count();
+      console.log('Movie count:', movieCount); // Debugging log
       expect(movieCount).toBeGreaterThan(0);
     });
   
