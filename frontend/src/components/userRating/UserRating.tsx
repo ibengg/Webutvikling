@@ -118,10 +118,16 @@ export default function UserRating({
   if (hasSubmitted && !isEditing) {
     return (
       <section className="user-rating user-rating--view-mode">
-        <h3>Your rating & review</h3>
+      <h3>Your rating & review</h3>
         {rating > 0 && (
           <div className="user-rating__display">
             <StarRating rating={rating} maxStars={maxStars} readonly />
+            <span
+              className="user-rating__edit-link"
+              onClick={handleEdit}
+            >
+              Edit review
+            </span>
           </div>
         )}
         {review && (
@@ -129,14 +135,6 @@ export default function UserRating({
             <p>{review}</p>
           </div>
         )}
-        <div className="user-rating__buttons">
-          <BasicButton onClick={handleEdit} variant="primary">
-            Edit
-          </BasicButton>
-          <BasicButton onClick={handleDelete} variant="secondary">
-            Delete
-          </BasicButton>
-        </div>
       </section>
     );
   }
@@ -161,11 +159,16 @@ export default function UserRating({
       <div className="user-rating__buttons">
         <BasicButton
           onClick={handleSubmit}
-          variant="primary"
-          disabled={rating === 0 && review.trim() === ""}
+          variant="success"
+          disabled={rating === 0}
         >
           {hasSubmitted ? "Save Changes" : "Submit"}
         </BasicButton>
+        {hasSubmitted && (
+          <BasicButton onClick={handleDelete} variant="danger">
+            Delete
+          </BasicButton>
+        )}
         {hasSubmitted && (
           <BasicButton onClick={handleCancel} variant="secondary">
             Cancel
