@@ -29,7 +29,7 @@ TEST_DATABASE_URL="postgresql://YOUR_USER:YOUR_PASSWORD@localhost:5432/movie_tes
 ### 3. Setup Test Database
 ```bash
 # Create test database
-createdb movie_test
+CREATE DATABASE movie_test
 
 # Run migrations on test database
 cd backend
@@ -39,14 +39,9 @@ cd ..
 
 ### 4. Run E2E Tests
 
-#### Option A: With UI (Recommended for debugging)
+#### With UI (Recommended for debugging)
 ```bash
 npm run test:e2e:ui
-```
-
-#### Option B: Headless
-```bash
-npm run test:e2e
 ```
 
 ## Troubleshooting
