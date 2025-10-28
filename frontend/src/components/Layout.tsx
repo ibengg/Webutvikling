@@ -1,10 +1,31 @@
-import React from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Link, Outlet } from "react-router-dom";
 import "../index.css";
 import { useAuth } from "../context/authContext";
 
 const Layout: React.FC = () => {
   const { isAuthenticated, logout } = useAuth();
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLLIElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleLogout = () => {
+    logout();
+    setIsDropdownOpen(false);
+  };
 
   return (
     <div className="layout">
@@ -17,31 +38,53 @@ const Layout: React.FC = () => {
             <Link to="/" className="navbar-link">
               Home
             </Link>
-            {isAuthenticated ? (
-              <>
-                <Link to="users" className="navbar-link">
-                  Find Users
-                </Link>
-                <Link to="user" className="navbar-link">
-                  Profile
-                </Link>
-                <Link to="/" className="navbar-link" onClick={logout}>
-                  Logout
-                </Link>
-              </>
-            ) : (
-              <Link to="/login" className="navbar-link">
-                Login
+          </li>
+          {isAuthenticated && (
+            <li>
+              <Link to="/users" className="navbar-link">
+                Find Users
               </Link>
+            </li>
+          )}
+          <li className="navbar-profile-dropdown" ref={dropdownRef}>
+            <button
+              className="navbar-link profile-button"
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+            >
+              Profile ▾
+            </button>
+            {isDropdownOpen && (
+              <div className="navbar-dropdown-menu">
+                {isAuthenticated ? (
+                  <>
+                    <Link
+                      to="/user"
+                      className="navbar-dropdown-item"
+                      onClick={() => setIsDropdownOpen(false)}
+                    >
+                      My Profile
+                    </Link>
+                    <button className="navbar-dropdown-item" onClick={handleLogout}>
+                      Logout
+                    </button>
+                  </>
+                ) : (
+                  <Link
+                    to="/login"
+                    className="navbar-dropdown-item"
+                    onClick={() => setIsDropdownOpen(false)}
+                  >
+                    Login
+                  </Link>
+                )}
+              </div>
             )}
           </li>
         </ul>
       </nav>
-
       <main className="content">
-        <Outlet /> {/* <- her rendres HomePage/ProfilePage */}
+        <Outlet />
       </main>
-
       <footer className="footer">
         <p>© Group T04: Iben, Jørgen, Oda, Sofie</p>
       </footer>
