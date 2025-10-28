@@ -34,7 +34,7 @@ pg_ctl -D /usr/local/var/postgresql@16 status
 
 ---
 
-*For Apple Silicon (M1/M2/M3) Macs, the directory path is usually `/opt/homebrew/var/postgresql@16` instead of `/usr/local/var/postgresql@16`.*
+_For Apple Silicon (M1/M2/M3) Macs, the directory path is usually `/opt/homebrew/var/postgresql@16` instead of `/usr/local/var/postgresql@16`._
 
 ---
 
@@ -81,23 +81,20 @@ exit
 ```
 
 ---
-*On most Linux distributions, PostgreSQL starts automatically after installation.*
+
+_On most Linux distributions, PostgreSQL starts automatically after installation._
 
 ---
 
 #### Windows
 
 1. Download the official installer from the PostgreSQL website:
-<https://www.postgresql.org/download/windows/>
+   <https://www.postgresql.org/download/windows/>
 2. Run the installer and follow the setup wizard.
-During installation, you will be asked to:
-    - Choose an installation directory (default is fine)
-    - Set a password for the default postgres user (remember this!)
-    - Choose a port (default is 5432)
-    - Select locale (default is fine)
+   During installation, you will be asked to: - Choose an installation directory (default is fine) - Set a password for the default postgres user (remember this!) - Choose a port (default is 5432) - Select locale (default is fine)
 3. When the installation finishes, PostgreSQL will start automatically as a Windows service.
 4. To verify that it’s running, open pgAdmin 4 (installed with PostgreSQL)
-or open Command Prompt (cmd) and run:
+   or open Command Prompt (cmd) and run:
 
    ```bash
    psql -U postgres
@@ -118,7 +115,8 @@ Exit the PostgreSQL prompt with:
 ```
 
 ---
-*You can also start or stop PostgreSQL manually using the Services app in Windows or with:*
+
+_You can also start or stop PostgreSQL manually using the Services app in Windows or with:_
 
 ```bash
 net start postgresql-x64-16
@@ -179,10 +177,10 @@ net stop postgresql-x64-16
 
 - Reset the database and reapply migrations:
 
-   ```bash
-   npx prisma migrate reset
-   npx prisma generate
-     ```
+  ```bash
+  npx prisma migrate reset
+  npx prisma generate
+  ```
 
 ---
 
@@ -212,4 +210,4 @@ net stop postgresql-x64-16
 
 ---
 
-*If you started following the **Project Setup Guide** and would like to continue the remaining steps, head back to the [Setup Guide](setup.md).*
+_If you started following the **Project Setup Guide** and would like to continue the remaining steps, head back to the [Setup Guide](setup.md)._

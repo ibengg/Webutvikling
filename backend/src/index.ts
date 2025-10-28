@@ -60,7 +60,7 @@ async function startServer() {
       MovieResolver,
       UserMovieResolver,
       MoviesByTmdbIdsResolver,
-      UserResolver
+      UserResolver,
     ],
     validate: false,
   });

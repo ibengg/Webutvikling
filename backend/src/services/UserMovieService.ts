@@ -20,7 +20,7 @@ export class UserMovieService {
 
   private async ensureMovie(
     tmdbId: number,
-    minimal?: { title?: string; year?: number; posterPath?: string | null },
+    minimal?: { title?: string; year?: number; posterPath?: string | null }
   ) {
     // Find if exists
     const found = await prisma.movie.findUnique({ where: { tmdbId } });
@@ -135,6 +135,62 @@ export class UserMovieService {
     return this.toListItem(row.movie.tmdbId, row);
   }
 
+  /** Set review – requires status to be WATCHED */
+  async setReview(tmdbId: number, review: string) {
+    if (review.length > 200)
+      throw new Error("Review must be under 200 characters");
+
+    const user = await prisma.user.findUnique({ where: { id: this.userId } });
+    if (!user) throw new Error("User not found");
+
+    const movie = await this.ensureMovie(tmdbId);
+
+    const rel = await prisma.userMovie.findUnique({
+      where: { userId_movieId: { userId: this.userId, movieId: movie.id } },
+    });
+    if (!rel || rel.status !== "WATCHED") {
+      throw new Error("You can only review movies with status WATCHED");
+    }
+
+    const row = await prisma.userMovie.update({
+      where: { userId_movieId: { userId: this.userId, movieId: movie.id } },
+      data: { review },
+      include: { movie: true },
+    });
+
+    return this.toListItem(row.movie.tmdbId, row);
+  }
+
+  /** Set both rating and review (can be null to clear them) */
+  async setRatingAndReview(
+    tmdbId: number,
+    rating: number | null,
+    review: string | null
+  ): Promise<ListItem> {
+    const user = await prisma.user.findUnique({
+      where: { id: this.userId },
+    });
+    if (!user) throw new Error("User not found");
+
+    const movie = await this.ensureMovie(tmdbId);
+
+    const rel = await prisma.userMovie.findUnique({
+      where: { userId_movieId: { userId: this.userId, movieId: movie.id } },
+    });
+
+    if (!rel || rel.status !== "WATCHED") {
+      throw new Error("You can only modify rating/review for WATCHED movies");
+    }
+
+    const row = await prisma.userMovie.update({
+      where: { userId_movieId: { userId: this.userId, movieId: movie.id } },
+      data: { rating, review },
+      include: { movie: true },
+    });
+
+    return this.toListItem(row.movie.tmdbId, row);
+  }
+
   /** Remove from list – keeps Movie row (cache) */
   async removeFromList(tmdbId: number) {
     const movie = await prisma.movie.findUnique({ where: { tmdbId } });
@@ -194,7 +250,7 @@ export class UserMovieService {
       review: string | null;
       watchedAt: Date | null;
       createdAt: Date;
-    },
+    }
   ): ListItem {
     return {
       tmdbId,

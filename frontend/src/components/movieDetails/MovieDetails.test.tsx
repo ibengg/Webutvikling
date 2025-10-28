@@ -2,13 +2,13 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import MovieDetails from "./MovieDetails";
 import type { MovieDetails as MovieDetailsType } from "../../types/movie";
-import * as UserMovieListProvider from "../../context/UserMovieListProvider";
+import * as userListCtx from "../../context/userMovieListContext";
 
 const mockGetStatus = vi.fn();
 const mockToggleWatched = vi.fn();
 const mockToggleWishlist = vi.fn();
 
-vi.mock("../../context/UserMovieListProvider", () => ({
+vi.mock("../../context/userMovieListContext", () => ({
   useUserMovieList: vi.fn(),
 }));
 
@@ -40,7 +40,7 @@ describe("MovieDetails", () => {
     mockToggleWatched.mockResolvedValue(undefined);
     mockToggleWishlist.mockResolvedValue(undefined);
 
-    vi.mocked(UserMovieListProvider.useUserMovieList).mockReturnValue({
+    vi.mocked(userListCtx.useUserMovieList).mockReturnValue({
       getStatus: mockGetStatus,
       toggleWatched: mockToggleWatched,
       toggleWishlist: mockToggleWishlist,

@@ -1,6 +1,6 @@
 import React from "react";
 import MovieCard, { type MovieCardProps } from "./MovieCard";
-import { useUserMovieList } from "../../context/UserMovieListProvider";
+import { useUserMovieList } from "../../context/userMovieListContext";
 
 type Props = {
   items: MovieCardProps[];

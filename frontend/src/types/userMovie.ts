@@ -2,6 +2,7 @@
 export type UserMovieStatus = "WATCHED" | "WISHLIST";
 
 export type MyListItem = {
+  __typename: "UserMovieItem";
   tmdbId: number;
   status: UserMovieStatus;
   rating?: number | null;

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { useAuth } from "../context/AuthProvider";
-import { useUserMovieList } from "../context/UserMovieListProvider";
+import { useAuth } from "../context/authContext";
+import { useUserMovieList } from "../context/userMovieListContext";
 import { useMutation } from "@apollo/client/react";
 import { ADD_TO_LIST } from "../graphql/queries";
 

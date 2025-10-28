@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import RegisterForm from "./RegisterForm";
-import { useAuth } from "../context/AuthProvider";
+import { useAuth } from "../context/authContext";
 import { useNavigate } from "react-router-dom";
 import { api } from "../graphql/api";
 

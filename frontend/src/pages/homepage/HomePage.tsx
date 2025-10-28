@@ -1,5 +1,4 @@
-// frontend/src/pages/homepage/HomePage.tsx
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import "../../index.css";
 import { type MovieCardProps } from "../../components/movieCard/MovieCard";
 import MovieCardsWithActions from "../../components/movieCard/MovieCardsWithActions";
@@ -13,19 +12,19 @@ import {
   useMoviesByGenre,
 } from "../../hooks/useMovies";
 import { useMovieModal } from "../../hooks/useMovieModal";
+import { useDebouncedSearch } from "../../hooks/useDebouncedSearch";
+import { useInfiniteScroll } from "../../hooks/useInfiniteScroll";
 import "./HomePage.css";
+import UserRating from "../../components/userRating/UserRating";
 
 const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
 
 const HomePage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
-  const [visualLoading, setVisualLoading] = useState(false);
   const [movies, setMovies] = useState<MovieCardProps[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
-
-  const observerTarget = useRef<HTMLDivElement>(null);
 
   const {
     movies: popularMovies,
@@ -48,26 +47,26 @@ const HomePage: React.FC = () => {
 
   const { selectedMovie, openModal, closeModal, loadMovie } = useMovieModal();
 
-  // “Typing”-loader for søkefelt
-  useEffect(() => {
-    if (searchLoading) {
-      setVisualLoading(true);
-    } else if (!searchLoading && visualLoading) {
-      const timeoutId = setTimeout(() => setVisualLoading(false), 500);
-      return () => clearTimeout(timeoutId);
-    }
-  }, [searchLoading, visualLoading]);
+  // Debounced search
+  const { debouncedValue: debouncedSearchTerm, visualLoading } =
+    useDebouncedSearch(searchTerm, searchLoading, 300, 500);
 
-  // Debounced søk
-  useEffect(() => {
-    if (!searchTerm) return;
-    const timeoutId = setTimeout(() => {
-      search(searchTerm, currentPage);
-    }, 300);
-    return () => clearTimeout(timeoutId);
-  }, [searchTerm, currentPage, search]);
+  // Infinite scroll
+  const combinedLoading = popularLoading || searchLoading;
+  const { sentinelRef } = useInfiniteScroll({
+    hasMore,
+    isLoading: combinedLoading,
+    onLoadMore: () => setCurrentPage((p) => p + 1),
+    threshold: 0.1,
+  });
 
-  // Hent per sjanger
+  // Trigger movie search when debounced value changes
+  useEffect(() => {
+    if (!debouncedSearchTerm) return;
+    search(debouncedSearchTerm, currentPage);
+  }, [debouncedSearchTerm, currentPage, search]);
+
+  // Fetch by genre
   useEffect(() => {
     if (!selectedGenre) return;
     const genreId = parseInt(selectedGenre, 10);
@@ -76,19 +75,19 @@ const HomePage: React.FC = () => {
     }
   }, [selectedGenre, currentPage, fetchByGenre]);
 
-  // Reset paginering ved nytt søk/filtrering
+  // Reset pagination when a new search/filter is applied
   useEffect(() => {
     setCurrentPage(1);
     setMovies([]);
     setHasMore(true);
-  }, [searchTerm, selectedGenre]);
+  }, [debouncedSearchTerm, selectedGenre]);
 
-  // Bygg MovieCardProps når data endrer seg
+  // Build MovieCardProps when data changes
   useEffect(() => {
     let newMovies: MovieCardProps[] = [];
     let totalPages = 0;
 
-    if (searchTerm) {
+    if (debouncedSearchTerm) {
       if (searchResults.length > 0) {
         newMovies = searchResults.map((m) => ({
           id: m.id.toString(),
@@ -132,7 +131,7 @@ const HomePage: React.FC = () => {
 
     setHasMore(currentPage < totalPages);
   }, [
-    searchTerm,
+    debouncedSearchTerm,
     selectedGenre,
     searchResults,
     genreMovies,
@@ -142,29 +141,6 @@ const HomePage: React.FC = () => {
     genreTotalPages,
     popularTotalPages,
   ]);
-
-  // Infinite scroll
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (
-          entries[0].isIntersecting &&
-          hasMore &&
-          !popularLoading &&
-          !searchLoading
-        ) {
-          setCurrentPage((prev) => prev + 1);
-        }
-      },
-      { threshold: 0.1 },
-    );
-
-    const currentTarget = observerTarget.current;
-    if (currentTarget) observer.observe(currentTarget);
-    return () => {
-      if (currentTarget) observer.unobserve(currentTarget);
-    };
-  }, [hasMore, popularLoading, searchLoading]);
 
   return (
     <div className="homepage">
@@ -198,7 +174,7 @@ const HomePage: React.FC = () => {
             <MovieCardsWithActions items={movies} onCardClick={openModal} />
             {hasMore && (
               <div
-                ref={observerTarget}
+                ref={sentinelRef}
                 style={{
                   gridColumn: "1 / -1",
                   textAlign: "center",
@@ -217,7 +193,7 @@ const HomePage: React.FC = () => {
               padding: "2rem",
             }}
           >
-            {searchTerm ? "No movies found" : "Loading..."}
+            {debouncedSearchTerm ? "No movies found" : "Loading..."}
           </div>
         )}
       </div>
@@ -228,11 +204,22 @@ const HomePage: React.FC = () => {
         ariaLabel="Movie Details"
       >
         {selectedMovie && (
-          <MovieDetails
-            key={selectedMovie}
-            movieId={selectedMovie}
-            loadMovie={loadMovie}
-          />
+          <>
+            <MovieDetails
+              key={selectedMovie}
+              movieId={selectedMovie}
+              loadMovie={loadMovie}
+            />
+            <UserRating
+              movieId={selectedMovie}
+              initialRating={0}
+              initialReview=""
+              onSubmit={(rating, review) =>
+                console.log("Submit", selectedMovie, rating, review)
+              }
+              onDelete={() => console.log("Delete rating for", selectedMovie)}
+            />
+          </>
         )}
       </ModalLayout>
     </div>
