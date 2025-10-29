@@ -30,9 +30,9 @@ const Layout: React.FC = () => {
   return (
     <div className="layout">
       <nav className="navbar">
-        <Link to="/" className="navbar-title-link">
-          <h2 className="navbar-title">Movie App</h2>
-        </Link>
+      <Link to="/" state={{ reset: true }} className="navbar-title-link">
+        <h2 className="navbar-title">Movie App</h2>
+      </Link>
         <ul className="navbar-menu">
           <li>
             <Link to="/" className="navbar-link">
