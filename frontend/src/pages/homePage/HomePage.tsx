@@ -88,7 +88,7 @@ const HomePage: React.FC = () => {
     }
   }, [shouldReset]);
 
-  // Sync URL with state (except during reset)
+  // Sync URL with state
   useEffect(() => {
     if (!shouldReset) {
       const params = new URLSearchParams();

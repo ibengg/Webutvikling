@@ -105,7 +105,7 @@ const FindUsers: React.FC = () => {
         const payload = data?.followUser;
         if (!payload) return;
 
-        // Update the current search list (existing logic)
+        // Update the current search list
         patchCacheRow(cache, payload.user.id, {
           followersCount: payload.followersCount,
           isFollowing: payload.isFollowing,
