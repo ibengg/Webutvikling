@@ -1,4 +1,7 @@
 import React from "react";
+import ModalLayout from "../modal/ModalLayout";
+import "./FollowersFollowingModal.css";
+import "./../../index.css";
 
 interface User {
   id: string;
@@ -25,34 +28,29 @@ const FollowersFollowingModal: React.FC<FollowersFollowingModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content">
-        <div className="modal-header">
-          <h2>{title}</h2>
-          <button className="close-button" onClick={onClose}>
-            &times;
-          </button>
-        </div>
-        <div className="modal-body">
-          {users.length > 0 ? (
-            <ul className="user-list">
-              {users.map((user) => (
-                <li
-                  key={user.id}
-                  className="user-item"
-                  onClick={() => onUserClick(user.id)}
-                >
-                  <div className="user-name">{user.name || "Unknown User"}</div>
-                  <div className="user-email">{user.email}</div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>No users found.</p>
-          )}
-        </div>
+    <ModalLayout open={isOpen} onClose={onClose}>
+      <div className="modal-header">
+        <h2 className="modal-title">{title}</h2>
       </div>
-    </div>
+      <div className="modal-body">
+        {users.length > 0 ? (
+          <ul className="user-list">
+            {users.map((user) => (
+              <li
+                key={user.id}
+                className="user-item"
+                onClick={() => onUserClick(user.id)}
+              >
+                <div className="user-name">{user.name || "Unknown User"}</div>
+                <div className="user-email">{user.email}</div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+            <p className="no-users">No users found.</p>
+        )}
+      </div>
+    </ModalLayout>
   );
 };
 

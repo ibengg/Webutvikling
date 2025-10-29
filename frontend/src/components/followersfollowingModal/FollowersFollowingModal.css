@@ -1,24 +1,53 @@
-.followers-following-modal {
-    padding: 20px;
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--color-primary);
   }
   
-  .followers-following-modal h2 {
-    margin-bottom: 20px;
+  .modal-body {
+    padding: 1rem;
+    max-height: 400px;
+    overflow-y: auto;
   }
   
   .user-list {
     list-style: none;
     padding: 0;
-    margin: 0 0 20px;
+    margin: 0;
   }
   
-  .user-list-item {
-    margin-bottom: 10px;
+  .user-item {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
     cursor: pointer;
+    transition: background-color 0.2s;
   }
   
-  .user-list-item .user-name {
-    color: #007bff;
-    text-decoration: underline;
-    cursor: pointer;
+  .user-item:hover {
+    background-color: var(--color-hover);
+  }
+  
+  .user-name {
+    font-weight: bold;
+    color: var(--color-text);
+  }
+  
+  .user-email {
+    font-size: 0.9rem;
+    color: var(--color-text-secondary);
+  }
+  
+  .no-users {
+    text-align: center;
+    color: var(--color-text-secondary);
+    font-size: 1rem;
+    margin-top: 1rem;
   }
