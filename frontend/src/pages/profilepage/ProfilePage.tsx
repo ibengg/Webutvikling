@@ -15,11 +15,12 @@ import { useAuth } from "../../context/authContext";
 import { useUserMovieList } from "../../context/userMovieListContext";
 import { useMovieModal } from "../../hooks/useMovieModal";
 import { useMoviesByIds, type Movie } from "../../hooks/useMovies";
-import { toCard } from "../../utils/mapToCard";
 import type { MyListItem } from "../../types/userMovie";
 import UserRating from "../../components/userRating/UserRating";
 import { useQuery } from "@apollo/client/react";
 import { GET_USER_PROFILE } from "../../graphql/userQueries";
+
+const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
 
 // --- GraphQL types ---
 type GetUserProfileVars = { id: string };
@@ -98,7 +99,10 @@ const ProfilePage: React.FC = () => {
 
   const byId = useMemo(() => {
     const map = new Map<number, Movie>();
-    for (const m of movies) map.set(Number(m.id), m);
+    for (const m of movies) {
+      const key = typeof m.tmdbId === "number" ? m.tmdbId : Number(m.id);
+      if (Number.isFinite(key)) map.set(key, m);
+    }
     return map;
   }, [movies]);
 
@@ -106,7 +110,16 @@ const ProfilePage: React.FC = () => {
     () =>
       (i: MyListItem): MovieCardProps | null => {
         const m = byId.get(i.tmdbId);
-        return m ? toCard(m) : null;
+        if (!m) return null;
+        
+        return {
+          id: String(i.tmdbId),
+          title: m.title,
+          year: m.release_date
+            ? String(new Date(m.release_date).getFullYear())
+            : "N/A",
+          cover: m.poster_path ? `${TMDB_IMG}${m.poster_path}` : null,
+        };
       },
     [byId]
   );
@@ -114,7 +127,7 @@ const ProfilePage: React.FC = () => {
   const currentCards = useMemo(() => {
     const src =
       activeTab === "saved" ? saved : activeTab === "watched" ? watched : rated;
-    return src.map(itemToCard).filter(Boolean) as ReturnType<typeof toCard>[];
+    return src.map(itemToCard).filter(Boolean) as MovieCardProps[];
   }, [activeTab, saved, watched, rated, itemToCard]);
 
   const validateEmail = (v: string) =>
@@ -263,7 +276,7 @@ const ProfilePage: React.FC = () => {
         ariaLabel="Movie Details"
       >
         {selectedMovie && (
-          <>
+          <div className="movie-modal">
             <MovieDetails
               key={selectedMovie}
               movieId={selectedMovie}
@@ -278,7 +291,7 @@ const ProfilePage: React.FC = () => {
               }
               onDelete={() => console.log("Delete rating for", selectedMovie)}
             />
-          </>
+          </div>
         )}
       </ModalLayout>
     </div>

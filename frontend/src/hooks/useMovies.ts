@@ -1,4 +1,3 @@
-// frontend/src/hooks/useMovies.ts
 import { useQuery, useLazyQuery, useMutation } from "@apollo/client/react";
 import {
   GET_POPULAR_MOVIES,
@@ -16,6 +15,7 @@ import React, { useCallback } from "react";
 // Types
 export interface Movie {
   id: string;
+  tmdbId?: number;
   title: string;
   release_date: string;
   poster_path: string;

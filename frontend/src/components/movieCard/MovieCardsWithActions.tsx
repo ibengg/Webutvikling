@@ -12,17 +12,15 @@ const MovieCardsWithActions: React.FC<Props> = ({ items, onCardClick }) => {
 
   return (
     <>
-      {items.map((m) => {
-        return (
-          <MovieCard
-            key={m.id}
-            {...m}
-            onWatchedToggle={(id, on) => void toggleWatched(id, on)}
-            onWantToWatchToggle={(id, on) => void toggleWishlist(id, on)}
-            onClick={onCardClick}
-          />
-        );
-      })}
+      {items.map((m) => (
+        <MovieCard
+          key={m.id}
+          {...m}
+          onWatchedToggle={(id, on) => void toggleWatched(id, on)}
+          onWantToWatchToggle={(id, on) => void toggleWishlist(id, on)}
+          onClick={() => onCardClick?.(m.id)}
+        />
+      ))}
     </>
   );
 };
