@@ -25,12 +25,6 @@ const MOVIES: SeedMovie[] = [
     posterPath: "/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
   },
   {
-    tmdbId: 680,
-    title: "Pulp Fiction",
-    year: 1994,
-    posterPath: "/dM2w364MScsjFf8pfMbaWUcWrR.jpg",
-  },
-  {
     tmdbId: 603,
     title: "The Matrix",
     year: 1999,
@@ -127,7 +121,7 @@ const MOVIES: SeedMovie[] = [
     posterPath: "/lHu1wtNaczFPGFDTrjCSzeLPTKN.jpg",
   },
   {
-    tmdbId: 829280,
+    tmdbId: 787699,
     title: "Wonka",
     year: 2023,
     posterPath: "/qhb1qOilapbapxWQn9jtRCMwXJF.jpg",
