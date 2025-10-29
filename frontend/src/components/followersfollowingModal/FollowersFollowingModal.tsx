@@ -1,21 +1,18 @@
 import React from "react";
-import ModalLayout from "../modal/ModalLayout";
-import BasicButton from "../button/BasicButton";
-import "./FollowersFollowingModal.css";
 
-type User = {
+interface User {
   id: string;
-  name: string | null;
-  email: string | null;
-};
+  name: string;
+  email: string;
+}
 
-type FollowersFollowingModalProps = {
+interface FollowersFollowingModalProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;
   users: User[];
   onUserClick: (userId: string) => void;
-};
+}
 
 const FollowersFollowingModal: React.FC<FollowersFollowingModalProps> = ({
   isOpen,
@@ -24,27 +21,38 @@ const FollowersFollowingModal: React.FC<FollowersFollowingModalProps> = ({
   users,
   onUserClick,
 }) => {
+  console.log("Users passed to modal:", users);
+  if (!isOpen) return null;
+
   return (
-    <ModalLayout open={isOpen} onClose={onClose} ariaLabel={title}>
-      <div className="followers-following-modal">
-        <h2>{title}</h2>
-        <ul className="user-list">
-          {users.map((user) => (
-            <li key={user.id} className="user-list-item">
-              <span
-                className="user-name"
-                onClick={() => onUserClick(user.id)}
-              >
-                {user.name || user.email || "Unknown User"}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <BasicButton onClick={onClose} variant="primary" size="small">
-          Close
-        </BasicButton>
+    <div className="modal-overlay">
+      <div className="modal-content">
+        <div className="modal-header">
+          <h2>{title}</h2>
+          <button className="close-button" onClick={onClose}>
+            &times;
+          </button>
+        </div>
+        <div className="modal-body">
+          {users.length > 0 ? (
+            <ul className="user-list">
+              {users.map((user) => (
+                <li
+                  key={user.id}
+                  className="user-item"
+                  onClick={() => onUserClick(user.id)}
+                >
+                  <div className="user-name">{user.name || "Unknown User"}</div>
+                  <div className="user-email">{user.email}</div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No users found.</p>
+          )}
+        </div>
       </div>
-    </ModalLayout>
+    </div>
   );
 };
 
