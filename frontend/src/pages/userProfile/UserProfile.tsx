@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import "../profilePage/ProfilePage.css";
-import { useParams, Navigate, useNavigate } from "react-router-dom";
+import { useParams, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery } from "@apollo/client/react";
 
 import { useAuth } from "../../context/authContext";
@@ -22,11 +22,14 @@ import {
   USER_LIST,
   FOLLOW_USER,
   UNFOLLOW_USER,
+  GET_FOLLOWERS,
+  GET_FOLLOWING
 } from "../../graphql/userQueries";
 import {
   patchProfileCache,
   patchAllSearchUsers,
 } from "../../graphql/cacheUtils";
+import FollowersFollowingModal from "../../components/followersfollowingModal/FollowersFollowingModal";
 
 // ---------- GraphQL result types ----------
 type GetUserProfileVars = { id: string };
@@ -42,6 +45,24 @@ type GetUserProfileRes = {
     followingCount: number;
     isFollowing: boolean;
   };
+};
+
+type Follower = {
+  id: string;
+  name: string;
+  email: string;
+};
+type Following = {
+  id: string;
+  name: string;
+  email: string;
+};
+
+type GetFollowersResult = {
+  getFollowers: Follower[];
+};
+type GetFollowingResult = {
+  getFollowing: Following[];
 };
 
 type UserMovieStatus = "WATCHED" | "WISHLIST";
@@ -76,6 +97,19 @@ const UserProfile: React.FC = () => {
   const { userId } = useParams<{ userId: string }>();
   const navigate = useNavigate();
   const viewingSelf = me?.id && userId ? me.id === userId : false;
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  //Add the FF Modal state
+  const modalType = searchParams.get("modal") as "followers" | "following" | null;
+  const isModalOpen = modalType === "followers" || modalType === "following";
+  const modalTitle =
+    modalType === "followers"
+      ? "Followers"
+      : modalType === "following"
+      ? "Following"
+      : "";
+
+  const [modalUsers, setModalUsers] = useState<Follower[] | Following[]>([]);
 
   // Fetch public profileinfo
   const {
@@ -86,6 +120,17 @@ const UserProfile: React.FC = () => {
     variables: { id: userId as string },
     skip: !userId,
     fetchPolicy: "cache-first",
+  });
+
+  // Fethch followers and following of the target user
+  const { data: followersData } = useQuery<GetFollowersResult>(GET_FOLLOWERS, {
+    variables: { userId: userId as string },
+    skip: !userId,
+  });
+  
+  const { data: followingData } = useQuery<GetFollowingResult>(GET_FOLLOWING, {
+    variables: { userId: userId as string },
+    skip: !userId,
   });
 
   // Fetch the movies of the target user
@@ -252,6 +297,30 @@ const UserProfile: React.FC = () => {
     }
   };
 
+  // Handle opening and closing the FF modal
+  const handleOpenModal = async (type: "followers" | "following") => {
+    setSearchParams({ modal: type });
+  
+    if (type === "followers") {
+      console.log("Followers data:", followersData);
+      setModalUsers(followersData?.getFollowers || []);
+    } else if (type === "following") {
+      console.log("Following data:", followingData);
+      setModalUsers(followingData?.getFollowing || []);
+    }
+  };
+  
+  const handleCloseModal = () => {
+    setSearchParams({});
+    setModalUsers([]);
+  };
+  
+  const handleUserClick = (userId: string) => {
+    navigate(`/users/${userId}`);
+    handleCloseModal();
+  };
+
+
   return !isAuthenticated ? (
     <Navigate to="/login" replace />
   ) : (
@@ -281,19 +350,31 @@ const UserProfile: React.FC = () => {
         </div>
 
         <div className="stats-container">
-          <div className="stat-card">
-            <div className="stat-number">
-              {profileLoading ? "…" : followersCount}
-            </div>
+          <div
+            className="stat-card"
+            onClick={() => handleOpenModal("followers")}
+          >
+            <div className="stat-number">{followersCount}</div>
             <div className="stat-label">Followers</div>
           </div>
-          <div className="stat-card">
-            <div className="stat-number">
-              {profileLoading ? "…" : followingCount}
-            </div>
+          <div
+            className="stat-card"
+            onClick={() => handleOpenModal("following")}
+          >
+            <div className="stat-number">{followingCount}</div>
             <div className="stat-label">Following</div>
           </div>
         </div>
+
+        {isModalOpen && (
+          <FollowersFollowingModal
+            isOpen={isModalOpen}
+            onClose={handleCloseModal}
+            title={modalTitle}
+            users={modalUsers}
+            onUserClick={handleUserClick}
+          />
+        )}
       </div>
 
       <div className="tab-navigation">
