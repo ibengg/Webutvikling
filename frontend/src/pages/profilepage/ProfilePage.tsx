@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "../../index.css";
 import "./ProfilePage.css";
-import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 
 import { type MovieCardProps } from "../../components/movieCard/MovieCard";
 import MovieCardsWithActions from "../../components/movieCard/MovieCardsWithActions";
@@ -67,7 +67,6 @@ const ProfilePage: React.FC = () => {
   const { items } = useUserMovieList();
   const { selectedMovie, openModal, closeModal, loadMovie } = useMovieModal();
 
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Modal state
@@ -127,11 +126,6 @@ const ProfilePage: React.FC = () => {
   const handleCloseModal = () => {
     setSearchParams({});
     setModalUsers([]);
-  };
-
-  const handleUserClick = (userId: string) => {
-    navigate(`/users/${userId}`);
-    handleCloseModal();
   };
 
   const saved = useMemo<MyListItem[]>(
@@ -239,7 +233,6 @@ const ProfilePage: React.FC = () => {
             onClose={handleCloseModal}
             title={modalTitle}
             users={modalUsers}
-            onUserClick={handleUserClick}
           />
         )}
       </div>

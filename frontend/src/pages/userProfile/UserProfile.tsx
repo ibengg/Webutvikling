@@ -314,11 +314,6 @@ const UserProfile: React.FC = () => {
     setSearchParams({});
     setModalUsers([]);
   };
-  
-  const handleUserClick = (userId: string) => {
-    navigate(`/users/${userId}`);
-    handleCloseModal();
-  };
 
 
   return !isAuthenticated ? (
@@ -372,7 +367,6 @@ const UserProfile: React.FC = () => {
             onClose={handleCloseModal}
             title={modalTitle}
             users={modalUsers}
-            onUserClick={handleUserClick}
           />
         )}
       </div>
