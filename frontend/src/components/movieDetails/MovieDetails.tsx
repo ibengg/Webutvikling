@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import "./movieDetails.css";
+import "./MovieDetails.css";
 import type { MovieDetails as MovieDetailsType } from "../../types/movie";
 import { EMPTY_MOVIE_DETAILS } from "../../types/movie";
-import { useUserMovieList } from "../../context/userMovieListContext";
 import FallbackCover from "../fallbackCover/FallbackCover";
+import CheckMovie from "../checkMovie/CheckMovie";
 
 type MovieDetailsProps =
   | {
@@ -25,14 +25,6 @@ export default function MovieDetails(props: MovieDetailsProps) {
   const [data, setData] = useState<MovieDetailsType | null>(null);
   const [loading, setLoading] = useState<boolean>(!("movie" in props));
   const [error, setError] = useState<string | null>(null);
-
-  // Local state for checkboxes
-  const [localWatched, setLocalWatched] = useState<boolean>(false);
-  const [localWantToWatch, setLocalWantToWatch] = useState<boolean>(false);
-
-  // Hent felles status/toggles fra context
-  const { getStatus, toggleWatched, toggleWishlist, stateVersion } =
-    useUserMovieList();
 
   const idToLoad = "movieId" in props ? props.movieId : undefined;
 
@@ -84,13 +76,6 @@ export default function MovieDetails(props: MovieDetailsProps) {
 
   const currentId = movie?.id ?? idToLoad;
 
-  useEffect(() => {
-    if (!currentId) return;
-    const s = getStatus(currentId);
-    setLocalWatched(s.watched);
-    setLocalWantToWatch(s.wishlist);
-  }, [currentId, stateVersion, getStatus]);
-
   // --- helpers ---
   const fmtRuntime = (min?: number) =>
     typeof min === "number" ? `${min} min` : undefined;
@@ -104,23 +89,6 @@ export default function MovieDetails(props: MovieDetailsProps) {
           day: "numeric",
         })
       : undefined;
-
-  // Handlers: oppdater lokalt UI, kall context, og legacy-callbacks
-  const handleWatchedToggle = async () => {
-    if (!currentId) return;
-    const newValue = !localWatched;
-    setLocalWatched(newValue);
-    await toggleWatched(currentId, newValue);
-    props.onWatchedToggle?.(currentId, newValue);
-  };
-
-  const handleWantToWatchToggle = async () => {
-    if (!currentId) return;
-    const newValue = !localWantToWatch;
-    setLocalWantToWatch(newValue);
-    await toggleWishlist(currentId, newValue);
-    props.onWantToWatchToggle?.(currentId, newValue);
-  };
 
   if (loading) {
     return (
@@ -179,7 +147,7 @@ export default function MovieDetails(props: MovieDetailsProps) {
   ].filter((b) => b.value);
 
   return (
-    <article className="details-container">
+    <article className="details-container movie-details">
       <div className="movie-header">
         <div className="movie-poster-wrapper">
           <FallbackCover
@@ -187,36 +155,14 @@ export default function MovieDetails(props: MovieDetailsProps) {
             alt={`${movie.title} cover`}
             className="movie-poster"
           />
-          <div className="movie-checkboxes">
-            <label className="movie-checkbox-label">
-              <input
-                type="checkbox"
-                checked={localWatched}
-                onChange={handleWatchedToggle}
-                className="movie-checkbox"
-                aria-label="Mark as watched"
-              />
-              <span className="checkbox-icon watched-icon" title="Watched">
-                ✓
-              </span>
-            </label>
-
-            <label className="movie-checkbox-label">
-              <input
-                type="checkbox"
-                checked={localWantToWatch}
-                onChange={handleWantToWatchToggle}
-                className="movie-checkbox"
-                aria-label="Add to watchlist"
-              />
-              <span
-                className="checkbox-icon watchlist-icon"
-                title="Want to watch"
-              >
-                +
-              </span>
-            </label>
-          </div>
+          <CheckMovie
+            movieId={currentId!}
+            variant="overlay"
+            size="md"
+            onWatchedChange={(v) => props.onWatchedToggle?.(currentId!, v)}
+            onWantToWatchChange={(v) => props.onWantToWatchToggle?.(currentId!, v)}
+            stopPropagation
+          />
         </div>
 
         <div className="movie-main-info">

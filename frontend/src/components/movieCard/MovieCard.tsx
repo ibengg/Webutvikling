@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import FallbackCover from "../fallbackCover/FallbackCover";
-import "./movieCard.css";
+import "./MovieCard.css";
+import CheckMovie from "../checkMovie/CheckMovie";
 
 export type MovieCardProps = {
   id: string;
   title: string;
   year: string;
   cover?: string | null;
-  watched?: boolean;
-  wantToWatch?: boolean;
+
   onClick?: (id: string) => void;
   onWatchedToggle?: (id: string, watched: boolean) => void;
   onWantToWatchToggle?: (id: string, wantToWatch: boolean) => void;
@@ -19,39 +19,10 @@ const MovieCard: React.FC<MovieCardProps> = ({
   title,
   year,
   cover,
-  watched = false,
-  wantToWatch = false,
   onClick,
   onWatchedToggle,
   onWantToWatchToggle,
 }) => {
-  const [localWatched, setLocalWatched] = useState(watched);
-  const [localWantToWatch, setLocalWantToWatch] = useState(wantToWatch);
-
-  // Hold kortet synkronisert med props
-  useEffect(() => {
-    setLocalWatched(watched);
-    setLocalWantToWatch(wantToWatch);
-  }, [watched, wantToWatch]);
-
-  const handleWatchedChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    e.stopPropagation();
-    const newValue = e.target.checked;
-    setLocalWatched(newValue);
-    onWatchedToggle?.(id, newValue);
-  };
-
-  const handleWantToWatchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    e.stopPropagation();
-    const newValue = e.target.checked;
-    setLocalWantToWatch(newValue);
-    onWantToWatchToggle?.(id, newValue);
-  };
-
-  const handleCheckboxContainerClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-  };
-
   const handleKeyDown: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
     if (e.key === "ArrowRight") {
       e.preventDefault();
@@ -90,45 +61,14 @@ const MovieCard: React.FC<MovieCardProps> = ({
           className="movie-poster"
           data-testid="movie-poster"
         />
-        <div
-          className="movie-checkboxes"
-          onClick={handleCheckboxContainerClick}
-        >
-          <label
-            className={`movie-checkbox-label ${localWatched ? "active" : ""}`}
-          >
-            <input
-              type="checkbox"
-              checked={localWatched}
-              onChange={handleWatchedChange}
-              className="movie-checkbox"
-              data-testid="movie-checkbox"
-              aria-label="Mark as watched"
-            />
-            <span className="checkbox-icon watched-icon" title="Watched">
-              ✓
-            </span>
-          </label>
-
-          <label
-            className={`movie-checkbox-label ${localWantToWatch ? "active" : ""}`}
-          >
-            <input
-              type="checkbox"
-              checked={localWantToWatch}
-              onChange={handleWantToWatchChange}
-              className="movie-checkbox"
-              data-testid="movie-checkbox"
-              aria-label="Add to watchlist"
-            />
-            <span
-              className="checkbox-icon watchlist-icon"
-              title="Want to watch"
-            >
-              +
-            </span>
-          </label>
-        </div>
+        <CheckMovie
+          movieId={id}
+          variant="overlay"
+          size="md"
+          onWatchedChange={(v) => onWatchedToggle?.(id, v)}
+          onWantToWatchChange={(v) => onWantToWatchToggle?.(id, v)}
+          stopPropagation
+        />
       </div>
       <h3 className="movie-info" data-testid="movie-info" title={`${title} (${year})`}>
         <span className="movie-title"

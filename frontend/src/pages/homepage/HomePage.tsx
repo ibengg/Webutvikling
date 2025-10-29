@@ -144,8 +144,6 @@ const HomePage: React.FC = () => {
 
   return (
     <div className="homepage">
-      <h1>Welcome to My Movie App</h1>
-
       <div className="search-and-filter">
         <SearchField
           value={searchTerm}
