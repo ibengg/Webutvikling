@@ -1,0 +1,24 @@
+.followers-following-modal {
+    padding: 20px;
+  }
+  
+  .followers-following-modal h2 {
+    margin-bottom: 20px;
+  }
+  
+  .user-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px;
+  }
+  
+  .user-list-item {
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+  
+  .user-list-item .user-name {
+    color: #007bff;
+    text-decoration: underline;
+    cursor: pointer;
+  }
