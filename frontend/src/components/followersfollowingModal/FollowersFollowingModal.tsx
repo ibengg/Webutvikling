@@ -2,6 +2,7 @@ import React from "react";
 import ModalLayout from "../modal/ModalLayout";
 import "./FollowersFollowingModal.css";
 import "./../../index.css";
+import { useNavigate } from "react-router-dom";
 
 interface User {
   id: string;
@@ -14,7 +15,6 @@ interface FollowersFollowingModalProps {
   onClose: () => void;
   title: string;
   users: User[];
-  onUserClick: (userId: string) => void;
 }
 
 const FollowersFollowingModal: React.FC<FollowersFollowingModalProps> = ({
@@ -22,10 +22,8 @@ const FollowersFollowingModal: React.FC<FollowersFollowingModalProps> = ({
   onClose,
   title,
   users,
-  onUserClick,
 }) => {
-  console.log("Users passed to modal:", users);
-  if (!isOpen) return null;
+  const navigate = useNavigate();
 
   return (
     <ModalLayout open={isOpen} onClose={onClose}>
@@ -39,7 +37,7 @@ const FollowersFollowingModal: React.FC<FollowersFollowingModalProps> = ({
               <li
                 key={user.id}
                 className="user-item"
-                onClick={() => onUserClick(user.id)}
+                onClick={() => navigate(`/users/${encodeURIComponent(user.id)}`)}
               >
                 <div className="user-name">{user.name || "Unknown User"}</div>
                 <div className="user-email">{user.email}</div>
