@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { ApolloCache } from "@apollo/client";
 import { useMutation } from "@apollo/client/react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   FOLLOW_USER,
   UNFOLLOW_USER,
@@ -9,7 +10,6 @@ import {
 import { patchProfileCache } from "../../graphql/cacheUtils";
 import SearchField from "../../components/searchfield/SearchField";
 import UserResultCard from "../../components/userResultCard/UserResultCard";
-import { useNavigate } from "react-router-dom";
 import "../../index.css";
 import "./FindUsers.css";
 import { useUserSearch, type UserRow } from "../../hooks/useUserSearch";
@@ -34,8 +34,31 @@ type UnfollowMutationVars = { followingId: string };
 
 const FindUsers: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  
+  // Initialize search term from URL
+  const initialSearchTerm = searchParams.get("q") || "";
+  
   const { term, setTerm, results, apiLoading, visualLoading, searchNow } =
-    useUserSearch("");
+    useUserSearch(initialSearchTerm);
+
+  // Sync URL with search term
+  useEffect(() => {
+    const params = new URLSearchParams();
+    
+    if (term) {
+      params.set("q", term);
+    }
+    
+    setSearchParams(params, { replace: true });
+  }, [term, setSearchParams]);
+
+  // Trigger search on initial load if there's a search term in URL
+  useEffect(() => {
+    if (initialSearchTerm) {
+      searchNow();
+    }
+  }, []); // Only on mount
 
   const queryVars = { query: term.trim(), limit: 20 };
 
