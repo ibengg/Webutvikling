@@ -1,10 +1,36 @@
 .movie-card {
-  width: clamp(10rem, 18vw, 14rem);
-  margin: clamp(0.5rem, 1.5vw, 1rem);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
   overflow: visible;
+  box-sizing: border-box;
+}
+
+.movie-poster-wrapper {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  border-radius: 0.875rem;
+  overflow: hidden;
+  width: 100%;
+  min-width: 0;
+  
+  box-shadow: var(--box-shadow-medium);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+  will-change: transform;
+  background: var(--color-background);  /* ← Flytt bakgrunn hit */
+}
+
+/* Dette treffer img-tagen som FallbackCover returnerer */
+.movie-poster {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;  /* ← Sørg for sentrering */
 }
 
 .movie-card:focus {
@@ -14,43 +40,22 @@
 .movie-card:focus-visible .movie-poster-wrapper {
   outline: 3px solid var(--color-primary);
   outline-offset: 4px;
-  border-radius: 8px;
 }
 
-.movie-poster {
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  border-radius: 0.875rem;
-  overflow: hidden;
-  background: var(--color-background);
-  box-shadow: 0 0.375rem 1.25rem rgb(0 0 0 / 0.12);
-  transition:
-    transform 160ms ease,
-    box-shadow 160ms ease;
-  will-change: transform;
-}
-
-/* Kun coveret utheves ved hover */
 @media (hover: hover) {
-  .movie-poster:hover {
+  .movie-poster-wrapper:hover {
     transform: translateY(-0.125rem);
     box-shadow:
       0 0.8rem 2rem rgb(0 0 0 / 0.28),
       0 0.25rem 0.9rem rgb(0 0 0 / 0.18);
+  }
+  .movie-poster-wrapper:hover .movie-poster {
     filter: saturate(1.02) contrast(1.02);
   }
 }
 
-.movie-img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
-
-/* Info under coveret: "Tittel (År)" på én linje */
 .movie-info {
-  margin-top: 0.5rem 0 0;
+  margin: 0.5rem 0 0;
   display: flex;
   align-items: baseline;
   justify-content: center;

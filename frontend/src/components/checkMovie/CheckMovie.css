@@ -1,0 +1,76 @@
+.check-movie {
+    display: flex;
+    gap: 0.5rem;
+}
+  
+.check-movie--overlay {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    pointer-events: auto;
+}
+
+.check-movie--inline {
+    position: static;
+    flex-direction: row;
+    align-items: center;
+}
+
+.check-movie--sm .cm-icon { width: 28px; height: 28px; font-size: 16px; }
+.check-movie--md .cm-icon { width: 32px; height: 32px; font-size: 18px; }
+
+.cm-checkbox {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.cm-checkbox-label {
+    cursor: pointer;
+    display: block;
+    line-height: 0;
+}
+
+.cm-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.6);
+    color: rgba(255, 255, 255, 0.6);
+    border-radius: 8px;
+    transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease,
+      box-shadow 0.2s ease;
+    user-select: none;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+    backdrop-filter: blur(4px);
+}
+
+.cm-checkbox-label:hover .cm-icon,
+.cm-checkbox:focus-visible + .cm-icon {
+    background-color: rgba(0, 0, 0, 0.82);
+    color: rgba(255, 255, 255, 0.95);
+    transform: scale(1.05);
+    outline: 2px solid transparent;
+}
+
+.cm-icon.is-active.cm-icon--watched {
+    background-color: #4caf50;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(76, 175, 80, 0.35);
+}
+
+.cm-icon.is-active.cm-icon--watchlist {
+    background-color: #2196f3;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(33, 150, 243, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cm-icon { transition: none; }
+}
