@@ -8,7 +8,6 @@ import { useUserMovieList } from "../../context/userMovieListContext";
 import { useMoviesByIds, type Movie } from "../../hooks/useMovies";
 import { useMovieModal } from "../../hooks/useMovieModal";
 
-import { toCard } from "../../utils/mapToCard";
 import type { MyListItem } from "../../types/userMovie";
 import { type MovieCardProps } from "../../components/movieCard/MovieCard";
 import MovieCardsWithActions from "../../components/movieCard/MovieCardsWithActions";
@@ -27,6 +26,8 @@ import {
   patchProfileCache,
   patchAllSearchUsers,
 } from "../../graphql/cacheUtils";
+
+const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
 
 // ---------- GraphQL result types ----------
 type GetUserProfileVars = { id: string };
@@ -115,7 +116,10 @@ const UserProfile: React.FC = () => {
 
   const byId = useMemo(() => {
     const map = new Map<number, Movie>();
-    for (const m of movies) map.set(Number(m.id), m);
+    for (const m of movies) {
+      const key = typeof m.tmdbId === "number" ? m.tmdbId : Number(m.id);
+      if (Number.isFinite(key)) map.set(key, m);
+    }
     return map;
   }, [movies]);
 
@@ -150,13 +154,17 @@ const UserProfile: React.FC = () => {
       const m = byId.get(i.tmdbId);
       if (!m) return null;
 
-      const base = toCard(m);
       const mine = myByTmdb.get(i.tmdbId);
       const isWishlisted = mine?.status === "WISHLIST";
       const isWatched = mine?.status === "WATCHED";
 
       return {
-        ...base,
+        id: String(i.tmdbId),
+        title: m.title,
+        year: m.release_date
+          ? String(new Date(m.release_date).getFullYear())
+          : "N/A",
+        cover: m.poster_path ? `${TMDB_IMG}${m.poster_path}` : null,
         // Adjust field names to match your actual card props if they differ:
         // @ts-expect-error - prosjectspesific props
         isWishlisted,
@@ -169,13 +177,13 @@ const UserProfile: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<TabType>("saved");
 
+  const { selectedMovie, openModal, closeModal, loadMovie } = useMovieModal();
+  
   const currentCards = useMemo(() => {
     const src =
       activeTab === "saved" ? saved : activeTab === "watched" ? watched : rated;
     return src.map(toReadonlyCard).filter(Boolean) as MovieCardProps[];
   }, [activeTab, saved, watched, rated, toReadonlyCard]);
-
-  const { selectedMovie, openModal, closeModal, loadMovie } = useMovieModal();
 
   // Busy / error
   const busy = profileLoading || listLoading || moviesLoading;

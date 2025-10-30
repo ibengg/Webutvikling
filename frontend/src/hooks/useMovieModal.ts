@@ -80,22 +80,6 @@ export const useMovieModal = () => {
     return () => document.removeEventListener("keydown", handleEscape);
   }, [selectedMovie, closeModal]);
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const modalElement = document.querySelector(".movie-modal");
-      if (
-        selectedMovie &&
-        modalElement &&
-        !modalElement.contains(event.target as Node)
-      ) {
-        closeModal();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [selectedMovie, closeModal]);
-
   return {
     selectedMovie,
     openModal,

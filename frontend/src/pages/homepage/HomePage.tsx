@@ -144,8 +144,6 @@ const HomePage: React.FC = () => {
 
   return (
     <div className="homepage">
-      <h1>Welcome to My Movie App</h1>
-
       <div className="search-and-filter">
         <SearchField
           value={searchTerm}
@@ -204,7 +202,7 @@ const HomePage: React.FC = () => {
         ariaLabel="Movie Details"
       >
         {selectedMovie && (
-          <>
+          <div className="movie-modal">
             <MovieDetails
               key={selectedMovie}
               movieId={selectedMovie}
@@ -219,7 +217,7 @@ const HomePage: React.FC = () => {
               }
               onDelete={() => console.log("Delete rating for", selectedMovie)}
             />
-          </>
+          </div>
         )}
       </ModalLayout>
     </div>

@@ -9,6 +9,7 @@
   min-height: 100vh;
 }
 
+/* -- User info -- */
 .profile-hero {
   width: 100%;
   max-width: 1500px;
@@ -45,6 +46,7 @@
   color: var(--color-text-secondary);
 }
 
+/* -- Edit profile -- */
 .edit-profile-btn {
   position: center;
   top: 1.5rem;
@@ -86,6 +88,7 @@
   margin-top: 1rem;
 }
 
+/* -- Profile stats -- */
 .stats-container {
   flex: 2;
   display: flex;
@@ -122,6 +125,7 @@
   font-family: var(--font-family);
 }
 
+/* -- Tab-buttons -- */
 .tab-navigation {
   width: 100%;
   max-width: 1500px;
@@ -167,18 +171,27 @@
 .movies-section {
   width: 100%;
   max-width: 1500px;
+  margin: 0 auto;
   background: var(--color-card-background);
   border-radius: calc(var(--border-radius) * 2);
+  padding: clamp(12px, 2vw, 24px);
+  box-sizing: border-box;
 }
 
+/* -- Grid -- */
 .movie-grid {
+  --cols: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 1.5rem;
-  width: 100%;
-  padding: 0 1rem;
-  direction: ltr;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
 }
+
+/* Breakpoints – justér etter smak */
+@media (min-width: 420px)  { .movie-grid { --cols: 2; } }
+@media (min-width: 720px)  { .movie-grid { --cols: 3; } }
+@media (min-width: 1024px) { .movie-grid { --cols: 4; } }
+@media (min-width: 1280px) { .movie-grid { --cols: 5; } }
 
 .no-movies {
   text-align: center;
@@ -187,6 +200,7 @@
   padding: 4rem;
   background-color: var(--color-card-background);
   border-radius: 12px;
+  overflow: hidden;
 }
 
 .profile-back {
@@ -273,11 +287,5 @@
 
   .profile-actions button {
     width: 100%;
-  }
-
-  .movie-grid {
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 1rem;
-    padding: 0 0.5rem;
   }
 }
