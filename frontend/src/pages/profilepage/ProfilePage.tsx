@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "../../index.css";
 import "./ProfilePage.css";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 
 import { type MovieCardProps } from "../../components/movieCard/MovieCard";
 import MovieCardsWithActions from "../../components/movieCard/MovieCardsWithActions";
@@ -18,7 +18,12 @@ import { useMoviesByIds, type Movie } from "../../hooks/useMovies";
 import type { MyListItem } from "../../types/userMovie";
 import UserRating from "../../components/userRating/UserRating";
 import { useQuery } from "@apollo/client/react";
-import { GET_USER_PROFILE } from "../../graphql/userQueries";
+import FollowersFollowingModal from "../../components/followersfollowingModal/FollowersFollowingModal";
+import {
+  GET_USER_PROFILE,
+  GET_FOLLOWERS,
+  GET_FOLLOWING,
+} from "../../graphql/userQueries";
 
 const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
 
@@ -38,12 +43,47 @@ type GetUserProfileRes = {
   };
 };
 
+type Follower = {
+  id: string;
+  name: string;
+  email: string;
+};
+type Following = {
+  id: string;
+  name: string;
+  email: string;
+};
+
+type GetFollowersResult = {
+  getFollowers: Follower[];
+};
+type GetFollowingResult = {
+  getFollowing: Following[];
+};
+
 type TabType = "saved" | "watched" | "rated";
 
 const ProfilePage: React.FC = () => {
   const { isAuthenticated, user } = useAuth();
   const { items } = useUserMovieList();
   const { selectedMovie, openModal, closeModal, loadMovie } = useMovieModal();
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Modal state
+  const modalType = searchParams.get("modal") as
+    | "followers"
+    | "following"
+    | null;
+  const isModalOpen = modalType === "followers" || modalType === "following";
+  const modalTitle =
+    modalType === "followers"
+      ? "Followers"
+      : modalType === "following"
+        ? "Following"
+        : "";
+
+  const [modalUsers, setModalUsers] = useState<Follower[] | Following[]>([]);
 
   const [username, setUsername] = useState(user?.name || "MovieFan");
   const [email, setEmail] = useState(user?.email || "");
@@ -53,11 +93,7 @@ const ProfilePage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabType>("saved");
 
   // --- Fetch followers/following for the logged-in user ---
-  const {
-    data: myProfileData,
-    loading: myProfileLoading,
-    error: myProfileError,
-  } = useQuery<GetUserProfileRes, GetUserProfileVars>(GET_USER_PROFILE, {
+  const { data: myProfileData } = useQuery<GetUserProfileRes, GetUserProfileVars>(GET_USER_PROFILE, {
     variables: { id: user?.id as string },
     skip: !user?.id,
     fetchPolicy: "cache-first",
@@ -66,12 +102,32 @@ const ProfilePage: React.FC = () => {
   const followersCount = myProfileData?.userProfile.followersCount ?? 0;
   const followingCount = myProfileData?.userProfile.followingCount ?? 0;
 
-  useEffect(() => {
-    if (user) {
-      setUsername(user.name || user.email?.split("@")[0] || "Unknown");
-      setEmail(user.email || "");
+  const { data: followersData } = useQuery<GetFollowersResult>(GET_FOLLOWERS, {
+    variables: { userId: user?.id },
+    skip: !user?.id,
+  });
+
+  const { data: followingData } = useQuery<GetFollowingResult>(GET_FOLLOWING, {
+    variables: { userId: user?.id },
+    skip: !user?.id,
+  });
+
+  const handleOpenModal = async (type: "followers" | "following") => {
+    setSearchParams({ modal: type });
+
+    if (type === "followers") {
+      console.log("Followers data:", followersData);
+      setModalUsers(followersData?.getFollowers || []);
+    } else if (type === "following") {
+      console.log("Followers data:", followingData);
+      setModalUsers(followingData?.getFollowing || []);
     }
-  }, [user]);
+  };
+
+  const handleCloseModal = () => {
+    setSearchParams({});
+    setModalUsers([]);
+  };
 
   const saved = useMemo<MyListItem[]>(
     () => items.filter((i) => i.status === "WISHLIST"),
@@ -168,19 +224,30 @@ const ProfilePage: React.FC = () => {
         </div>
 
         <div className="stats-container">
-          <div className="stat-card">
-            <div className="stat-number">
-              {myProfileError ? "!" : myProfileLoading ? "…" : followersCount}
-            </div>
+          <div
+            className="stat-card"
+            onClick={() => handleOpenModal("followers")}
+          >
+            <div className="stat-number">{followersCount}</div>
             <div className="stat-label">Followers</div>
           </div>
-          <div className="stat-card">
-            <div className="stat-number">
-              {myProfileError ? "!" : myProfileLoading ? "…" : followingCount}
-            </div>
+          <div
+            className="stat-card"
+            onClick={() => handleOpenModal("following")}
+          >
+            <div className="stat-number">{followingCount}</div>
             <div className="stat-label">Following</div>
           </div>
         </div>
+
+        {isModalOpen && (
+          <FollowersFollowingModal
+            isOpen={isModalOpen}
+            onClose={handleCloseModal}
+            title={modalTitle}
+            users={modalUsers}
+          />
+        )}
       </div>
 
       {isEditing && (

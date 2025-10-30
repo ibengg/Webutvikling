@@ -76,3 +76,23 @@ export const USER_LIST = gql`
     }
   }
 `;
+
+export const GET_FOLLOWERS = gql`
+  query GetFollowers($userId: String!) {
+    getFollowers(userId: $userId) {
+      id
+      name
+      email
+    }
+  }
+`;
+
+export const GET_FOLLOWING = gql`
+  query GetFollowing($userId: String!) {
+    getFollowing(userId: $userId) {
+      id
+      name
+      email
+    }
+  }
+`;

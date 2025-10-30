@@ -1,7 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout";
-import HomePage from "./pages/homePage/HomePage";
-import ProfilePage from "./pages/profilePage/ProfilePage";
+import HomePage from "./pages/homepage/HomePage";
+import ProfilePage from "./pages/profilepage/ProfilePage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import LoginForm from "./forms/LoginForm";
 import RegisterForm from "./forms/RegisterForm";
